@@ -178,7 +178,163 @@ function spawnBurst(x, y, color = "#fef08a", count = 12) {
 
 const previewCanvas = document.getElementById("previewCanvas");
 const previewCtx = previewCanvas ? previewCanvas.getContext("2d") : null;
+const startBgCanvas = document.getElementById("startBgCanvas");
+const startBgCtx = startBgCanvas ? startBgCanvas.getContext("2d") : null;
 let previewRaf = null;
+
+function resizeStartBgCanvas() {
+  if (!startBgCanvas) return;
+  const rect = startBgCanvas.getBoundingClientRect();
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const w = Math.max(320, Math.round(rect.width * dpr));
+  const h = Math.max(240, Math.round(rect.height * dpr));
+  if (startBgCanvas.width !== w || startBgCanvas.height !== h) {
+    startBgCanvas.width = w;
+    startBgCanvas.height = h;
+  }
+}
+
+function drawStartBgPanorama(now) {
+  if (!startBgCtx || !startBgCanvas) return;
+  resizeStartBgCanvas();
+  const g = startBgCtx;
+  const w = startBgCanvas.width;
+  const h = startBgCanvas.height;
+  const t = prefersReducedMotion ? 0 : now / 1000;
+
+  // 4-biome panoramic gradient backdrop (Bone -> Muscle -> Breath -> Blood)
+  const bg = g.createLinearGradient(0, 0, w, h);
+  bg.addColorStop(0, "#0b2239");
+  bg.addColorStop(0.32, "#1c1934");
+  bg.addColorStop(0.68, "#0b2b3c");
+  bg.addColorStop(1, "#2a0b1d");
+  g.fillStyle = bg;
+  g.fillRect(0, 0, w, h);
+
+  // Soft zone ambient blooms
+  const blooms = [
+    { x: w * 0.14, y: h * 0.28, r: w * 0.28, color: "rgba(186, 230, 253, 0.14)" },
+    { x: w * 0.38, y: h * 0.72, r: w * 0.26, color: "rgba(244, 63, 94, 0.15)" },
+    { x: w * 0.68, y: h * 0.26, r: w * 0.28, color: "rgba(45, 212, 191, 0.16)" },
+    { x: w * 0.88, y: h * 0.74, r: w * 0.28, color: "rgba(225, 29, 72, 0.18)" }
+  ];
+  blooms.forEach((b) => {
+    const rad = g.createRadialGradient(b.x, b.y, 10, b.x, b.y, b.r);
+    rad.addColorStop(0, b.color);
+    rad.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = rad;
+    g.fillRect(0, 0, w, h);
+  });
+
+  // ZONE 1 (Left): Bone Bridge — Ribcage cathedral arches & vertebrae
+  g.save();
+  g.strokeStyle = "rgba(226, 232, 240, 0.14)";
+  g.lineWidth = Math.max(6, w * 0.01);
+  for (let i = 0; i < 3; i++) {
+    const rx = w * (0.06 + i * 0.09);
+    const ry = h * 0.82;
+    g.beginPath();
+    g.arc(rx, ry, h * (0.28 + i * 0.06), Math.PI * 1.05, Math.PI * 1.95);
+    g.stroke();
+  }
+  g.restore();
+
+  // ZONE 2 (Mid-Left): Muscle Rush — Striated pulsing muscle-fiber ribbons
+  g.save();
+  for (let b = 0; b < 3; b++) {
+    g.strokeStyle = b % 2 ? "rgba(251, 113, 133, 0.16)" : "rgba(251, 191, 36, 0.12)";
+    g.lineWidth = Math.max(8, h * 0.022);
+    g.beginPath();
+    const baseY = h * (0.64 + b * 0.11);
+    for (let x = w * 0.18; x <= w * 0.56; x += 28) {
+      const wy = baseY + Math.sin(x * 0.014 + t * 1.3 + b) * 16;
+      if (x === w * 0.18) g.moveTo(x, wy);
+      else g.lineTo(x, wy);
+    }
+    g.stroke();
+  }
+  g.restore();
+
+  // ZONE 3 (Mid-Right): Breath Valley — Rising alveoli bubbles & O2 mist
+  g.save();
+  for (let i = 0; i < 12; i++) {
+    const bx = w * 0.56 + ((i * 73) % (w * 0.34)) + Math.sin(t + i) * 10;
+    const by = ((h - ((t * (18 + (i % 4) * 7) + i * 67) % (h + 60))) + h) % h;
+    const br = 8 + (i % 5) * 5;
+    g.fillStyle = "rgba(103, 232, 249, 0.11)";
+    g.strokeStyle = "rgba(186, 230, 253, 0.24)";
+    g.lineWidth = 1.5;
+    g.beginPath();
+    g.arc(bx, by, br, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+  }
+  g.restore();
+
+  // ZONE 4 (Far Right): Blood Citadel — Gliding biconcave Red Blood Cells
+  g.save();
+  for (let i = 0; i < 9; i++) {
+    const rx = w * 0.72 + ((w * 0.32 - ((t * (22 + (i % 3) * 10) + i * 83) % (w * 0.34))) + w * 0.34) % (w * 0.34);
+    const ry = h * 0.16 + ((i * 89) % (h * 0.72)) + Math.sin(t * 1.5 + i) * 8;
+    const rad = 10 + (i % 4) * 3.5;
+    g.save();
+    g.translate(rx, ry);
+    g.rotate(Math.sin(t + i) * 0.4);
+    g.fillStyle = "rgba(244, 63, 94, 0.24)";
+    g.beginPath();
+    g.ellipse(0, 0, rad * 1.45, rad * 0.85, 0, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "rgba(136, 19, 55, 0.32)";
+    g.beginPath();
+    g.ellipse(0, 0, rad * 0.65, rad * 0.32, 0, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  }
+  g.restore();
+
+  // FULL-WIDTH HERO ELEMENT: Glowing DNA Double Helix Ribbon across horizon
+  g.save();
+  const helixY = h * 0.48;
+  const amp = Math.min(48, h * 0.085);
+  const step = Math.max(18, w / 44);
+  for (let x = -20; x <= w + 20; x += step) {
+    const phase = x * 0.011 - t * 1.1;
+    const y1 = helixY + Math.sin(phase) * amp;
+    const y2 = helixY - Math.sin(phase) * amp;
+
+    // Base-pair rung
+    g.strokeStyle = "rgba(94, 234, 212, 0.16)";
+    g.lineWidth = 2;
+    g.beginPath();
+    g.moveTo(x, y1);
+    g.lineTo(x, y2);
+    g.stroke();
+
+    // Strand nodes
+    g.fillStyle = "rgba(45, 212, 191, 0.36)";
+    g.beginPath();
+    g.arc(x, y1, 3.5, 0, Math.PI * 2);
+    g.fill();
+
+    g.fillStyle = "rgba(253, 224, 71, 0.32)";
+    g.beginPath();
+    g.arc(x, y2, 3.5, 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+
+  // Floating ATP golden energy sparks
+  g.save();
+  for (let i = 0; i < 16; i++) {
+    const sx = ((i * 137 + t * 16) % (w + 40)) - 20;
+    const sy = ((i * 97) % h) + Math.sin(t * 2 + i) * 10;
+    g.fillStyle = i % 2 ? "rgba(253, 224, 71, 0.42)" : "rgba(94, 234, 212, 0.38)";
+    g.beginPath();
+    g.arc(sx, sy, 2 + (i % 3), 0, Math.PI * 2);
+    g.fill();
+  }
+  g.restore();
+}
 
 function renderHatChoices(keepCurrentHat = false) {
   const c = CHARACTERS[state.character];
@@ -234,13 +390,14 @@ function updatePreview() {
 }
 
 function startPreviewLoop() {
-  if (!previewCtx || previewRaf) return;
+  if ((!previewCtx && !startBgCtx) || previewRaf) return;
   const tick = (now) => {
     const startHidden = document.getElementById("startScreen").classList.contains("hidden");
     if (startHidden) {
       previewRaf = null;
       return;
     }
+    drawStartBgPanorama(now);
     drawPreviewStage(now);
     previewRaf = requestAnimationFrame(tick);
   };
@@ -705,6 +862,9 @@ function resetGame() {
 
 function showLevelIntro() {
   const l = LEVELS[state.level];
+  const levelScreen = document.getElementById("levelScreen");
+  levelScreen.classList.remove("biome-bone", "biome-muscle", "biome-breath", "biome-blood");
+  levelScreen.classList.add(`biome-${l.biome}`);
   document.getElementById("levelBiomeBadge").textContent =
     `LEVEL ${state.level + 1} / ${MAX_LEVELS} • ${l.systemName}`;
   document.getElementById("levelTitle").textContent = l.name;
@@ -1659,119 +1819,302 @@ async function saveRound(passed) {
   renderLeaderboard();
 }
 
-// =============================
-// RENDERING: 4 ANATOMICAL BIOMES
-// =============================
+// ====================================================
+// RENDERING: 4 ANATOMICAL BIOMES (3-LAYER PARALLAX)
+// ====================================================
 function drawBiomeBackground(now) {
   const l = currentLevel;
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, l.sky[0]);
-  g.addColorStop(1, l.sky[1]);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-
   const t = state.worldTime;
+  const cam = state.camera.x;
   ctx.save();
 
   if (l.biome === "bone") {
-    // Warm sunlight rays
-    ctx.globalAlpha = 0.22;
-    ctx.fillStyle = "#ffffff";
-    ctx.beginPath();
-    ctx.arc(135, 85, 42, 0, Math.PI * 2);
-    ctx.fill();
+    // --- LEVEL 1: BONE BRIDGE (Skeletal Cathedral & Sunlit Cavern) ---
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#38bdf8");
+    sky.addColorStop(0.55, "#e0f2fe");
+    sky.addColorStop(1, "#fef3c7");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
 
-    // Distant ribcage arches in parallax
-    ctx.globalAlpha = 0.28;
-    ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 18;
-    for (let i = -1; i < 6; i++) {
-      const x = i * 260 - ((state.camera.x * 0.18) % 260);
+    // Sun & diagonal cathedral god-rays
+    ctx.globalAlpha = 0.32;
+    ctx.fillStyle = "#fffbeb";
+    ctx.beginPath();
+    ctx.arc(140, 78, 48, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 0.14;
+    for (let i = 0; i < 4; i++) {
+      const rx = 70 + i * 240 - ((cam * 0.05) % 240);
       ctx.beginPath();
-      ctx.arc(x + 120, 440, 110, Math.PI, 0);
+      ctx.moveTo(rx, 0);
+      ctx.lineTo(rx + 65, 0);
+      ctx.lineTo(rx + 185, H);
+      ctx.lineTo(rx + 95, H);
+      ctx.closePath();
+      ctx.fill();
+    }
+
+    // Layer 1 (Far 0.12x): Giant Ribcage Cathedral Arches
+    ctx.globalAlpha = 0.36;
+    ctx.strokeStyle = "#f8fafc";
+    ctx.lineWidth = 22;
+    for (let i = -1; i < 6; i++) {
+      const x = i * 250 - ((cam * 0.12) % 250);
+      ctx.beginPath();
+      ctx.arc(x + 125, 470, 145, Math.PI * 1.04, Math.PI * 1.96);
       ctx.stroke();
     }
 
-    // Floating calcium sparkles
+    // Layer 2 (Mid 0.26x): Bone Pillars & Vertebral Columns
+    ctx.globalAlpha = 0.42;
+    for (let i = -1; i < 7; i++) {
+      const px = i * 210 - ((cam * 0.26) % 210);
+      const topY = 250 + (i % 3) * 35;
+      ctx.fillStyle = "#e2e8f0";
+      ctx.beginPath();
+      ctx.roundRect(px + 22, topY, 26, H - topY, 10);
+      ctx.fill();
+      // Epiphysis bone joint knobs at top
+      ctx.fillStyle = "#f8fafc";
+      ctx.beginPath();
+      ctx.arc(px + 23, topY + 6, 13, 0, Math.PI * 2);
+      ctx.arc(px + 47, topY + 6, 13, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Layer 3 (Near): Calcium crystal sparkles & marrow mist
     state.bgMotes.forEach((m) => {
-      const mx = (m.x - state.camera.x * 0.15 + W * 10) % W;
-      const my = (m.y - t * m.speed * 0.5 + H * 10) % H;
-      ctx.globalAlpha = 0.5;
+      const mx = (m.x - cam * 0.18 + W * 10) % W;
+      const my = (m.y - t * m.speed * 0.55 + H * 10) % H;
+      ctx.globalAlpha = 0.55;
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(mx, my, m.r * 0.45, 0, Math.PI * 2);
       ctx.fill();
     });
   } else if (l.biome === "muscle") {
-    // Striated muscle-fiber parallax waves
-    for (let band = 0; band < 4; band++) {
-      ctx.globalAlpha = 0.14 + band * 0.04;
-      ctx.strokeStyle = band % 2 ? "#be123c" : "#fb7185";
-      ctx.lineWidth = 28;
+    // --- LEVEL 2: MUSCLE RUSH (Striated Fiber Canyon & Tendon Cables) ---
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#7f1d1d");
+    sky.addColorStop(0.5, "#e11d48");
+    sky.addColorStop(1, "#fdba74");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Layer 1 (Far 0.14x): Sweeping Striated Muscle-Fiber Bundles
+    for (let band = 0; band < 5; band++) {
+      ctx.globalAlpha = 0.22 + band * 0.04;
+      ctx.strokeStyle = band % 2 ? "#9f1239" : "#fb7185";
+      ctx.lineWidth = 34;
       ctx.beginPath();
-      const baseY = 120 + band * 105;
-      for (let x = -40; x <= W + 40; x += 60) {
-        const wy = baseY + Math.sin((x + state.camera.x * 0.22) * 0.012 + band + t * 0.8) * 26;
+      const baseY = 95 + band * 95;
+      for (let x = -40; x <= W + 40; x += 50) {
+        const wy = baseY + Math.sin((x + cam * 0.14) * 0.011 + band + t * 1.1) * 24;
         if (x === -40) ctx.moveTo(x, wy);
         else ctx.lineTo(x, wy);
       }
       ctx.stroke();
+
+      // Z-disc cross-striations on muscle bundles
+      ctx.globalAlpha = 0.14;
+      ctx.strokeStyle = "#fff1f2";
+      ctx.lineWidth = 3;
+      for (let sx = -20; sx <= W + 20; sx += 44) {
+        const x = sx - ((cam * 0.14) % 44);
+        const wy = baseY + Math.sin((x + cam * 0.14) * 0.011 + band + t * 1.1) * 24;
+        ctx.beginPath();
+        ctx.moveTo(x, wy - 14);
+        ctx.lineTo(x, wy + 14);
+        ctx.stroke();
+      }
     }
 
-    // Energy motes
+    // Layer 2 (Mid 0.28x): Silvery-White Tendon Cables stretching diagonally
+    ctx.globalAlpha = 0.28;
+    ctx.strokeStyle = "#fef3c7";
+    ctx.lineWidth = 9;
+    for (let i = -1; i < 5; i++) {
+      const tx = i * 320 - ((cam * 0.28) % 320);
+      ctx.beginPath();
+      ctx.moveTo(tx, 0);
+      ctx.quadraticCurveTo(tx + 90, H * 0.45, tx + 210, H);
+      ctx.stroke();
+    }
+
+    // Layer 3 (Near): Kinetic ATP Heat Sparks
     state.bgMotes.forEach((m) => {
-      const mx = (m.x - state.camera.x * 0.2 + W * 10) % W;
-      const my = m.y + Math.sin(t * 2 + m.phase) * 14;
-      ctx.globalAlpha = 0.45;
+      const mx = (m.x - cam * 0.24 + W * 10) % W;
+      const my = (m.y - t * m.speed * 0.9 + H * 10) % H;
+      ctx.globalAlpha = 0.6;
       ctx.fillStyle = "#fef08a";
       ctx.beginPath();
-      ctx.arc(mx, my, m.r * 0.4, 0, Math.PI * 2);
+      ctx.arc(mx, my, m.r * 0.42, 0, Math.PI * 2);
       ctx.fill();
     });
   } else if (l.biome === "breath") {
-    // Rising alveoli bubbles
+    // --- LEVEL 3: BREATH VALLEY (Bronchial Trees & Breathing Alveoli) ---
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#0284c7");
+    sky.addColorStop(0.55, "#67e8f9");
+    sky.addColorStop(1, "#ecfeff");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Layer 1 (Far 0.12x): Branching Bronchial Tree Silhouettes
+    ctx.globalAlpha = 0.2;
+    ctx.strokeStyle = "#0f766e";
+    ctx.lineCap = "round";
+    for (let i = -1; i < 5; i++) {
+      const bx = i * 290 - ((cam * 0.12) % 290) + 120;
+      ctx.lineWidth = 14;
+      ctx.beginPath();
+      ctx.moveTo(bx, H);
+      ctx.lineTo(bx, 290);
+      ctx.stroke();
+      ctx.lineWidth = 9;
+      ctx.beginPath();
+      ctx.moveTo(bx, 310);
+      ctx.lineTo(bx - 58, 225);
+      ctx.moveTo(bx, 300);
+      ctx.lineTo(bx + 62, 215);
+      ctx.stroke();
+    }
+
+    // Layer 2 (Mid 0.24x): Breathing Grape-like Alveoli Clusters
+    const breathScale = 1 + Math.sin(t * 1.4) * 0.08;
+    for (let i = -1; i < 6; i++) {
+      const cx = i * 240 - ((cam * 0.24) % 240) + 90;
+      const cy = 370 + (i % 2) * 38;
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.scale(breathScale, breathScale);
+      [
+        [0, 0, 32],
+        [-28, 12, 24],
+        [28, 14, 26],
+        [-14, -24, 22],
+        [18, -22, 24]
+      ].forEach(([ax, ay, ar]) => {
+        ctx.globalAlpha = 0.24;
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(ax, ay, ar, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.globalAlpha = 0.35;
+        ctx.strokeStyle = "#e0f2fe";
+        ctx.lineWidth = 2;
+        ctx.stroke();
+      });
+      ctx.restore();
+    }
+
+    // Layer 3 (Near): Rising Glossy O2 Bubbles & Wind Ribbons
     state.bgMotes.forEach((m) => {
-      const mx = (m.x - state.camera.x * 0.16 + Math.sin(t + m.phase) * 16 + W * 10) % W;
-      const my = (m.y - t * m.speed + H * 10) % H;
-      ctx.globalAlpha = 0.28;
+      const mx = (m.x - cam * 0.18 + Math.sin(t * 1.4 + m.phase) * 16 + W * 10) % W;
+      const my = (m.y - t * m.speed * 1.05 + H * 10) % H;
+      const r = m.r * 1.75;
+      ctx.globalAlpha = 0.26;
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
-      ctx.arc(mx, my, m.r * 1.9, 0, Math.PI * 2);
+      ctx.arc(mx, my, r, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 0.45;
+      ctx.globalAlpha = 0.5;
       ctx.strokeStyle = "#ffffff";
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 1.6;
       ctx.stroke();
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(mx - r * 0.3, my - r * 0.3, r * 0.22, 0, Math.PI * 2);
+      ctx.fill();
     });
 
-    // Air stream ribbons
-    ctx.globalAlpha = 0.22;
+    ctx.globalAlpha = 0.24;
     ctx.strokeStyle = "#ffffff";
-    ctx.lineWidth = 7;
+    ctx.lineWidth = 5;
     for (let i = 0; i < 3; i++) {
+      const y = 115 + i * 115;
+      const shift = Math.sin(t * 1.2 + i) * 16;
       ctx.beginPath();
-      const y = 130 + i * 115;
-      ctx.moveTo(-20, y);
-      ctx.bezierCurveTo(260, y - 45, 620, y + 45, W + 20, y - 15);
+      ctx.moveTo(-20, y + shift);
+      ctx.bezierCurveTo(260, y - 40, 620, y + 40, W + 20, y - shift);
       ctx.stroke();
     }
   } else if (l.biome === "blood") {
-    // Drifting Red Blood Cells in deep vascular stream
-    state.bgMotes.forEach((m) => {
-      const mx = (m.x - state.camera.x * 0.25 - t * m.speed * 1.3 + W * 20) % W;
-      const my = m.y + Math.sin(t * 1.4 + m.phase) * 12;
+    // --- LEVEL 4: BLOOD CITADEL (Arterial Tunnel & Beating Heart) ---
+    const beat = Math.pow(Math.max(0, Math.sin(t * 3.2)), 6);
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#24030d");
+    sky.addColorStop(0.5, "#6b0b24");
+    sky.addColorStop(1, "#9f1239");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Subtle Lub-Dub Heartbeat Radial Glow + Distant Heart Silhouette
+    const heartGlow = ctx.createRadialGradient(W * 0.5, H * 0.42, 20, W * 0.5, H * 0.42, 300 + beat * 55);
+    heartGlow.addColorStop(0, `rgba(251, 113, 133, ${0.22 + beat * 0.16})`);
+    heartGlow.addColorStop(1, "rgba(0,0,0,0)");
+    ctx.fillStyle = heartGlow;
+    ctx.fillRect(0, 0, W, H);
+
+    ctx.save();
+    ctx.translate(W * 0.52, H * 0.44);
+    const hs = 1 + beat * 0.08;
+    ctx.scale(hs, hs);
+    ctx.globalAlpha = 0.14 + beat * 0.07;
+    ctx.fillStyle = "#fb7185";
+    ctx.beginPath();
+    ctx.moveTo(0, 46);
+    ctx.bezierCurveTo(-78, -6, -72, -74, -26, -74);
+    ctx.bezierCurveTo(-6, -74, 0, -52, 0, -44);
+    ctx.bezierCurveTo(0, -52, 6, -74, 26, -74);
+    ctx.bezierCurveTo(72, -74, 78, -6, 0, 46);
+    ctx.fill();
+    ctx.restore();
+
+    // Layer 1 (Far 0.16x): Curving Arterial Vessel Ceiling & Floor Ridges
+    ctx.globalAlpha = 0.32;
+    ctx.fillStyle = "#4c0519";
+    ctx.beginPath();
+    ctx.moveTo(0, 0);
+    for (let x = 0; x <= W; x += 60) {
+      ctx.lineTo(x, 42 + Math.sin((x + cam * 0.16) * 0.012) * 18);
+    }
+    ctx.lineTo(W, 0);
+    ctx.closePath();
+    ctx.fill();
+
+    // Layer 2 (Mid 0.28x): Flowing Red Blood Cells & White Blood Cells
+    state.bgMotes.forEach((m, idx) => {
+      const mx = (m.x - cam * 0.28 - t * m.speed * 1.4 + W * 20) % W;
+      const my = m.y + Math.sin(t * 1.5 + m.phase) * 12;
       ctx.save();
       ctx.translate(mx, my);
-      ctx.rotate(Math.sin(t + m.phase) * 0.35);
-      ctx.globalAlpha = 0.35;
-      ctx.fillStyle = "#fb7185";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, m.r * 2.1, m.r * 1.25, 0, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.fillStyle = "#881337";
-      ctx.beginPath();
-      ctx.ellipse(0, 0, m.r * 0.9, m.r * 0.45, 0, 0, Math.PI * 2);
-      ctx.fill();
+      if (idx % 6 === 0) {
+        // Glowing White Blood Cell (Leukocyte)
+        ctx.globalAlpha = 0.34;
+        ctx.fillStyle = "#e0f2fe";
+        ctx.beginPath();
+        ctx.arc(0, 0, m.r * 1.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#93c5fd";
+        ctx.beginPath();
+        ctx.arc(-2, -1, m.r * 0.65, 0, Math.PI * 2);
+        ctx.arc(3, 2, m.r * 0.5, 0, Math.PI * 2);
+        ctx.fill();
+      } else {
+        // Biconcave Red Blood Cell (Erythrocyte)
+        ctx.rotate(Math.sin(t + m.phase) * 0.38);
+        ctx.globalAlpha = 0.42;
+        ctx.fillStyle = "#fb7185";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, m.r * 2.1, m.r * 1.25, 0, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = "#881337";
+        ctx.beginPath();
+        ctx.ellipse(0, 0, m.r * 0.9, m.r * 0.45, 0, 0, Math.PI * 2);
+        ctx.fill();
+      }
       ctx.restore();
     });
   }
