@@ -1,4 +1,4 @@
-// Main Game Engine & UI Controller for Anatomy Adventure
+// Anatomy Adventure 2.0: Full 2D Platformer Engine, 4 Biomes, Dash, Enemies, Springs & Quiz 2.0
 
 const canvas = document.getElementById("gameCanvas");
 const ctx = canvas.getContext("2d");
@@ -28,30 +28,38 @@ const state = {
   wrong: 0,
   streak: 0,
   maxStreak: 0,
+  atpCollected: 0,
+  defeatedEnemies: 0,
   review: new Set(),
   muted: false,
-  mushrooms: [],
+  bioOrbs: [],
+  springs: [],
   traps: [],
+  enemies: [],
+  atps: [],
   heartPickup: null,
   shieldPickup: null,
   camera: { x: 0 },
-  checkpoint: { x: 48, y: 390 },
+  checkpoint: { x: 56, y: 390 },
   checkpoints: [],
   activeCheckpoint: 0,
-  fallDeathY: 650,
+  fallDeathY: 640,
   isRespawning: false,
   respawnTimer: 0,
   trapCooldown: 0,
   portalHintCooldown: 0,
   portalAnnounced: false,
-  power: { shield: 0, ring: 0 },
+  power: { shield: 0 },
   worldTime: 0,
-  particles: [],
+  bgMotes: [],
   bursts: [],
-  feedback: 0,
+  afterimages: [],
+  floatTexts: [],
   shake: 0,
   question: null,
-  questionAnswered: false
+  questionAnswered: false,
+  quizStartMs: 0,
+  quizTimerRaf: null
 };
 
 const prefersReducedMotion =
@@ -92,16 +100,20 @@ function playSound(type) {
   SoundFX.play(type, state.muted);
 }
 
-function spawnBurst(x, y, color = "#fff1a8", count = 12) {
+function addFloatText(x, y, text, color = "#fef08a") {
+  state.floatTexts.push({ x, y, text, color, life: 1.0, vy: -46 });
+}
+
+function spawnBurst(x, y, color = "#fef08a", count = 12) {
   if (prefersReducedMotion) return;
   for (let i = 0; i < count; i++) {
-    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.4;
-    const speed = 60 + Math.random() * 140;
+    const angle = (Math.PI * 2 * i) / count + Math.random() * 0.45;
+    const speed = 55 + Math.random() * 145;
     state.bursts.push({
       x,
       y,
       vx: Math.cos(angle) * speed,
-      vy: Math.sin(angle) * speed - 40,
+      vy: Math.sin(angle) * speed - 45,
       size: 2.5 + Math.random() * 3.5,
       color,
       life: 1
@@ -115,10 +127,20 @@ function updatePreview() {
   document.getElementById("previewMark").textContent = c.mark;
   document.getElementById("previewBody").style.background = c.color;
   document.getElementById("previewName").textContent = c.name;
+  document.getElementById("previewPerkTitle").textContent = c.perkTitle;
+  document.getElementById("previewPerkDesc").textContent = c.perkDesc;
+}
+
+function stopQuizTimer() {
+  if (state.quizTimerRaf) {
+    cancelAnimationFrame(state.quizTimerRaf);
+    state.quizTimerRaf = null;
+  }
 }
 
 function resetGame() {
   stopMovement();
+  stopQuizTimer();
   document.getElementById("questionModal").classList.add("hidden");
   document.getElementById("pauseModal").classList.add("hidden");
   Object.assign(state, {
@@ -132,26 +154,32 @@ function resetGame() {
     wrong: 0,
     streak: 0,
     maxStreak: 0,
+    atpCollected: 0,
+    defeatedEnemies: 0,
     review: new Set(),
-    mushrooms: [],
+    bioOrbs: [],
+    springs: [],
     traps: [],
+    enemies: [],
+    atps: [],
     heartPickup: null,
     shieldPickup: null,
     camera: { x: 0 },
-    checkpoint: { x: 48, y: 390 },
+    checkpoint: { x: 56, y: 390 },
     checkpoints: [],
     activeCheckpoint: 0,
-    fallDeathY: 650,
+    fallDeathY: 640,
     isRespawning: false,
     respawnTimer: 0,
     trapCooldown: 0,
     portalHintCooldown: 0,
     portalAnnounced: false,
-    power: { shield: 0, ring: 0 },
+    power: { shield: 0 },
     worldTime: 0,
-    particles: [],
+    bgMotes: [],
     bursts: [],
-    feedback: 0,
+    afterimages: [],
+    floatTexts: [],
     shake: 0,
     question: null,
     questionAnswered: false
@@ -165,7 +193,8 @@ function resetGame() {
 
 function showLevelIntro() {
   const l = LEVELS[state.level];
-  document.getElementById("levelNumber").textContent = `LEVEL ${state.level + 1} / ${MAX_LEVELS}`;
+  document.getElementById("levelBiomeBadge").textContent =
+    `LEVEL ${state.level + 1} / ${MAX_LEVELS} • ${l.systemName}`;
   document.getElementById("levelTitle").textContent = l.name;
   document.getElementById("levelDifficulty").textContent = l.difficulty;
   document.getElementById("levelFact").textContent = l.fact;
@@ -175,125 +204,177 @@ function showLevelIntro() {
 
 function initLevel() {
   stopMovement();
-  const n = state.level;
-  const l = LEVELS[n];
-  const base = [
-    [0, 470, 250],
-    [330, 400, 150],
-    [550, 340, 135],
-    [765, 410, 135],
-    [985, 340, 145],
-    [1215, 410, 135],
-    [1435, 350, 150],
-    [1660, 470, 320]
-  ];
+  stopQuizTimer();
+  const l = LEVELS[state.level];
+  const charDef = CHARACTERS[state.character];
 
-  const plats = base.map((p, i) => ({
-    x: i ? p[0] + Math.min(n * 18, 90) : p[0],
-    y: i === 0 || i === 7 ? p[1] : Math.max(250, p[1] - l.height - (i % 2 ? n * 5 : 0)),
-    w: Math.max(84, p[2] * l.width),
-    h: 29
+  const plats = l.platforms.map((p) => ({
+    baseX: p.x,
+    baseY: p.y,
+    x: p.x,
+    y: p.y,
+    prevX: p.x,
+    prevY: p.y,
+    dx: 0,
+    dy: 0,
+    w: p.w,
+    h: p.h,
+    moveX: p.moveX || 0,
+    moveY: p.moveY || 0,
+    speed: p.speed || 0,
+    phase: p.phase || 0
   }));
 
-  for (let i = 1; i < plats.length; i++) {
-    plats[i].x = plats[i - 1].x + plats[i - 1].w + l.gap;
-  }
-
+  const lastPlat = plats[plats.length - 1];
   currentLevel = {
     ...l,
     platforms: plats,
-    finish: plats[7].x + plats[7].w - 55
+    finish: lastPlat.x + lastPlat.w - 68,
+    finishY: lastPlat.y
   };
 
-  state.mushrooms = plats.slice(1, 6).map((p, i) => ({
-    x: p.x + Math.max(8, p.w * 0.28),
-    y: p.y - 8,
+  // 5 Bio-Orbs (Question triggers) anchored to platforms
+  state.bioOrbs = l.questionPlats.map((platIdx, i) => ({
+    platIdx,
+    offsetX: plats[platIdx].w * 0.42,
+    offsetY: -32,
+    x: plats[platIdx].x + plats[platIdx].w * 0.42,
+    y: plats[platIdx].y - 32,
     questionIndex: l.q[i],
     taken: false
   }));
 
-  let hazardSlots = n >= 2 && n < MAX_LEVELS ? [4] : [];
-  hazardSlots = hazardSlots.slice(0, 1).filter((i) => plats[i] && plats[i].w > 115);
+  // Tendon Bounce Springs
+  state.springs = (l.springs || []).map((s) => ({
+    platIdx: s.plat,
+    offsetX: plats[s.plat].w * s.ratio - 18,
+    x: plats[s.plat].x + plats[s.plat].w * s.ratio - 18,
+    y: plats[s.plat].y - 12,
+    w: 36,
+    h: 12,
+    compress: 0
+  }));
 
-  state.traps = hazardSlots.map((i, j) => {
-    const p = plats[i];
+  // Spikes / Hazard traps
+  state.traps = (l.traps || []).map((t, j) => ({
+    platIdx: t.plat,
+    offsetX: plats[t.plat].w * t.ratio - 15,
+    x: plats[t.plat].x + plats[t.plat].w * t.ratio - 15,
+    y: plats[t.plat].y,
+    w: 30,
+    h: 22,
+    phase: j * 1.9
+  }));
+
+  // Patrolling Microbe Enemies
+  state.enemies = (l.enemies || []).map((e) => {
+    const p = plats[e.plat];
     return {
-      x: p.x + p.w * 0.72,
-      y: p.y - 12,
-      w: 24,
-      h: 24,
-      type: "spikes",
-      active: true,
-      phase: j * 2.4,
-      warning: 2.4,
-      speed: 0.18
+      platIdx: e.plat,
+      x: p.x + p.w * 0.55,
+      y: p.y - 30,
+      w: 32,
+      h: 30,
+      speed: e.speed || 65,
+      dir: -1,
+      alive: true,
+      bobPhase: Math.random() * 6
     };
   });
 
-  state.heartPickup =
-    Math.random() < 0.45
-      ? (() => {
-          const candidates = plats
-            .slice(1, 6)
-            .filter(
-              (p) =>
-                p.w > 105 && !state.traps.some((t) => t.x > p.x - 70 && t.x < p.x + p.w + 70)
-            );
-          const p = candidates[Math.floor(Math.random() * candidates.length)];
-          return p ? { x: p.x + p.w * 0.56, y: p.y - 42, taken: false } : null;
-        })()
-      : null;
+  // ATP Energy Orbs along jump arcs
+  state.atps = [];
+  (l.atpArcs || []).forEach((arc) => {
+    for (let i = 0; i < arc.count; i++) {
+      state.atps.push({
+        x: arc.x + i * arc.dx,
+        y: arc.y + i * arc.dy,
+        taken: false,
+        phase: i * 0.7
+      });
+    }
+  });
 
-  // Spawn a collectible Shield orb on Levels 2–4
-  state.shieldPickup =
-    n >= 1
-      ? (() => {
-          const p = plats[2];
-          return p ? { x: p.x + p.w * 0.75, y: p.y - 44, taken: false } : null;
-        })()
-      : null;
-
-  state.checkpoints = [0, 6].map((i, index) => {
-    const p = plats[i];
+  // Checkpoints
+  state.checkpoints = l.checkpointPlats.map((platIdx, index) => {
+    const p = plats[platIdx];
     return {
-      x: p.x + Math.min(24, p.w * 0.18),
+      platIdx,
+      offsetX: Math.min(28, p.w * 0.18),
+      x: p.x + Math.min(28, p.w * 0.18),
       y: p.y - 54,
       active: index === 0,
       index
     };
   });
 
+  // Heart & Shield Pickups
+  state.heartPickup =
+    typeof l.heartPlat === "number" && plats[l.heartPlat]
+      ? {
+          platIdx: l.heartPlat,
+          offsetX: plats[l.heartPlat].w * 0.25,
+          x: plats[l.heartPlat].x + plats[l.heartPlat].w * 0.25,
+          y: plats[l.heartPlat].y - 42,
+          taken: false
+        }
+      : null;
+
+  state.shieldPickup =
+    typeof l.shieldPlat === "number" && plats[l.shieldPlat]
+      ? {
+          platIdx: l.shieldPlat,
+          offsetX: plats[l.shieldPlat].w * 0.75,
+          x: plats[l.shieldPlat].x + plats[l.shieldPlat].w * 0.75,
+          y: plats[l.shieldPlat].y - 44,
+          taken: false
+        }
+      : null;
+
+  // Ambient biome motes
+  state.bgMotes = Array.from({ length: 28 }, (_, i) => ({
+    x: (i * 97) % W,
+    y: (i * 53) % H,
+    r: 3 + (i % 6) * 2.2,
+    speed: 12 + (i % 5) * 7,
+    phase: i * 0.9
+  }));
+
   state.activeCheckpoint = 0;
-  state.checkpoint = { x: state.checkpoints[0].x, y: state.checkpoints[0].y };
-  state.fallDeathY = 650;
+  state.checkpoint = { x: state.checkpoints[0].x, y: plats[0].y };
+  state.fallDeathY = 640;
   state.isRespawning = false;
   state.respawnTimer = 0;
   state.trapCooldown = 0;
   state.portalHintCooldown = 0;
   state.portalAnnounced = false;
-  state.power = { shield: 0, ring: 0 };
+  state.power.shield = Math.max(state.power.shield, charDef.startShield || 0);
   state.bursts = [];
+  state.afterimages = [];
+  state.floatTexts = [];
 
   player = {
-    x: 48,
-    y: 390,
-    w: 31,
-    h: 53,
+    x: 56,
+    y: plats[0].y - 54,
+    w: 32,
+    h: 54,
     vx: 0,
     vy: 0,
     dir: 1,
     jumpCount: 0,
     coyoteTimer: 0,
     jumpBuffer: 0,
+    dashTimer: 0,
+    dashCooldown: 0,
     walkPhase: 0,
     scaleX: 1,
     scaleY: 1,
     inv: 0,
-    onGround: false
+    onGround: false,
+    standingPlat: null
   };
 
   state.camera = { x: 0 };
-  state.checkpoint = { x: 48, y: 390 };
   state.mode = "playing";
   show("gameScreen");
 
@@ -301,6 +382,11 @@ function initLevel() {
   frame.classList.remove("level-pulse");
   void frame.offsetWidth;
   frame.classList.add("level-pulse");
+
+  if (charDef.startShield > 0) {
+    showFeedback("🔬 สกิลนักวิทย์: เริ่มด่านพร้อมโล่ป้องกัน 🛡️");
+  }
+
   loopStart();
 }
 
@@ -333,61 +419,37 @@ function showFeedback(text) {
   el.textContent = text;
   el.classList.add("show");
   clearTimeout(showFeedback.timer);
-  showFeedback.timer = setTimeout(() => el.classList.remove("show"), 1300);
+  showFeedback.timer = setTimeout(() => el.classList.remove("show"), 1500);
 }
 
-function respawnPlayer(kind = "fall", trap = null) {
+function respawnPlayer(kind = "fall") {
   if (state.isRespawning || state.mode !== "playing") return;
   state.isRespawning = true;
   stopMovement();
 
-  const platforms = currentLevel?.platforms || [];
-  const start = platforms[0] || { x: 48, y: 443, w: 180 };
-  const targetPlatform =
-    platforms.find((p) => p.x <= state.checkpoint.x + player.w && p.x + p.w >= state.checkpoint.x) ||
-    start;
-
-  let target = {
-    x: state.checkpoint?.x ?? start.x + 24,
-    y: targetPlatform.y
-  };
-
-  if (kind === "trap" && trap) {
-    const p = platforms.find(
-      (platform) => trap.x >= platform.x - 8 && trap.x <= platform.x + platform.w + 8
-    );
-    if (p) {
-      target = {
-        x: Math.max(p.x + 18, Math.min(trap.x + trap.w + 22, p.x + p.w - player.w - 18)),
-        y: p.y
-      };
-    }
-  }
-
-  target.x = Math.max(
-    targetPlatform.x + 12,
-    Math.min(target.x, targetPlatform.x + targetPlatform.w - player.w - 12)
+  const cp = state.checkpoints[state.activeCheckpoint] || state.checkpoints[0];
+  const targetPlat = currentLevel.platforms[cp ? cp.platIdx : 0] || currentLevel.platforms[0];
+  const spawnX = Math.max(
+    targetPlat.x + 14,
+    Math.min((cp ? cp.x : targetPlat.x + 24), targetPlat.x + targetPlat.w - player.w - 14)
   );
 
-  if (!Number.isFinite(target.x) || !Number.isFinite(target.y)) {
-    target = { x: start.x + 24, y: start.y };
-  }
-
-  player.x = target.x;
-  player.y = target.y - player.h;
+  player.x = spawnX;
+  player.y = targetPlat.y - player.h;
   player.vx = 0;
   player.vy = 0;
   player.jumpCount = 0;
-  player.coyoteTimer = 0.11;
+  player.coyoteTimer = 0.12;
   player.jumpBuffer = 0;
+  player.dashTimer = 0;
   player.onGround = true;
-  player.inv = 2.4;
-  state.respawnTimer = 0.42;
-  state.fallDeathY = 650;
+  player.inv = 2.2;
+  state.respawnTimer = 0.36;
   state.shake = 0.35;
 
-  spawnBurst(player.x + player.w / 2, player.y + player.h / 2, "#f05d5e", 14);
-  showFeedback(kind === "trap" ? "โดนกับดัก! -0.3 ❤️" : "ตกจากฉาก -0.3 ❤️");
+  spawnBurst(player.x + player.w / 2, player.y + player.h / 2, "#ef5b5b", 16);
+  addFloatText(player.x + player.w / 2, player.y - 10, "-0.3 ❤️", "#fda4af");
+  showFeedback(kind === "fall" ? "ตกจากฉาก! กลับจุด Checkpoint (-0.3 ❤️)" : "โดนโจมตี! -0.3 ❤️");
   playSound("wrong");
 }
 
@@ -397,31 +459,33 @@ function activateCheckpoint(cp) {
   state.activeCheckpoint = cp.index;
   state.checkpoint = { x: cp.x, y: cp.y };
   state.score += 25;
-  state.power.ring = 1;
-  spawnBurst(cp.x + 10, cp.y + 10, "#35d0b0", 16);
-  showFeedback("🚩 Checkpoint! +25 คะแนน");
+  spawnBurst(cp.x + 10, cp.y + 10, "#34d399", 18);
+  addFloatText(cp.x, cp.y - 12, "🚩 Checkpoint +25", "#6ee7b7");
+  showFeedback("🚩 บันทึกจุด Checkpoint! +25 คะแนน");
   playSound("collect");
 }
 
 function executeJump() {
+  const charDef = CHARACTERS[state.character];
   const isFirstJump = player.onGround || player.coyoteTimer > 0;
   if (isFirstJump) {
-    player.vy = -475;
+    player.vy = -485 * charDef.jumpMul;
     player.jumpCount = 1;
     player.onGround = false;
+    player.standingPlat = null;
     player.coyoteTimer = 0;
     player.jumpBuffer = 0;
-    player.scaleX = 0.84;
-    player.scaleY = 1.2;
-    spawnBurst(player.x + player.w / 2, player.y + player.h, "#ffffff", 6);
+    player.scaleX = 0.82;
+    player.scaleY = 1.22;
+    spawnBurst(player.x + player.w / 2, player.y + player.h, "#ffffff", 7);
     playSound("jump");
   } else if (player.jumpCount < 2) {
-    player.vy = -425;
+    player.vy = -435 * charDef.jumpMul;
     player.jumpCount = 2;
     player.jumpBuffer = 0;
-    player.scaleX = 0.86;
-    player.scaleY = 1.18;
-    spawnBurst(player.x + player.w / 2, player.y + player.h, "#ffe066", 10);
+    player.scaleX = 0.85;
+    player.scaleY = 1.2;
+    spawnBurst(player.x + player.w / 2, player.y + player.h, "#fde047", 11);
     playSound("doubleJump");
   }
 }
@@ -431,8 +495,23 @@ function jump() {
   if (player.onGround || player.coyoteTimer > 0 || player.jumpCount < 2) {
     executeJump();
   } else {
-    player.jumpBuffer = 0.12;
+    player.jumpBuffer = 0.13;
   }
+}
+
+function dash() {
+  if (state.mode !== "playing" || !player || state.isRespawning) return;
+  if (player.dashCooldown > 0 || player.dashTimer > 0) return;
+
+  const charDef = CHARACTERS[state.character];
+  player.dashTimer = 0.15;
+  player.dashCooldown = charDef.dashCooldown;
+  player.vx = player.dir * 650;
+  player.vy = 0;
+  player.scaleX = 1.28;
+  player.scaleY = 0.78;
+  spawnBurst(player.x + player.w / 2, player.y + player.h / 2, "#38bdf8", 12);
+  playSound("dash");
 }
 
 function update(dt) {
@@ -444,91 +523,133 @@ function update(dt) {
     return;
   }
 
+  const charDef = CHARACTERS[state.character];
   state.worldTime += dt * (prefersReducedMotion ? 0.35 : 1);
-  state.feedback = Math.max(0, state.feedback - dt);
-  state.shake = Math.max(0, state.shake - dt * 1.8);
+  state.shake = Math.max(0, state.shake - dt * 1.9);
   state.portalHintCooldown = Math.max(0, state.portalHintCooldown - dt);
+  if (state.trapCooldown > 0) state.trapCooldown -= dt;
 
-  // Ambient particles
-  if (state.particles.length < 42 && !prefersReducedMotion) {
-    for (let i = 0; i < 2; i++) {
-      state.particles.push({
-        x: player.x + Math.random() * 80 - 40,
-        y: player.y + Math.random() * 35,
-        vx: Math.random() * 20 - 10,
-        vy: -18 - Math.random() * 24,
-        life: 1
+  // Update moving platforms
+  currentLevel.platforms.forEach((p) => {
+    p.prevX = p.x;
+    p.prevY = p.y;
+    if (p.moveX) {
+      p.x = p.baseX + Math.sin(state.worldTime * p.speed + p.phase) * p.moveX;
+    }
+    if (p.moveY) {
+      p.y = p.baseY + Math.sin(state.worldTime * p.speed + p.phase) * p.moveY;
+    }
+    p.dx = p.x - p.prevX;
+    p.dy = p.y - p.prevY;
+  });
+
+  // Sync anchored entities to platforms
+  state.bioOrbs.forEach((orb) => {
+    const p = currentLevel.platforms[orb.platIdx];
+    orb.x = p.x + orb.offsetX;
+    orb.y = p.y + orb.offsetY;
+  });
+  state.springs.forEach((s) => {
+    const p = currentLevel.platforms[s.platIdx];
+    s.x = p.x + s.offsetX;
+    s.y = p.y - s.h;
+    s.compress = Math.max(0, s.compress - dt * 5);
+  });
+  state.traps.forEach((t) => {
+    const p = currentLevel.platforms[t.platIdx];
+    t.x = p.x + t.offsetX;
+    t.y = p.y;
+  });
+  state.checkpoints.forEach((cp) => {
+    const p = currentLevel.platforms[cp.platIdx];
+    cp.x = p.x + cp.offsetX;
+    cp.y = p.y - 54;
+  });
+  if (state.heartPickup) {
+    const p = currentLevel.platforms[state.heartPickup.platIdx];
+    state.heartPickup.x = p.x + state.heartPickup.offsetX;
+    state.heartPickup.y = p.y - 42;
+  }
+  if (state.shieldPickup) {
+    const p = currentLevel.platforms[state.shieldPickup.platIdx];
+    state.shieldPickup.x = p.x + state.shieldPickup.offsetX;
+    state.shieldPickup.y = p.y - 44;
+  }
+
+  // Carry player with moving platform if standing on one
+  if (player.onGround && player.standingPlat) {
+    player.x += player.standingPlat.dx;
+    player.y += player.standingPlat.dy;
+  }
+
+  // Player dash & horizontal movement
+  player.dashCooldown = Math.max(0, player.dashCooldown - dt);
+  if (player.dashTimer > 0) {
+    player.dashTimer -= dt;
+    player.vy = 0;
+    if (!prefersReducedMotion) {
+      state.afterimages.push({
+        x: player.x,
+        y: player.y,
+        dir: player.dir,
+        life: 0.35
       });
     }
+  } else {
+    const left = keys.left || touch.left;
+    const right = keys.right || touch.right;
+    const maxSpeed = 275 * charDef.speedMul;
+    const accel = 1750 * charDef.speedMul;
+
+    if (left === right) {
+      player.vx *= Math.pow(0.0008, dt);
+      if (Math.abs(player.vx) < 8) player.vx = 0;
+    } else if (left) {
+      player.vx -= accel * dt;
+      player.dir = -1;
+    } else if (right) {
+      player.vx += accel * dt;
+      player.dir = 1;
+    }
+    player.vx = Math.max(-maxSpeed, Math.min(maxSpeed, player.vx));
+    player.vy += 1290 * dt;
   }
 
-  state.particles.forEach((p) => {
-    p.x += p.vx * dt;
-    p.y += p.vy * dt;
-    p.life -= dt * 0.45;
-  });
-  state.particles = state.particles.filter((p) => p.life > 0);
-
-  // Burst particles
-  state.bursts.forEach((b) => {
-    b.x += b.vx * dt;
-    b.y += b.vy * dt;
-    b.vy += 320 * dt;
-    b.life -= dt * 1.9;
-  });
-  state.bursts = state.bursts.filter((b) => b.life > 0);
-
-  // Movement
-  const left = keys.left || touch.left;
-  const right = keys.right || touch.right;
-
-  if (left === right) {
-    player.vx *= Math.pow(0.001, dt);
-    if (Math.abs(player.vx) < 8) player.vx = 0;
-  } else if (left) {
-    player.vx -= 1650 * dt;
-    player.dir = -1;
-  } else if (right) {
-    player.vx += 1650 * dt;
-    player.dir = 1;
-  }
-
-  player.vx = Math.max(-270, Math.min(270, player.vx));
-  player.vy += 1280 * dt;
+  const prevBottom = player.y + player.h;
   player.x += player.vx * dt;
   player.y += player.vy * dt;
 
   const wasOnGround = player.onGround;
   player.onGround = false;
+  player.standingPlat = null;
 
   currentLevel.platforms.forEach((p) => {
-    const oldBottom = player.y - player.vy * dt + player.h;
     if (
-      player.x + player.w >= p.x &&
-      player.x <= p.x + p.w &&
+      player.x + player.w - 4 >= p.x &&
+      player.x + 4 <= p.x + p.w &&
       player.vy >= 0 &&
       player.y + player.h >= p.y &&
-      oldBottom <= p.y + 12
+      prevBottom <= p.y + Math.max(14, Math.abs(p.dy) + 10)
     ) {
       player.y = p.y - player.h;
       player.vy = 0;
       player.onGround = true;
+      player.standingPlat = p;
       player.jumpCount = 0;
-      player.coyoteTimer = 0.11;
+      player.coyoteTimer = 0.12;
     }
   });
 
-  // Landing squash animation
   if (!wasOnGround && player.onGround) {
-    player.scaleX = 1.18;
-    player.scaleY = 0.84;
+    player.scaleX = 1.2;
+    player.scaleY = 0.82;
+    spawnBurst(player.x + player.w / 2, player.y + player.h, "rgba(255,255,255,0.7)", 4);
   }
 
   if (!player.onGround) {
     player.coyoteTimer = Math.max(0, player.coyoteTimer - dt);
   }
 
-  // Jump buffer execution
   if (player.jumpBuffer > 0) {
     player.jumpBuffer = Math.max(0, player.jumpBuffer - dt);
     if (player.onGround || player.coyoteTimer > 0) {
@@ -536,56 +657,116 @@ function update(dt) {
     }
   }
 
-  // Smooth squash-and-stretch recovery + walk cycle
+  // Smooth squash recovery & walk animation
   player.scaleX += (1 - player.scaleX) * Math.min(1, dt * 14);
   player.scaleY += (1 - player.scaleY) * Math.min(1, dt * 14);
-  if (player.onGround && Math.abs(player.vx) > 20) {
-    player.walkPhase += dt * 14;
+  if (player.onGround && Math.abs(player.vx) > 25) {
+    player.walkPhase += dt * 15;
   } else {
     player.walkPhase = 0;
   }
+
+  // Springs (Tendon Bounce Pads)
+  state.springs.forEach((s) => {
+    if (
+      player.vy >= 0 &&
+      overlap(player, { x: s.x, y: s.y - 6, w: s.w, h: s.h + 8 })
+    ) {
+      player.vy = -670 * charDef.jumpMul;
+      player.onGround = false;
+      player.standingPlat = null;
+      player.jumpCount = 1;
+      player.scaleX = 0.76;
+      player.scaleY = 1.3;
+      s.compress = 1;
+      spawnBurst(s.x + s.w / 2, s.y, "#fde047", 14);
+      addFloatText(s.x + s.w / 2, s.y - 16, "เด้งสูง! ↑", "#fde047");
+      playSound("bounce");
+    }
+  });
+
+  // Update patrolling enemies & combat
+  state.enemies.forEach((e) => {
+    if (!e.alive) return;
+    const p = currentLevel.platforms[e.platIdx];
+    e.x += e.dir * e.speed * dt + p.dx;
+    e.y = p.y - e.h;
+    e.bobPhase += dt * 6;
+
+    const minX = p.x + 12;
+    const maxX = p.x + p.w - e.w - 12;
+    if (e.x <= minX) {
+      e.x = minX;
+      e.dir = 1;
+    } else if (e.x >= maxX) {
+      e.x = maxX;
+      e.dir = -1;
+    }
+
+    if (overlap(player, e)) {
+      const stomping = player.vy > 0 && prevBottom <= e.y + e.h * 0.55;
+      if (stomping) {
+        e.alive = false;
+        player.vy = -390;
+        player.jumpCount = 1;
+        state.score += 50;
+        state.defeatedEnemies++;
+        spawnBurst(e.x + e.w / 2, e.y + e.h / 2, "#a855f7", 18);
+        addFloatText(e.x + e.w / 2, e.y - 12, "+50 กำจัดเชื้อโรค!", "#d8b4fe");
+        playSound("stomp");
+      } else {
+        damage("enemy");
+      }
+    }
+  });
 
   // Checkpoints
   state.checkpoints.forEach((cp) => {
     if (
       !cp.active &&
-      player.x + player.w > cp.x &&
-      player.x < cp.x + 32 &&
-      player.y + player.h > cp.y - 45 &&
-      player.y < cp.y + 10
+      overlap(player, { x: cp.x - 6, y: cp.y - 8, w: 40, h: 64 })
     ) {
       activateCheckpoint(cp);
     }
   });
 
   // Fall bounds
-  if (player.y > state.fallDeathY || player.x < -80 || player.x > currentLevel.finish + 260) {
+  if (player.y > state.fallDeathY || player.x < -80 || player.x > currentLevel.finish + 300) {
     damage("fall");
     return;
   }
 
-  // Mushrooms (Quiz triggers)
-  state.mushrooms.forEach((m) => {
-    if (!m.taken && overlap(player, { x: m.x, y: m.y - 42, w: 38, h: 46 })) {
-      collect(m);
+  // ATP Orbs
+  state.atps.forEach((a) => {
+    if (!a.taken && overlap(player, { x: a.x - 14, y: a.y - 14, w: 28, h: 28 })) {
+      a.taken = true;
+      state.score += 15;
+      state.atpCollected++;
+      spawnBurst(a.x, a.y, "#facc15", 9);
+      addFloatText(a.x, a.y - 10, "+15 ATP", "#fef08a");
+      playSound("atp");
     }
   });
 
-  // Traps
+  // Bio-Orbs (Quiz Triggers)
+  state.bioOrbs.forEach((orb) => {
+    if (!orb.taken && overlap(player, { x: orb.x - 20, y: orb.y - 24, w: 40, h: 48 })) {
+      collectBioOrb(orb);
+    }
+  });
+
+  // Spikes / Traps
   state.traps.forEach((t) => {
     if (
-      t.active &&
       state.trapCooldown <= 0 &&
-      overlap(player, { x: t.x, y: t.y - t.h, w: t.w, h: t.h })
+      overlap(player, { x: t.x + 3, y: t.y - t.h + 4, w: t.w - 6, h: t.h - 4 })
     ) {
       state.trapCooldown = 1.4;
-      damage("trap", t);
+      damage("trap");
     }
   });
 
-  if (state.trapCooldown > 0) state.trapCooldown -= dt;
-
-  // Heart pickup
+  // Heart Pickup
   if (
     state.heartPickup &&
     !state.heartPickup.taken &&
@@ -598,13 +779,13 @@ function update(dt) {
   ) {
     state.heartPickup.taken = true;
     state.hearts = Math.min(state.maxHealth, Math.round((state.hearts + 0.5) * 10) / 10);
-    state.power.ring = 1;
-    spawnBurst(state.heartPickup.x, state.heartPickup.y, "#ff6b81", 14);
-    showFeedback("❤️ +0.5 พลังชีวิต!");
+    spawnBurst(state.heartPickup.x, state.heartPickup.y, "#fb7185", 16);
+    addFloatText(state.heartPickup.x, state.heartPickup.y - 12, "+0.5 ❤️", "#fda4af");
+    showFeedback("❤️ ฟื้นพลังชีวิต +0.5!");
     playSound("collect");
   }
 
-  // Shield pickup
+  // Shield Pickup
   if (
     state.shieldPickup &&
     !state.shieldPickup.taken &&
@@ -617,40 +798,83 @@ function update(dt) {
   ) {
     state.shieldPickup.taken = true;
     state.power.shield = 1;
-    spawnBurst(state.shieldPickup.x, state.shieldPickup.y, "#38bdf8", 16);
+    spawnBurst(state.shieldPickup.x, state.shieldPickup.y, "#38bdf8", 18);
+    addFloatText(state.shieldPickup.x, state.shieldPickup.y - 12, "🛡️ Shield!", "#7dd3fc");
     showFeedback("🛡️ ได้รับโล่ป้องกัน 1 ครั้ง!");
     playSound("shield");
   }
 
-  // Camera follow
-  state.camera.x += (Math.max(0, player.x - 265) - state.camera.x) * Math.min(1, dt * 5);
+  // Particles, Afterimages & Floating Texts
+  state.bursts.forEach((b) => {
+    b.x += b.vx * dt;
+    b.y += b.vy * dt;
+    b.vy += 320 * dt;
+    b.life -= dt * 1.9;
+  });
+  state.bursts = state.bursts.filter((b) => b.life > 0);
 
-  // Portal interaction
-  const remainingMushrooms = state.mushrooms.filter((m) => !m.taken).length;
-  if (remainingMushrooms === 0 && !state.portalAnnounced) {
+  state.afterimages.forEach((a) => {
+    a.life -= dt * 2.2;
+  });
+  state.afterimages = state.afterimages.filter((a) => a.life > 0);
+
+  state.floatTexts.forEach((f) => {
+    f.y += f.vy * dt;
+    f.life -= dt * 1.15;
+  });
+  state.floatTexts = state.floatTexts.filter((f) => f.life > 0);
+
+  // Camera follow
+  const maxCam = Math.max(0, currentLevel.finish + 120 - W);
+  const targetCam = Math.max(0, Math.min(maxCam, player.x - 280));
+  state.camera.x += (targetCam - state.camera.x) * Math.min(1, dt * 6);
+
+  // Portal check
+  const remaining = state.bioOrbs.filter((o) => !o.taken).length;
+  if (remaining === 0 && !state.portalAnnounced) {
     state.portalAnnounced = true;
-    showFeedback("✨ Portal เปิดแล้ว! มุ่งหน้าไปทางขวา →");
+    showFeedback("✨ Portal เปิดแล้ว! มุ่งหน้าไปทางขวาเพื่อผ่านด่าน →");
     playSound("portal");
   }
 
-  if (player.x + player.w > currentLevel.finish - 20) {
-    if (remainingMushrooms === 0) {
+  if (player.x + player.w > currentLevel.finish - 24 && player.y + player.h >= currentLevel.finishY - 120) {
+    if (remaining === 0) {
       finish();
     } else if (state.portalHintCooldown <= 0) {
       state.portalHintCooldown = 2.0;
-      showFeedback(`🍄 เก็บเห็ดให้ครบก่อน! (เหลือ ${remainingMushrooms} ดอก)`);
+      showFeedback(`🧬 เก็บ Bio-Orb คำถามให้ครบก่อน! (เหลือ ${remaining} ลูก)`);
     }
   }
 
   player.inv = Math.max(0, player.inv - dt);
 }
 
-function collect(m) {
-  m.taken = true;
-  spawnBurst(m.x + 18, m.y - 16, "#ffc94f", 14);
+function updateQuizTimerBar() {
+  if (state.mode !== "question" || state.questionAnswered) return;
+  const elapsed = (performance.now() - state.quizStartMs) / 1000;
+  const remain = Math.max(0, 10 - elapsed);
+  const pct = (remain / 10) * 100;
+  const bar = document.getElementById("speedBonusBar");
+  const timeEl = document.getElementById("speedBonusTime");
+  const labelEl = document.getElementById("speedBonusLabel");
+  if (bar) bar.style.width = `${pct}%`;
+  if (timeEl) timeEl.textContent = remain > 0 ? `${remain.toFixed(1)}s` : "0.0s";
+  if (labelEl) {
+    labelEl.textContent =
+      remain > 0
+        ? "⚡ ตอบไวภายใน 10 วิ รับโบนัส +25 คะแนน"
+        : "⏱️ หมดเวลาโบนัสตอบไว (ยังตอบได้ตามปกติ ไม่หักคะแนน)";
+  }
+  if (remain > 0) {
+    state.quizTimerRaf = requestAnimationFrame(updateQuizTimerBar);
+  }
+}
 
-  const rawQ = QUESTION_BANK[m.questionIndex];
-  // Shuffle choices while tracking the correct answer index
+function collectBioOrb(orb) {
+  orb.taken = true;
+  spawnBurst(orb.x, orb.y, "#2dd4bf", 18);
+
+  const rawQ = QUESTION_BANK[orb.questionIndex];
   const choiceEntries = [0, 1, 2, 3].map((idx) => ({
     text: rawQ[idx + 2],
     isCorrect: idx === rawQ[6]
@@ -675,6 +899,15 @@ function collect(m) {
   document.getElementById("questionTopic").textContent = state.question.topic;
   document.getElementById("questionCount").textContent =
     `คำถาม ${state.answered + 1} / ${QUESTION_BANK.length}`;
+
+  const streakBadge = document.getElementById("questionStreakBadge");
+  if (state.streak >= 2) {
+    streakBadge.textContent = `🔥 Streak ${state.streak}`;
+    streakBadge.classList.remove("hidden");
+  } else {
+    streakBadge.classList.add("hidden");
+  }
+
   document.getElementById("questionText").textContent = state.question.prompt;
 
   const answersEl = document.getElementById("answers");
@@ -692,12 +925,18 @@ function collect(m) {
   document.getElementById("feedback").classList.add("hidden");
   document.getElementById("continueQuestionBtn").classList.add("hidden");
   document.getElementById("questionModal").classList.remove("hidden");
+
+  state.quizStartMs = performance.now();
+  stopQuizTimer();
+  state.quizTimerRaf = requestAnimationFrame(updateQuizTimerBar);
 }
 
 function answer(choice) {
   if (state.questionAnswered || !state.question) return;
   state.questionAnswered = true;
+  stopQuizTimer();
 
+  const elapsedSec = (performance.now() - state.quizStartMs) / 1000;
   const q = state.question;
   const isCorrect = choice === q.correctIndex;
   const buttons = [...document.querySelectorAll(".answer")];
@@ -716,11 +955,18 @@ function answer(choice) {
     state.correct++;
     state.streak++;
     state.maxStreak = Math.max(state.maxStreak, state.streak);
-    const bonus = state.streak >= 3 ? 30 : 0;
-    state.score += 100 + bonus;
-    feedbackEl.className = "mt-5 rounded-xl bg-green-100 p-4 text-left text-green-900";
+    const streakBonus = state.streak >= 3 ? 30 : 0;
+    const speedBonus = elapsedSec <= 10 ? 25 : 0;
+    const totalGain = 100 + streakBonus + speedBonus;
+    state.score += totalGain;
+
+    const tags = [];
+    if (speedBonus) tags.push("⚡ ตอบไว +25");
+    if (streakBonus) tags.push(`🔥 Streak ${state.streak} +30`);
+
+    feedbackEl.className = "mt-4 rounded-xl bg-green-100 p-4 text-left text-green-900";
     feedbackEl.innerHTML =
-      `<strong>✓ ถูกต้อง! +${100 + bonus} คะแนน${bonus ? " (🔥 Streak Bonus!)" : ""}</strong>` +
+      `<strong>✓ ถูกต้อง! +${totalGain} คะแนน${tags.length ? ` (${tags.join(" • ")})` : ""}</strong>` +
       `<p class="mt-1 text-sm">${esc(q.explanation)}</p>`;
     playSound("correct");
   } else {
@@ -728,7 +974,7 @@ function answer(choice) {
     state.streak = 0;
     state.hearts = Math.max(0, Math.round((state.hearts - 0.2) * 10) / 10);
     state.review.add(q.topic);
-    feedbackEl.className = "mt-5 rounded-xl bg-red-100 p-4 text-left text-red-900";
+    feedbackEl.className = "mt-4 rounded-xl bg-red-100 p-4 text-left text-red-900";
     feedbackEl.innerHTML =
       `<strong>✕ ยังไม่ถูกต้อง · พลังชีวิต -0.2 ❤️</strong>` +
       `<p class="mt-1 text-sm">${esc(q.explanation)}</p>`;
@@ -752,28 +998,43 @@ function continueQuestion() {
   loopStart();
 }
 
-function damage(kind = "trap", trap = null) {
+function damage(kind = "trap") {
   if (player.inv > 0 || state.mode !== "playing" || state.isRespawning) return;
-  if (state.power.shield > 0 && kind === "trap") {
+  if (state.power.shield > 0 && kind !== "fall") {
     state.power.shield = 0;
-    player.inv = 1.4;
-    state.power.ring = 1;
-    spawnBurst(player.x + player.w / 2, player.y + player.h / 2, "#38bdf8", 18);
-    showFeedback("🛡️ โล่ป้องกันกับดักไว้ได้!");
+    player.inv = 1.6;
+    player.vy = -260;
+    spawnBurst(player.x + player.w / 2, player.y + player.h / 2, "#38bdf8", 20);
+    addFloatText(player.x + player.w / 2, player.y - 12, "🛡️ โล่กันไว้ได้!", "#7dd3fc");
+    showFeedback("🛡️ โล่ชีวภาพป้องกันการโจมตีไว้ได้!");
     playSound("shield");
     return;
   }
+
   state.hearts = Math.max(0, Math.round((state.hearts - 0.3) * 10) / 10);
   if (state.hearts <= 0) {
     gameOver();
     return;
   }
-  respawnPlayer(kind, trap);
+
+  if (kind === "fall") {
+    respawnPlayer("fall");
+  } else {
+    // Knockback & brief invulnerability instead of harsh full teleport
+    player.inv = 1.8;
+    player.vy = -310;
+    player.vx = -player.dir * 220;
+    state.shake = 0.32;
+    spawnBurst(player.x + player.w / 2, player.y + player.h / 2, "#ef5b5b", 14);
+    addFloatText(player.x + player.w / 2, player.y - 12, "-0.3 ❤️", "#fda4af");
+    showFeedback(kind === "enemy" ? "🦠 โดนเชื้อโรค! เหยียบจากด้านบนเพื่อกำจัด" : "⚠️ โดนกับดัก! -0.3 ❤️");
+    playSound("wrong");
+  }
 }
 
 function finish() {
   state.mode = "transition";
-  spawnBurst(currentLevel.finish, 391, "#c084fc", 24);
+  spawnBurst(currentLevel.finish, currentLevel.finishY - 68, "#c084fc", 28);
   playSound("portal");
   setTimeout(() => {
     if (state.level >= MAX_LEVELS - 1) {
@@ -789,6 +1050,8 @@ function gameOver() {
   if (state.mode === "over") return;
   state.mode = "over";
   stopMovement();
+  stopQuizTimer();
+  playSound("gameover");
   if (raf) {
     cancelAnimationFrame(raf);
     raf = null;
@@ -797,8 +1060,8 @@ function gameOver() {
   document.getElementById("pauseModal").classList.add("hidden");
   document.getElementById("gameOverStats").innerHTML =
     `<strong>${esc(state.playerName)}</strong><br>` +
-    `คะแนน ${state.score} คะแนน • ตอบแล้ว ${state.answered} ข้อ<br>` +
-    `ถูก ${state.correct} ข้อ • ผิด ${state.wrong} ข้อ`;
+    `คะแนน <strong>${state.score}</strong> • ตอบแล้ว ${state.answered}/${QUESTION_BANK.length} ข้อ (ถูก ${state.correct} • ผิด ${state.wrong})<br>` +
+    `⚡ ATP ที่เก็บได้: ${state.atpCollected} • 🦠 กำจัดเชื้อโรค: ${state.defeatedEnemies}`;
   show("gameOverScreen");
   saveRound(false);
 }
@@ -820,7 +1083,7 @@ function renderMiniLeaderboard(target, status = "") {
   if (!el) return;
 
   el.innerHTML =
-    `<div class="bg-teal-600 px-4 py-3 font-extrabold text-white">ตารางอันดับ • Top 10</div>` +
+    `<div class="bg-teal-600 px-4 py-3 font-extrabold text-white">ตารางอันดับลีก • Top 10</div>` +
     (status
       ? `<p class="border-b border-teal-100 bg-teal-50 px-4 py-2 text-sm font-semibold text-teal-800">${esc(status)}</p>`
       : "") +
@@ -831,8 +1094,8 @@ function renderMiniLeaderboard(target, status = "") {
               `<div class="rank-row ${r.round_id === roundId ? "bg-yellow-100" : ""}">` +
               `<span class="rank-medal">${i + 1}</span>` +
               `<div><p class="font-extrabold">${esc(r.player_name || "นักผจญภัย")}` +
-              `${r.round_id === roundId ? ' <span style="color:#f05d5e">(รอบนี้)</span>' : ""}</p>` +
-              `<p class="text-xs text-slate-500">${r.passed ? "ผ่าน" : "ยังไม่ผ่าน"} • ${Number(r.accuracy_percent) || 0}%</p></div>` +
+              `${r.round_id === roundId ? ' <span style="color:#ef5b5b">(รอบนี้)</span>' : ""}</p>` +
+              `<p class="text-xs text-slate-500">${r.passed ? "ผ่าน" : "ยังไม่ผ่าน"} • ${Number(r.accuracy_percent) || 0}% • 🔥 ${Number(r.max_streak) || 0}</p></div>` +
               `<strong class="text-teal-700">${Number(r.score) || 0}</strong></div>`
           )
           .join("")
@@ -865,14 +1128,14 @@ async function saveRound(passed) {
   const target = passed ? "resultLeaderboard" : "gameOverLeaderboard";
   const statusEl = document.getElementById(passed ? "saveStatus" : "gameOverSaveStatus");
 
-  statusEl.textContent = "กำลังบันทึกคะแนน…";
+  statusEl.textContent = "กำลังบันทึกคะแนนลง Google Sheet…";
   renderMiniLeaderboard(target, statusEl.textContent);
 
   const result = await LeaderboardStorage.save(record);
   leaderboardData = result.data;
 
   if (result.synced) {
-    statusEl.textContent = "✓ บันทึกคะแนนลง Google Sheet แล้ว";
+    statusEl.textContent = "✓ บันทึกคะแนนลง Google Sheet เรียบร้อยแล้ว";
   } else if (result.configured) {
     statusEl.textContent = "⚠️ เชื่อมต่อ Google Sheet ไม่สำเร็จ (บันทึกไว้ในเครื่องแล้ว)";
   } else {
@@ -883,112 +1146,498 @@ async function saveRound(passed) {
   renderLeaderboard();
 }
 
-// Rendering
+// =============================
+// RENDERING: 4 ANATOMICAL BIOMES
+// =============================
+function drawBiomeBackground(now) {
+  const l = currentLevel;
+  const g = ctx.createLinearGradient(0, 0, 0, H);
+  g.addColorStop(0, l.sky[0]);
+  g.addColorStop(1, l.sky[1]);
+  ctx.fillStyle = g;
+  ctx.fillRect(0, 0, W, H);
+
+  const t = state.worldTime;
+  ctx.save();
+
+  if (l.biome === "bone") {
+    // Warm sunlight rays
+    ctx.globalAlpha = 0.22;
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(135, 85, 42, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Distant ribcage arches in parallax
+    ctx.globalAlpha = 0.28;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 18;
+    for (let i = -1; i < 6; i++) {
+      const x = i * 260 - ((state.camera.x * 0.18) % 260);
+      ctx.beginPath();
+      ctx.arc(x + 120, 440, 110, Math.PI, 0);
+      ctx.stroke();
+    }
+
+    // Floating calcium sparkles
+    state.bgMotes.forEach((m) => {
+      const mx = (m.x - state.camera.x * 0.15 + W * 10) % W;
+      const my = (m.y - t * m.speed * 0.5 + H * 10) % H;
+      ctx.globalAlpha = 0.5;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r * 0.45, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (l.biome === "muscle") {
+    // Striated muscle-fiber parallax waves
+    for (let band = 0; band < 4; band++) {
+      ctx.globalAlpha = 0.14 + band * 0.04;
+      ctx.strokeStyle = band % 2 ? "#be123c" : "#fb7185";
+      ctx.lineWidth = 28;
+      ctx.beginPath();
+      const baseY = 120 + band * 105;
+      for (let x = -40; x <= W + 40; x += 60) {
+        const wy = baseY + Math.sin((x + state.camera.x * 0.22) * 0.012 + band + t * 0.8) * 26;
+        if (x === -40) ctx.moveTo(x, wy);
+        else ctx.lineTo(x, wy);
+      }
+      ctx.stroke();
+    }
+
+    // Energy motes
+    state.bgMotes.forEach((m) => {
+      const mx = (m.x - state.camera.x * 0.2 + W * 10) % W;
+      const my = m.y + Math.sin(t * 2 + m.phase) * 14;
+      ctx.globalAlpha = 0.45;
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r * 0.4, 0, Math.PI * 2);
+      ctx.fill();
+    });
+  } else if (l.biome === "breath") {
+    // Rising alveoli bubbles
+    state.bgMotes.forEach((m) => {
+      const mx = (m.x - state.camera.x * 0.16 + Math.sin(t + m.phase) * 16 + W * 10) % W;
+      const my = (m.y - t * m.speed + H * 10) % H;
+      ctx.globalAlpha = 0.28;
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r * 1.9, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.globalAlpha = 0.45;
+      ctx.strokeStyle = "#ffffff";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+    });
+
+    // Air stream ribbons
+    ctx.globalAlpha = 0.22;
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 7;
+    for (let i = 0; i < 3; i++) {
+      ctx.beginPath();
+      const y = 130 + i * 115;
+      ctx.moveTo(-20, y);
+      ctx.bezierCurveTo(260, y - 45, 620, y + 45, W + 20, y - 15);
+      ctx.stroke();
+    }
+  } else if (l.biome === "blood") {
+    // Drifting Red Blood Cells in deep vascular stream
+    state.bgMotes.forEach((m) => {
+      const mx = (m.x - state.camera.x * 0.25 - t * m.speed * 1.3 + W * 20) % W;
+      const my = m.y + Math.sin(t * 1.4 + m.phase) * 12;
+      ctx.save();
+      ctx.translate(mx, my);
+      ctx.rotate(Math.sin(t + m.phase) * 0.35);
+      ctx.globalAlpha = 0.35;
+      ctx.fillStyle = "#fb7185";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, m.r * 2.1, m.r * 1.25, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#881337";
+      ctx.beginPath();
+      ctx.ellipse(0, 0, m.r * 0.9, m.r * 0.45, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    });
+  }
+
+  ctx.restore();
+}
+
+function drawPlatform(p) {
+  const l = currentLevel;
+  ctx.save();
+
+  // Drop shadow
+  ctx.fillStyle = "rgba(15, 23, 42, 0.22)";
+  ctx.beginPath();
+  ctx.roundRect(p.x + 4, p.y + 6, p.w, p.h, 10);
+  ctx.fill();
+
+  // Platform body
+  ctx.fillStyle = l.platBody;
+  ctx.beginPath();
+  ctx.roundRect(p.x, p.y, p.w, p.h, 10);
+  ctx.fill();
+
+  // Top highlight cap
+  ctx.fillStyle = l.platTop;
+  ctx.beginPath();
+  ctx.roundRect(p.x, p.y, p.w, 11, [10, 10, 3, 3]);
+  ctx.fill();
+
+  // Biome-specific platform accent
+  if (l.biome === "bone") {
+    ctx.fillStyle = "#f8fafc";
+    ctx.beginPath();
+    ctx.arc(p.x + 8, p.y + p.h / 2, 7, 0, Math.PI * 2);
+    ctx.arc(p.x + p.w - 8, p.y + p.h / 2, 7, 0, Math.PI * 2);
+    ctx.fill();
+  } else if (p.moveX || p.moveY) {
+    // Moving platform chevron indicator
+    ctx.fillStyle = "rgba(255,255,255,0.65)";
+    ctx.font = "bold 11px DM Sans";
+    ctx.textAlign = "center";
+    ctx.fillText(p.moveX ? "◀ ▶" : "▲ ▼", p.x + p.w / 2, p.y + 23);
+  }
+
+  ctx.strokeStyle = l.platBorder;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.roundRect(p.x, p.y, p.w, p.h, 10);
+  ctx.stroke();
+
+  ctx.restore();
+}
+
+function drawPlayer(now) {
+  const c = CHARACTERS[state.character];
+  const p = player;
+  const legSwing = Math.sin(p.walkPhase) * 6;
+  const armSwing = -Math.sin(p.walkPhase) * 5;
+  const blinking = Math.floor(now / 150) % 28 === 0;
+
+  // Dash afterimages
+  state.afterimages.forEach((a) => {
+    ctx.save();
+    ctx.globalAlpha = a.life * 0.6;
+    ctx.translate(a.x + p.w / 2, a.y);
+    ctx.scale(a.dir, 1);
+    ctx.fillStyle = "#38bdf8";
+    ctx.beginPath();
+    ctx.roundRect(-14, 24, 28, 26, 8);
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 16, 15, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.restore();
+  });
+
+  ctx.save();
+  ctx.translate(p.x + p.w / 2, p.y + p.h);
+  ctx.scale(p.dir * p.scaleX, p.scaleY);
+  ctx.translate(0, -p.h);
+  ctx.globalAlpha = p.inv > 0 && Math.floor(p.inv * 14) % 2 ? 0.42 : 1;
+
+  // Shield aura
+  if (state.power.shield > 0) {
+    ctx.save();
+    ctx.strokeStyle = "#38bdf8";
+    ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
+    ctx.lineWidth = 3;
+    ctx.beginPath();
+    ctx.arc(0, 27, 35 + Math.sin(now / 180) * 2.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.stroke();
+    ctx.restore();
+  }
+
+  // Flowing cape/scarf accent behind character
+  ctx.fillStyle = c.accent;
+  ctx.beginPath();
+  ctx.moveTo(-10, 29);
+  ctx.quadraticCurveTo(-22 - Math.abs(p.vx) * 0.025, 36 + Math.sin(now / 120) * 3, -17, 48);
+  ctx.lineTo(-8, 44);
+  ctx.closePath();
+  ctx.fill();
+
+  // Legs
+  ctx.strokeStyle = "#1e3a5f";
+  ctx.lineWidth = 7;
+  ctx.lineCap = "round";
+  ctx.beginPath();
+  ctx.moveTo(-6, 47);
+  ctx.lineTo(-7 - legSwing, 53);
+  ctx.moveTo(6, 47);
+  ctx.lineTo(8 + legSwing, 53);
+  ctx.stroke();
+
+  // Torso
+  ctx.fillStyle = c.color;
+  ctx.beginPath();
+  ctx.roundRect(-14, 25, 28, 25, 8);
+  ctx.fill();
+
+  // Swinging arm
+  ctx.strokeStyle = "#ffc89d";
+  ctx.lineWidth = 5;
+  ctx.beginPath();
+  ctx.moveTo(10, 32);
+  ctx.lineTo(14 + armSwing, 41);
+  ctx.stroke();
+
+  // Head
+  ctx.fillStyle = "#ffc89d";
+  ctx.beginPath();
+  ctx.arc(0, 16, 15, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Rosy cheek
+  ctx.fillStyle = "rgba(244, 114, 182, 0.45)";
+  ctx.beginPath();
+  ctx.arc(8, 20, 3.2, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Eyes (with blink)
+  ctx.fillStyle = "#0f293c";
+  if (blinking) {
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#0f293c";
+    ctx.beginPath();
+    ctx.moveTo(3, 15);
+    ctx.lineTo(7, 15);
+    ctx.moveTo(10, 15);
+    ctx.lineTo(14, 15);
+    ctx.stroke();
+  } else {
+    ctx.beginPath();
+    ctx.arc(5, 14.5, 2.3, 0, Math.PI * 2);
+    ctx.arc(11.5, 14.5, 2.3, 0, Math.PI * 2);
+    ctx.fill();
+  }
+
+  // Hat & Class Emblem
+  ctx.font = "28px serif";
+  ctx.textAlign = "center";
+  ctx.fillText(state.hat, 0, -1);
+
+  ctx.font = "14px serif";
+  ctx.fillText(c.mark, 0, 42);
+
+  // Double-jump sparkles
+  if (p.jumpCount === 2 && !p.onGround) {
+    ctx.globalAlpha = 0.85;
+    ctx.fillStyle = "#fde047";
+    ctx.font = "17px serif";
+    ctx.fillText("✦", -22, 56);
+    ctx.fillText("✦", 22, 56);
+  }
+
+  ctx.restore();
+}
+
+function drawHUD(now) {
+  const collected = state.bioOrbs.filter((o) => o.taken).length;
+  const charDef = CHARACTERS[state.character];
+  const dashReady = player.dashCooldown <= 0;
+  const dashRatio = dashReady ? 1 : 1 - player.dashCooldown / charDef.dashCooldown;
+
+  // Sleek dark-glass HUD bar
+  ctx.save();
+  ctx.fillStyle = "rgba(15, 32, 52, 0.78)";
+  ctx.beginPath();
+  ctx.roundRect(14, 12, 575, 46, 15);
+  ctx.fill();
+  ctx.strokeStyle = "rgba(255, 255, 255, 0.2)";
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+
+  // Hearts visual + number
+  ctx.font = 'bold 14px "DM Sans", "Noto Sans Thai", sans-serif';
+  ctx.fillStyle = "#fda4af";
+  ctx.fillText(`❤️ ${state.hearts.toFixed(1)}`, 26, 40);
+
+  // Score
+  ctx.fillStyle = "#fde047";
+  ctx.fillText(`⭐ ${state.score}`, 102, 40);
+
+  // Level Bio-Orbs
+  ctx.fillStyle = "#5eead4";
+  ctx.fillText(`🧬 ${collected}/${state.bioOrbs.length}`, 196, 40);
+
+  // Streak
+  ctx.fillStyle = state.streak >= 3 ? "#fb923c" : "#e2e8f0";
+  ctx.fillText(`🔥 ${state.streak}`, 272, 40);
+
+  // Dash cooldown pill
+  ctx.fillStyle = "rgba(255,255,255,0.14)";
+  ctx.beginPath();
+  ctx.roundRect(334, 24, 92, 22, 11);
+  ctx.fill();
+  ctx.fillStyle = dashReady ? "#38bdf8" : "#64748b";
+  ctx.beginPath();
+  ctx.roundRect(334, 24, 92 * Math.max(0, Math.min(1, dashRatio)), 22, 11);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.font = 'bold 11px "DM Sans", "Noto Sans Thai", sans-serif';
+  ctx.textAlign = "center";
+  ctx.fillText(dashReady ? "⚡ DASH พร้อม" : "⚡ กำลังชาร์จ", 380, 39);
+
+  // Shield indicator
+  ctx.textAlign = "left";
+  ctx.font = 'bold 13px "DM Sans", "Noto Sans Thai", sans-serif';
+  ctx.fillStyle = state.power.shield > 0 ? "#7dd3fc" : "rgba(255,255,255,0.35)";
+  ctx.fillText(state.power.shield > 0 ? "🛡️ มีโล่" : "🛡️ ไม่มีโล่", 438, 40);
+
+  // Total Q counter
+  ctx.fillStyle = "#cbd5e1";
+  ctx.fillText(`(${state.answered}/${QUESTION_BANK.length})`, 520, 40);
+
+  // Mini Progress Bar on right side of HUD
+  const pct = Math.min(1, Math.max(0, player.x / currentLevel.finish));
+  ctx.fillStyle = "rgba(15, 32, 52, 0.55)";
+  ctx.beginPath();
+  ctx.roundRect(606, 26, 232, 14, 7);
+  ctx.fill();
+  ctx.fillStyle = "#2dd4bf";
+  ctx.beginPath();
+  ctx.roundRect(606, 26, Math.max(12, 232 * pct), 14, 7);
+  ctx.fill();
+  ctx.fillStyle = "#ffffff";
+  ctx.beginPath();
+  ctx.arc(606 + 232 * pct, 33, 6, 0, Math.PI * 2);
+  ctx.fill();
+
+  ctx.restore();
+
+  const statusEl = document.getElementById("worldStatus");
+  if (statusEl) {
+    statusEl.textContent = `${currentLevel.name} • ${Math.round(pct * 100)}%`;
+  }
+}
+
 function draw(now) {
   if (!currentLevel) return;
 
   ctx.save();
   if (state.shake > 0 && !prefersReducedMotion) {
-    const mag = state.shake * 10;
+    const mag = state.shake * 11;
     ctx.translate((Math.random() - 0.5) * mag, (Math.random() - 0.5) * mag);
   }
 
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, currentLevel.theme[0]);
-  g.addColorStop(1, "#eaf9db");
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
+  drawBiomeBackground(now);
 
-  drawAtmosphere(now);
-
-  // Parallax mountains
-  ctx.fillStyle = currentLevel.theme[1];
-  ctx.globalAlpha = 0.45;
-  for (let i = -1; i < 7; i++) {
-    const x = i * 230 - ((state.camera.x * 0.2) % 230);
-    ctx.beginPath();
-    ctx.moveTo(x, 420);
-    ctx.lineTo(x + 110, 180);
-    ctx.lineTo(x + 240, 420);
-    ctx.fill();
-  }
-  ctx.globalAlpha = 1;
-
-  drawForest(now);
-
-  // World-space entities
+  // World Space
   ctx.save();
   ctx.translate(-state.camera.x, 0);
 
   // Platforms
-  currentLevel.platforms.forEach((p, i) => {
-    ctx.fillStyle = "rgba(18, 42, 56, 0.16)";
-    ctx.fillRect(p.x + 4, p.y + 6, p.w, p.h);
+  currentLevel.platforms.forEach(drawPlatform);
 
-    ctx.fillStyle = "#915a39";
-    ctx.fillRect(p.x, p.y, p.w, p.h);
-    ctx.fillStyle = "#5ca64f";
-    ctx.fillRect(p.x, p.y, p.w, 12);
-    ctx.fillStyle = "#7bc96f";
-    ctx.fillRect(p.x, p.y, p.w, 4);
-
-    if (i > 0 && i < 7) {
-      ctx.fillStyle = "rgba(255,235,110,.9)";
-      ctx.beginPath();
-      ctx.arc(p.x + p.w * 0.5, p.y - 24 + Math.sin(now / 380 + i) * 4, 6, 0, Math.PI * 2);
-      ctx.fill();
-    }
+  // Tendon Bounce Springs
+  state.springs.forEach((s) => {
+    const h = s.h * (1 - s.compress * 0.45);
+    const y = s.y + (s.h - h);
+    ctx.save();
+    ctx.fillStyle = "#f59e0b";
+    ctx.beginPath();
+    ctx.roundRect(s.x, y, s.w, h, 6);
+    ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.fillRect(s.x + 4, y + 2, s.w - 8, 4);
+    ctx.restore();
   });
 
   // Checkpoints
   state.checkpoints.forEach((cp) => {
-    ctx.strokeStyle = cp.active ? "#087e8b" : "#64748b";
+    ctx.save();
+    ctx.strokeStyle = cp.active ? "#10b981" : "#64748b";
     ctx.lineWidth = 5;
     ctx.beginPath();
     ctx.moveTo(cp.x, cp.y + 54);
     ctx.lineTo(cp.x, cp.y - 8);
     ctx.stroke();
 
-    ctx.fillStyle = cp.active ? "#35d0b0" : "#94a3b8";
+    ctx.fillStyle = cp.active ? "#34d399" : "#94a3b8";
     ctx.beginPath();
     ctx.moveTo(cp.x, cp.y - 8);
-    ctx.lineTo(cp.x + 30, cp.y + 2);
-    ctx.lineTo(cp.x, cp.y + 12);
+    ctx.lineTo(cp.x + 32, cp.y + 3);
+    ctx.lineTo(cp.x, cp.y + 14);
     ctx.fill();
 
     if (cp.active) {
       ctx.globalAlpha = 0.25 + 0.15 * Math.sin(now / 180);
-      ctx.fillStyle = "#35d0b0";
+      ctx.fillStyle = "#34d399";
       ctx.beginPath();
-      ctx.arc(cp.x, cp.y + 24, 24, 0, Math.PI * 2);
+      ctx.arc(cp.x, cp.y + 22, 24, 0, Math.PI * 2);
       ctx.fill();
-      ctx.globalAlpha = 1;
     }
+    ctx.restore();
   });
 
-  // Question mushrooms
-  state.mushrooms.forEach((m) => {
-    if (!m.taken) {
-      const bob = Math.sin(now / 250 + m.x) * 4;
-      ctx.save();
-      ctx.globalAlpha = 0.22;
-      ctx.fillStyle = "#ffe066";
-      ctx.beginPath();
-      ctx.arc(m.x + 19, m.y - 14 + bob, 22, 0, Math.PI * 2);
-      ctx.fill();
-      ctx.globalAlpha = 1;
-      ctx.font = "38px serif";
-      ctx.fillText("🍄", m.x, m.y + bob);
-      ctx.restore();
-    }
-  });
-
-  // Traps
-  state.traps.forEach((t) => {
-    const pulse = 0.72 + 0.24 * Math.sin(now / 260 + t.phase);
+  // ATP Energy Orbs
+  state.atps.forEach((a) => {
+    if (a.taken) return;
+    const bob = Math.sin(now / 220 + a.phase) * 4;
     ctx.save();
-    ctx.globalAlpha = pulse;
-    ctx.fillStyle = "#e34b5f";
+    ctx.translate(a.x, a.y + bob);
+    ctx.fillStyle = "rgba(250, 204, 21, 0.28)";
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#facc15";
+    ctx.beginPath();
+    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#ffffff";
+    ctx.font = "bold 10px DM Sans";
+    ctx.textAlign = "center";
+    ctx.fillText("⚡", 0, 3.5);
+    ctx.restore();
+  });
+
+  // Bio-Orbs (Quiz Triggers)
+  state.bioOrbs.forEach((orb, idx) => {
+    if (orb.taken) return;
+    const bob = Math.sin(now / 250 + idx) * 5;
+    ctx.save();
+    ctx.translate(orb.x, orb.y + bob);
+
+    // Outer pulsing halo
+    ctx.globalAlpha = 0.25 + 0.15 * Math.sin(now / 180 + idx);
+    ctx.fillStyle = "#2dd4bf";
+    ctx.beginPath();
+    ctx.arc(0, 0, 26, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Inner glowing orb
+    ctx.globalAlpha = 1;
+    const orbGrad = ctx.createRadialGradient(-4, -4, 3, 0, 0, 18);
+    orbGrad.addColorStop(0, "#ffffff");
+    orbGrad.addColorStop(0.4, "#2dd4bf");
+    orbGrad.addColorStop(1, "#0f766e");
+    ctx.fillStyle = orbGrad;
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2.5;
+    ctx.stroke();
+
+    ctx.fillStyle = "#0f293c";
+    ctx.font = "bold 18px DM Sans";
+    ctx.textAlign = "center";
+    ctx.fillText("?", 0, 6);
+    ctx.restore();
+  });
+
+  // Traps (Spikes)
+  state.traps.forEach((t) => {
+    ctx.save();
+    ctx.fillStyle = "#e11d48";
     for (let i = 0; i < 3; i++) {
       ctx.beginPath();
       ctx.moveTo(t.x + i * 10, t.y);
@@ -999,17 +1648,57 @@ function draw(now) {
     ctx.restore();
   });
 
-  // Heart pickup
+  // Patrolling Microbe Enemies
+  state.enemies.forEach((e) => {
+    if (!e.alive) return;
+    const bob = Math.sin(e.bobPhase) * 2.5;
+    ctx.save();
+    ctx.translate(e.x + e.w / 2, e.y + e.h / 2 + bob);
+
+    // Spiky virus rim
+    ctx.strokeStyle = "#7e22ce";
+    ctx.lineWidth = 3;
+    for (let i = 0; i < 8; i++) {
+      const a = (Math.PI * 2 * i) / 8 + state.worldTime * 1.4;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 11, Math.sin(a) * 11);
+      ctx.lineTo(Math.cos(a) * 18, Math.sin(a) * 18);
+      ctx.stroke();
+    }
+
+    // Body
+    ctx.fillStyle = "#9333ea";
+    ctx.beginPath();
+    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+    ctx.fill();
+
+    // Angry eyes
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath();
+    ctx.arc(-4.5, -2, 3.2, 0, Math.PI * 2);
+    ctx.arc(4.5, -2, 3.2, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(-4.5 + e.dir, -2, 1.5, 0, Math.PI * 2);
+    ctx.arc(4.5 + e.dir, -2, 1.5, 0, Math.PI * 2);
+    ctx.fill();
+
+    ctx.restore();
+  });
+
+  // Heart Pickup
   if (state.heartPickup && !state.heartPickup.taken) {
     const bob = Math.sin(now / 190) * 4;
     ctx.save();
-    ctx.globalAlpha = 0.8 + 0.2 * Math.sin(now / 160);
-    ctx.font = "30px serif";
-    ctx.fillText("❤️", state.heartPickup.x - 15, state.heartPickup.y + bob);
+    ctx.font = "28px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("❤️", state.heartPickup.x, state.heartPickup.y + bob);
     ctx.restore();
   }
 
-  // Shield pickup
+  // Shield Pickup
   if (state.shieldPickup && !state.shieldPickup.taken) {
     const bob = Math.sin(now / 210 + 1) * 5;
     ctx.save();
@@ -1027,29 +1716,30 @@ function draw(now) {
 
   // Finish Portal
   const portalX = currentLevel.finish;
-  const portalReady = state.mushrooms.every((m) => m.taken);
+  const portalY = currentLevel.finishY - 68;
+  const portalReady = state.bioOrbs.every((o) => o.taken);
   ctx.save();
   if (portalReady) {
-    ctx.globalAlpha = 0.28 + 0.18 * Math.sin(now / 160);
-    ctx.fillStyle = "#c084fc";
+    ctx.globalAlpha = 0.35 + 0.2 * Math.sin(now / 150);
+    ctx.fillStyle = "#a855f7";
     ctx.beginPath();
-    ctx.ellipse(portalX, 391, 34, 74, 0, 0, Math.PI * 2);
+    ctx.ellipse(portalX, portalY, 36, 74, 0, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
   }
-  ctx.strokeStyle = portalReady ? "#9c45d8" : "#778c95";
-  ctx.lineWidth = 13;
+  ctx.strokeStyle = portalReady ? "#c084fc" : "#64748b";
+  ctx.lineWidth = 12;
   ctx.beginPath();
-  ctx.ellipse(portalX, 391, 25, 66, 0, 0, Math.PI * 2);
+  ctx.ellipse(portalX, portalY, 26, 66, 0, 0, Math.PI * 2);
   ctx.stroke();
 
   ctx.font = 'bold 13px "DM Sans", "Noto Sans Thai", sans-serif';
   ctx.textAlign = "center";
-  ctx.fillStyle = portalReady ? "#6b21a8" : "#475569";
-  ctx.fillText(portalReady ? "✨ เข้า Portal!" : "🔒 เก็บเห็ดให้ครบ", portalX, 312);
+  ctx.fillStyle = portalReady ? "#fef08a" : "#ffffff";
+  ctx.fillText(portalReady ? "✨ เข้า Portal ผ่านด่าน!" : "🔒 เก็บ Bio-Orb ให้ครบ", portalX, portalY - 78);
   ctx.restore();
 
-  // World burst particles
+  // Burst particles
   state.bursts.forEach((b) => {
     ctx.save();
     ctx.globalAlpha = Math.max(0, b.life);
@@ -1061,302 +1751,47 @@ function draw(now) {
   });
 
   drawPlayer(now);
-  ctx.restore();
 
-  // HUD
-  const levelMushroomsCollected = state.mushrooms.filter((m) => m.taken).length;
-  const hudWidth = state.power.shield > 0 ? 520 : 480;
-  ctx.fillStyle = "rgba(255,255,255,.84)";
-  ctx.beginPath();
-  ctx.roundRect(13, 13, hudWidth, 44, 14);
-  ctx.fill();
-  ctx.strokeStyle = "rgba(23,54,77,.12)";
-  ctx.lineWidth = 1.5;
-  ctx.stroke();
-
-  ctx.font = 'bold 15px "DM Sans", "Noto Sans Thai", sans-serif';
-  ctx.fillStyle = "#17364d";
-  ctx.fillText(
-    `❤️ ${state.hearts.toFixed(1)}   ⭐ ${state.score}   🍄 ${levelMushroomsCollected}/${state.mushrooms.length} (รวม ${state.answered}/${QUESTION_BANK.length})   🔥 ${state.streak}${state.power.shield > 0 ? "   🛡️" : ""}`,
-    24,
-    40
-  );
-
-  // Level progress bar
-  ctx.fillStyle = "rgba(255,255,255,.55)";
-  ctx.beginPath();
-  ctx.roundRect(548, 22, 290, 10, 5);
-  ctx.fill();
-  ctx.fillStyle = "#087e8b";
-  ctx.beginPath();
-  ctx.roundRect(548, 22, 290 * Math.min(1, Math.max(0, player.x / currentLevel.finish)), 10, 5);
-  ctx.fill();
-
-  ctx.restore();
-}
-
-function drawForest() {
-  const t = state.worldTime;
-  const phase = (Math.sin(t * 0.075 + state.level * 0.8) + 1) / 2;
-  const night = Math.max(0, (phase - 0.62) / 0.38);
-  const dawn = Math.max(0, 1 - Math.abs(phase - 0.5) * 5);
-  const light = night > 0.45 ? "#8b7890" : dawn > 0.45 ? "#8f7550" : "#76503d";
-  const leafA = night > 0.45 ? "#244f58" : dawn > 0.45 ? "#63734d" : "#39765c";
-  const leafB = night > 0.45 ? "#356a68" : dawn > 0.45 ? "#829052" : "#5a9b63";
-  const rim = night > 0.45 ? "#8fb8c0" : dawn > 0.45 ? "#f4c66d" : "#b9eee3";
-
-  ctx.save();
-  ctx.translate(-state.camera.x * 0.22, 0);
-
-  for (let i = -1; i < 7; i++) {
-    const x = i * 230 + Math.sin(i * 2.7) * 24;
-    const y = 365 + (i % 3) * 13;
-    const s = 0.78 + (i % 2) * 0.12;
-    const sway = Math.sin(t * 0.9 + i) * 2;
-
+  // Floating World Texts
+  state.floatTexts.forEach((f) => {
     ctx.save();
-    ctx.translate(x + sway, y);
-    ctx.scale(s, s);
-
-    ctx.fillStyle = "rgba(20,35,35,.18)";
-    ctx.beginPath();
-    ctx.ellipse(18, 105, 78, 13, 0, 0, Math.PI * 2);
-    ctx.fill();
-
-    ctx.fillStyle = light;
-    ctx.beginPath();
-    ctx.moveTo(3, 104);
-    ctx.quadraticCurveTo(-8, 65, 12, 26);
-    ctx.lineTo(28, 10);
-    ctx.lineTo(40, 48);
-    ctx.quadraticCurveTo(48, 75, 62, 105);
-    ctx.closePath();
-    ctx.fill();
-
-    ctx.strokeStyle = "rgba(52,31,28,.55)";
-    ctx.lineWidth = 5;
-    ctx.beginPath();
-    ctx.moveTo(24, 104);
-    ctx.quadraticCurveTo(18, 72, 25, 39);
-    ctx.moveTo(26, 62);
-    ctx.quadraticCurveTo(-8, 32, -25, 20);
-    ctx.moveTo(28, 55);
-    ctx.quadraticCurveTo(54, 30, 67, 12);
-    ctx.stroke();
-
-    ctx.strokeStyle = "rgba(205,145,92,.35)";
-    ctx.lineWidth = 2;
-    for (let r = -1; r < 3; r++) {
-      ctx.beginPath();
-      ctx.moveTo(19 + r * 8, 98);
-      ctx.quadraticCurveTo(16 + r * 10, 67, 25 + r * 5, 43);
-      ctx.stroke();
-    }
-
-    [
-      [0, 28, leafA, 33],
-      [-22, 20, leafB, 25],
-      [22, 11, leafA, 30],
-      [48, 28, leafB, 27],
-      [-38, 43, leafA, 22],
-      [62, 45, leafA, 21],
-      [5, -3, leafB, 24]
-    ].forEach(([lx, ly, col, rad], j) => {
-      const bob = Math.sin(t * 1.15 + i + j * 0.7) * 1.8;
-      ctx.fillStyle = "rgba(12,35,35,.18)";
-      ctx.beginPath();
-      ctx.arc(lx + 3, ly + 5 + bob, rad + 3, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = col;
-      ctx.beginPath();
-      ctx.arc(lx, ly + bob, rad, 0, Math.PI * 2);
-      ctx.fill();
-
-      ctx.fillStyle = rad > 25 ? rim : "rgba(255,255,255,.18)";
-      ctx.beginPath();
-      ctx.arc(lx - rad * 0.28, ly - rad * 0.3 + bob, rad * 0.24, 0, Math.PI * 2);
-      ctx.fill();
-    });
-
+    ctx.globalAlpha = Math.max(0, f.life);
+    ctx.font = '800 15px "DM Sans", "Noto Sans Thai", sans-serif';
+    ctx.textAlign = "center";
+    ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
+    ctx.lineWidth = 4;
+    ctx.strokeText(f.text, f.x, f.y);
+    ctx.fillStyle = f.color;
+    ctx.fillText(f.text, f.x, f.y);
     ctx.restore();
-  }
-  ctx.restore();
-}
-
-function drawAtmosphere() {
-  const t = state.worldTime;
-  const phase = (Math.sin(t * 0.075 + state.level * 0.8) + 1) / 2;
-  const night = Math.max(0, (phase - 0.62) / 0.38);
-  const dawn = Math.max(0, 1 - Math.abs(phase - 0.5) * 5);
-
-  const top = `rgb(${Math.round(120 - 70 * night + 80 * dawn)},${Math.round(215 - 120 * night + 25 * dawn)},${Math.round(250 - 55 * night)})`;
-  const bottom = `rgb(${Math.round(230 - 80 * night + 25 * dawn)},${Math.round(250 - 105 * night)},${Math.round(205 + 25 * night)})`;
-
-  const g = ctx.createLinearGradient(0, 0, 0, H);
-  g.addColorStop(0, top);
-  g.addColorStop(1, bottom);
-  ctx.fillStyle = g;
-  ctx.fillRect(0, 0, W, H);
-
-  ctx.save();
-  ctx.globalAlpha = 0.28 + night * 0.35;
-  ctx.fillStyle = night > 0.35 ? "#e8edff" : "#fff3ae";
-  ctx.beginPath();
-  ctx.arc(night > 0.35 ? 790 : 145, 82, night > 0.35 ? 25 : 34, 0, Math.PI * 2);
-  ctx.fill();
-
-  ctx.globalAlpha = 0.7;
-  for (let i = 0; i < (night > 0.3 ? 30 : 16); i++) {
-    let x = (i * 173 - t * (5 + (i % 4))) % W;
-    if (x < 0) x += W;
-    const y = 55 + ((i * 83) % 330) + Math.sin(t * 0.7 + i) * (prefersReducedMotion ? 2 : 12);
-    ctx.fillStyle = night > 0.3 ? "#fff4c2" : i % 2 ? "#ffffff" : "#c8fff0";
-    ctx.beginPath();
-    ctx.arc(x, y, 1.5 + (i % 3), 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  ctx.globalAlpha = 0.16;
-  ctx.strokeStyle = "#ffffff";
-  ctx.lineWidth = 22;
-  for (let i = 0; i < 3; i++) {
-    ctx.beginPath();
-    ctx.moveTo(i * 360 - 100, 0);
-    ctx.lineTo(i * 360 + 90, 430);
-    ctx.stroke();
-  }
-
-  ctx.globalAlpha = 0.18;
-  ctx.strokeStyle = currentLevel.theme[1];
-  ctx.lineWidth = 5;
-  for (let layer = 0; layer < 3; layer++) {
-    ctx.beginPath();
-    ctx.moveTo(-20, 150 + layer * 95);
-    ctx.bezierCurveTo(180, 45 + layer * 70, 560, 260 + layer * 25, 980, 120 + layer * 80);
-    ctx.stroke();
-  }
-
-  ctx.globalAlpha = 1;
-  state.particles.forEach((p) => {
-    ctx.fillStyle = night > 0.3 ? "#b9d9ff" : "#fff1a8";
-    ctx.globalAlpha = p.life * 0.7;
-    ctx.beginPath();
-    ctx.arc((p.x - state.camera.x * 0.35) % W, p.y, 2.5, 0, Math.PI * 2);
-    ctx.fill();
   });
 
   ctx.restore();
 
-  const label =
-    night > 0.55
-      ? "🌙 กลางคืน"
-      : phase < 0.25
-        ? "🌅 รุ่งอรุณ"
-        : phase > 0.78
-          ? "🌇 ยามเย็น"
-          : "☀️ กลางวัน";
-
-  const statusEl = document.getElementById("worldStatus");
-  if (statusEl) {
-    const pct = Math.min(100, Math.max(0, Math.round((player.x / currentLevel.finish) * 100)));
-    statusEl.textContent = `${label} • ${BODY_SYSTEMS[state.level] || "ระบบร่างกาย"} • ${pct}%`;
-  }
-}
-
-function drawPlayer(now) {
-  const c = CHARACTERS[state.character];
-  const p = player;
-  const legSwing = Math.sin(p.walkPhase) * 5;
-
-  ctx.save();
-  // Anchor squash & stretch at player's feet
-  ctx.translate(p.x + p.w / 2, p.y + p.h);
-  ctx.scale(p.dir * p.scaleX, p.scaleY);
-  ctx.translate(0, -p.h);
-  ctx.globalAlpha = p.inv > 0 && Math.floor(p.inv * 14) % 2 ? 0.4 : 1;
-
-  // Shield aura
-  if (state.power.shield > 0) {
-    ctx.save();
-    ctx.strokeStyle = "#38bdf8";
-    ctx.fillStyle = "rgba(56, 189, 248, 0.16)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, 26, 33 + Math.sin(now / 180) * 2, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Body
-  ctx.fillStyle = c.color;
-  ctx.beginPath();
-  ctx.roundRect(-14, 26, 28, 25, 7);
-  ctx.fill();
-
-  // Animated legs
-  ctx.strokeStyle = "#274f80";
-  ctx.lineWidth = 7;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(-7, 48);
-  ctx.lineTo(-8 - legSwing, 54);
-  ctx.moveTo(7, 48);
-  ctx.lineTo(9 + legSwing, 54);
-  ctx.stroke();
-
-  // Head
-  ctx.fillStyle = "#ffc89d";
-  ctx.beginPath();
-  ctx.arc(0, 17, 15, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Eyes (facing direction)
-  ctx.fillStyle = "#17364d";
-  ctx.beginPath();
-  ctx.arc(5, 15, 2.2, 0, Math.PI * 2);
-  ctx.arc(11, 15, 2.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Hat & Mark
-  ctx.font = "28px serif";
-  ctx.textAlign = "center";
-  ctx.fillText(state.hat, 0, 0);
-
-  ctx.font = "15px serif";
-  ctx.fillText(c.mark, 0, 43);
-
-  // Double jump sparkles
-  if (p.jumpCount === 2 && !p.onGround) {
-    ctx.globalAlpha = 0.75;
-    ctx.font = "18px serif";
-    ctx.fillText("✦", -22, 58);
-    ctx.fillText("✦", 22, 58);
-  }
-
+  drawHUD(now);
   ctx.restore();
 }
 
 function results() {
   state.mode = "result";
+  playSound("victory");
   show("resultScreen");
 
   const accuracy = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
   const review = state.review.size
     ? [...state.review].join(" • ")
-    : "ทำได้ดีมาก! คุณตอบถูกทุกหัวข้อ";
+    : "ทำได้ดีมาก! คุณตอบถูกครบทุกหัวข้อเลย 🎉";
 
   document.getElementById("reviewTopics").textContent = review;
   document.getElementById("resultStats").innerHTML = [
-    ["คะแนน", state.score],
-    ["ความถูกต้อง", accuracy + "%"],
+    ["คะแนนรวม", state.score],
+    ["ความแม่นยำ", accuracy + "%"],
     ["Streak สูงสุด", "🔥 " + state.maxStreak],
-    ["พลังชีวิต", "❤️ " + state.hearts.toFixed(1)]
+    ["พลังชีวิตคงเหลือ", "❤️ " + state.hearts.toFixed(1)]
   ]
     .map(
       (x) =>
-        `<div class="rounded-xl bg-teal-50 p-4"><p class="text-xs font-bold text-teal-700">${x[0]}</p><p class="mt-1 text-xl font-extrabold">${x[1]}</p></div>`
+        `<div class="rounded-xl bg-teal-50 p-4"><p class="text-xs font-bold text-teal-700">${x[0]}</p><p class="mt-1 text-xl font-extrabold text-slate-900">${x[1]}</p></div>`
     )
     .join("");
 
@@ -1545,8 +1980,19 @@ document.getElementById("jumpBtn").onpointerdown = (e) => {
   jump();
 };
 
-// Keyboard controls (Gameplay + Quiz shortcuts)
+document.getElementById("dashBtn").onpointerdown = (e) => {
+  e.preventDefault();
+  dash();
+};
+
+// Keyboard controls
 window.addEventListener("keydown", (e) => {
+  if (state.mode === "intro" && (e.key === "Enter" || e.key === " ")) {
+    e.preventDefault();
+    initLevel();
+    return;
+  }
+
   if (state.mode === "question") {
     const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
     const lower = e.key.toLowerCase();
@@ -1567,6 +2013,10 @@ window.addEventListener("keydown", (e) => {
       e.preventDefault();
       if (!e.repeat) jump();
     }
+  }
+  if (e.key === "Shift" && state.mode === "playing" && !e.repeat) {
+    e.preventDefault();
+    dash();
   }
   if (e.key === "Escape" && state.mode === "playing") {
     document.getElementById("pauseBtn").click();
