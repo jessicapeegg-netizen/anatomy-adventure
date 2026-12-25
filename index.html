@@ -2,7 +2,7 @@
 <html lang="th">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <title>Anatomy Adventure 2.0: Challenge League</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -82,7 +82,7 @@
           </form>
 
           <!-- Live Adventurer Card -->
-          <aside class="adventurer-card flex flex-col items-center justify-between rounded-3xl p-5 text-center text-white shadow-xl">
+          <aside class="adventurer-card flex flex-row md:flex-col items-center justify-between gap-4 rounded-3xl p-4 md:p-5 text-left md:text-center text-white shadow-xl">
             <div>
               <p class="text-xs font-extrabold uppercase tracking-[0.18em] text-teal-200">
                 ADVENTURER CARD
@@ -154,8 +154,8 @@
       </section>
 
       <!-- Gameplay Screen -->
-      <section id="gameScreen" class="hidden">
-        <div class="game-frame">
+      <section id="gameScreen" class="game-stage hidden">
+        <div class="game-frame" id="gameFrame">
           <canvas id="gameCanvas" width="960" height="540" aria-label="พื้นที่เล่นเกม Anatomy Adventure 2.0"></canvas>
           <div id="worldStatus" class="world-status" aria-live="polite">
             🦴 ระบบโครงกระดูก • 0%
@@ -163,11 +163,13 @@
           <div id="worldFeedback" class="world-feedback" aria-live="polite"></div>
 
           <div class="top-actions">
-            <button id="soundBtn" class="icon-btn" type="button" aria-label="เปิดหรือปิดเสียง">🔊</button>
-            <button id="pauseBtn" class="icon-btn" type="button" aria-label="หยุดเกมชั่วคราว">Ⅱ</button>
+            <button id="touchToggleBtn" class="icon-btn" type="button" aria-label="เปิดหรือปิดปุ่มสัมผัส" title="เปิด/ปิดปุ่มสัมผัส">🎮</button>
+            <button id="fullscreenBtn" class="icon-btn" type="button" aria-label="เต็มหน้าจอ" title="เต็มหน้าจอ">⛶</button>
+            <button id="soundBtn" class="icon-btn" type="button" aria-label="เปิดหรือปิดเสียง" title="เปิด/ปิดเสียง">🔊</button>
+            <button id="pauseBtn" class="icon-btn" type="button" aria-label="หยุดเกมชั่วคราว" title="พักเกม">Ⅱ</button>
           </div>
 
-          <div class="touch-controls" aria-label="ปุ่มควบคุมแบบสัมผัส">
+          <div id="touchControls" class="touch-controls" aria-label="ปุ่มควบคุมแบบสัมผัส">
             <div class="touch-group">
               <button id="leftBtn" class="touch-button" type="button" aria-label="เดินซ้าย">←</button>
               <button id="rightBtn" class="touch-button" type="button" aria-label="เดินขวา">→</button>
@@ -237,6 +239,9 @@
           <span><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> กระโดด (2x)</span>
           <span><kbd>Shift</kbd> พุ่งตัว (Dash)</span>
           <span><kbd>Esc</kbd> พักเกม</span>
+        </div>
+        <div class="touch-hint" aria-label="คำแนะนำสำหรับจอสัมผัส">
+          แตะ ← → เพื่อเดิน • ↑ กระโดด (แตะซ้ำ 2 ครั้ง) • ⚡ พุ่งตัว Dash • แตะ ⛶ เพื่อเต็มจอ
         </div>
       </section>
 

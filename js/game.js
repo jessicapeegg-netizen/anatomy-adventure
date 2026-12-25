@@ -72,6 +72,61 @@ let last = 0;
 let leaderboardData = [];
 let roundId = "";
 let savedRoundId = "";
+let canvasDpr = 1;
+
+function resizeCanvasHiDPI() {
+  const dpr = window.devicePixelRatio || 1;
+  const cssScale = canvas.clientWidth ? canvas.clientWidth / W : 1;
+  const effectiveScale = Math.min(Math.max(dpr, cssScale * dpr), 2.5);
+  canvasDpr = effectiveScale;
+  const targetW = Math.round(W * effectiveScale);
+  const targetH = Math.round(H * effectiveScale);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+}
+
+function detectTouchCapability() {
+  const isCoarse =
+    (window.matchMedia && window.matchMedia("(hover: none) and (pointer: coarse)").matches) ||
+    navigator.maxTouchPoints > 0;
+  if (isCoarse) {
+    document.body.classList.add("show-touch");
+  }
+}
+
+function toggleTouchControls() {
+  const currentlyShown =
+    document.body.classList.contains("show-touch") ||
+    (!document.body.classList.contains("hide-touch") &&
+      window.matchMedia &&
+      window.matchMedia("(hover: none) and (pointer: coarse)").matches);
+
+  if (currentlyShown) {
+    document.body.classList.remove("show-touch");
+    document.body.classList.add("hide-touch");
+    showFeedback("ซ่อนปุ่มควบคุมแบบสัมผัสแล้ว");
+  } else {
+    document.body.classList.remove("hide-touch");
+    document.body.classList.add("show-touch");
+    showFeedback("แสดงปุ่มควบคุมแบบสัมผัสแล้ว 🎮");
+  }
+}
+
+async function toggleFullscreen() {
+  const frame = document.getElementById("gameFrame");
+  if (!frame) return;
+  try {
+    if (!document.fullscreenElement) {
+      await (frame.requestFullscreen?.() || frame.webkitRequestFullscreen?.());
+    } else {
+      await (document.exitFullscreen?.() || document.webkitExitFullscreen?.());
+    }
+  } catch (e) {
+    showFeedback("เบราว์เซอร์นี้ไม่รองรับโหมดเต็มหน้าจอ");
+  }
+}
 
 const keys = { left: false, right: false };
 const touch = { left: false, right: false };
@@ -377,6 +432,7 @@ function initLevel() {
   state.camera = { x: 0 };
   state.mode = "playing";
   show("gameScreen");
+  resizeCanvasHiDPI();
 
   const frame = document.querySelector(".game-frame");
   frame.classList.remove("level-pulse");
@@ -1521,6 +1577,7 @@ function drawHUD(now) {
 function draw(now) {
   if (!currentLevel) return;
 
+  ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
   ctx.save();
   if (state.shake > 0 && !prefersReducedMotion) {
     const mag = state.shake * 11;
@@ -1953,6 +2010,20 @@ document.getElementById("soundBtn").onclick = () => {
   document.getElementById("soundBtn").textContent = state.muted ? "🔇" : "🔊";
 };
 
+document.getElementById("touchToggleBtn").onclick = toggleTouchControls;
+document.getElementById("fullscreenBtn").onclick = toggleFullscreen;
+
+window.addEventListener("pointerdown", (e) => {
+  if (e.pointerType === "touch" && !document.body.classList.contains("hide-touch")) {
+    document.body.classList.add("show-touch");
+  }
+});
+
+window.addEventListener("resize", resizeCanvasHiDPI);
+window.addEventListener("orientationchange", () => {
+  setTimeout(resizeCanvasHiDPI, 120);
+});
+
 // Touch controls
 ["left", "right"].forEach((dir) => {
   const el = document.getElementById(dir + "Btn");
@@ -2034,6 +2105,8 @@ document.addEventListener("visibilitychange", () => {
 });
 
 // Initialize
+resizeCanvasHiDPI();
+detectTouchCapability();
 leaderboardData = LeaderboardStorage.load();
 renderLeaderboard();
 applySavedProfile();

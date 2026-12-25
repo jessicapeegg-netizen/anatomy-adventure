@@ -12,11 +12,12 @@
 body {
   margin: 0;
   width: 100%;
-  min-height: 100vh;
+  min-height: 100dvh;
   font-family: "DM Sans", "Noto Sans Thai", sans-serif;
   color: var(--ink);
   overflow-x: hidden;
   background: linear-gradient(135deg, #c9f6ec 0%, #eaf9f5 48%, #fff0c2 100%);
+  -webkit-tap-highlight-color: transparent;
 }
 
 button,
@@ -36,8 +37,12 @@ input:focus-visible {
 
 .app-shell {
   width: 100%;
-  min-height: 100vh;
-  padding: clamp(10px, 2.6vw, 28px);
+  min-height: 100dvh;
+  padding:
+    max(clamp(10px, 2.4vw, 26px), env(safe-area-inset-top))
+    max(clamp(10px, 2.4vw, 26px), env(safe-area-inset-right))
+    max(clamp(10px, 2.4vw, 26px), env(safe-area-inset-bottom))
+    max(clamp(10px, 2.4vw, 26px), env(safe-area-inset-left));
   display: flex;
   align-items: center;
   justify-content: center;
@@ -330,10 +335,17 @@ input:focus-visible {
   box-shadow: 0 2px 0 #f1a7a7;
 }
 
-/* Game Frame & Canvas */
+/* Game Frame & Canvas (Responsive + Adaptive) */
+.game-stage {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  width: 100%;
+}
+
 .game-frame {
   position: relative;
-  width: 100%;
+  width: min(100%, calc((100dvh - 90px) * 16 / 9));
   aspect-ratio: 16 / 9;
   overflow: hidden;
   border-radius: 24px;
@@ -341,6 +353,25 @@ input:focus-visible {
   background: #0f172a;
   box-shadow: 0 18px 0 rgba(15, 41, 60, 0.16), 0 28px 50px rgba(15, 41, 60, 0.22);
   transition: box-shadow 0.25s ease, transform 0.25s ease;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+.game-frame:fullscreen {
+  width: 100vw;
+  height: 100vh;
+  max-width: none;
+  border-radius: 0;
+  border: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: #0b1628;
+}
+
+.game-frame:fullscreen canvas {
+  width: min(100vw, calc(100vh * 16 / 9));
+  height: min(100vh, calc(100vw * 9 / 16));
 }
 
 .game-frame::after {
@@ -396,33 +427,70 @@ canvas {
   bottom: 14px;
   left: 14px;
   right: 14px;
-  display: flex;
+  display: none;
   justify-content: space-between;
   pointer-events: none;
 }
 
+body.show-touch .touch-controls {
+  display: flex;
+}
+
+@media (hover: none) and (pointer: coarse) {
+  body:not(.hide-touch) .touch-controls {
+    display: flex;
+  }
+}
+
 .touch-group {
   display: flex;
-  gap: 9px;
+  gap: 10px;
   pointer-events: auto;
 }
 
 .touch-button {
   pointer-events: auto;
-  width: 56px;
-  height: 56px;
+  width: clamp(54px, 11vw, 66px);
+  height: clamp(54px, 11vw, 66px);
   border-radius: 18px;
-  background: rgba(255, 255, 255, 0.78);
+  background: rgba(255, 255, 255, 0.82);
   border: 2px solid rgba(15, 41, 60, 0.25);
+  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.24);
   font-size: 24px;
   font-weight: 800;
   color: #0f293c;
   backdrop-filter: blur(6px);
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  transition: transform 0.08s, background 0.08s;
+}
+
+.touch-button:active {
+  transform: scale(0.93);
+  background: #d8f8f1;
 }
 
 .dash-touch {
-  background: rgba(254, 240, 138, 0.88);
-  border-color: rgba(217, 119, 6, 0.4);
+  background: rgba(254, 240, 138, 0.9);
+  border-color: rgba(217, 119, 6, 0.45);
+}
+
+.touch-hint {
+  display: none;
+  margin-top: 10px;
+  text-align: center;
+  font-size: 12px;
+  font-weight: 600;
+  color: rgba(15, 41, 60, 0.72);
+}
+
+body.show-touch .touch-hint {
+  display: block;
+}
+
+body.show-touch .controls-hint {
+  display: none;
 }
 
 .world-status {
@@ -617,28 +685,179 @@ canvas {
   }
 }
 
-@media (min-width: 800px) {
-  .touch-controls {
-    display: none;
-  }
-}
-
-@media (max-width: 799px) {
-  .controls-hint,
+@media (hover: none) and (pointer: coarse) {
+  body:not(.hide-touch) .controls-hint,
   .quiz-shortcut-hint {
     display: none;
   }
+  body:not(.hide-touch) .touch-hint {
+    display: block;
+  }
 }
 
-@media (max-width: 520px) {
+/* Mobile Portrait Adaptive Layout: dedicated gamepad dock below canvas + fullscreen modals */
+@media (max-width: 680px) and (orientation: portrait) {
   .app-shell {
-    padding: 9px;
+    padding: 8px;
+    align-items: flex-start;
   }
-  .game-frame {
-    border-width: 3px;
-    border-radius: 17px;
-  }
+
   .screen {
-    border-radius: 23px;
+    border-radius: 22px;
+    padding: 18px 14px;
+  }
+
+  .game-frame {
+    width: 100%;
+    aspect-ratio: auto;
+    border-width: 3px;
+    border-radius: 18px;
+    overflow: visible;
+    background: #0f172a;
+  }
+
+  .game-frame::after {
+    display: none;
+  }
+
+  .game-frame canvas {
+    aspect-ratio: 16 / 9;
+    height: auto;
+    border-radius: 15px 15px 0 0;
+  }
+
+  .top-actions {
+    top: 8px;
+    right: 8px;
+    gap: 6px;
+  }
+
+  .icon-btn {
+    width: 34px;
+    height: 34px;
+    border-radius: 10px;
+    font-size: 14px;
+  }
+
+  .world-status {
+    top: 46px;
+    left: 8px;
+    font-size: 10px;
+    padding: 4px 9px;
+  }
+
+  /* Move touch controls into a clean ergonomic dock below the canvas so thumbs never cover gameplay */
+  .touch-controls {
+    position: static;
+    display: flex;
+    padding: 12px 14px 14px;
+    background: linear-gradient(180deg, #13283d, #0f1e2e);
+    border-radius: 0 0 15px 15px;
+    border-top: 1px solid rgba(255, 255, 255, 0.12);
+    pointer-events: auto;
+  }
+
+  body.hide-touch .touch-controls {
+    display: none;
+  }
+
+  /* Full-viewport modals on portrait phones so quiz text is never cramped inside 16:9 canvas */
+  .modal-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    padding: 12px;
+  }
+
+  .quiz-card {
+    max-height: 92dvh;
+    border-radius: 22px;
+    padding: 16px;
+  }
+
+  .answer {
+    padding: 13px 14px;
+    font-size: 14px;
+  }
+}
+
+/* Mobile Landscape Adaptive Layout: maximize canvas within short landscape height */
+@media (max-height: 520px) and (orientation: landscape) {
+  .app-shell {
+    padding: 6px max(10px, env(safe-area-inset-right)) 6px max(10px, env(safe-area-inset-left));
+  }
+
+  .game-frame {
+    width: min(100%, calc((100dvh - 14px) * 16 / 9));
+    border-width: 2px;
+    border-radius: 14px;
+  }
+
+  .controls-hint,
+  .touch-hint {
+    display: none !important;
+  }
+
+  .touch-controls {
+    bottom: 8px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .touch-button {
+    width: 48px;
+    height: 48px;
+    border-radius: 14px;
+    font-size: 20px;
+  }
+
+  .modal-layer {
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    padding: 8px;
+  }
+
+  .quiz-card {
+    max-height: 94dvh;
+    padding: 14px 18px;
+  }
+}
+
+/* Tablet & Compact Desktop */
+@media (max-width: 767px) {
+  .adventurer-card {
+    flex-direction: row;
+    gap: 16px;
+    text-align: left;
+    padding: 16px;
+  }
+
+  .preview-avatar {
+    width: 104px;
+    height: 104px;
+    margin: 8px 0 0;
+  }
+
+  .preview-hat {
+    font-size: 32px;
+    top: -6px;
+  }
+
+  .preview-head {
+    width: 34px;
+    height: 36px;
+    top: 28px;
+  }
+
+  .preview-body {
+    width: 56px;
+    height: 46px;
+    top: 60px;
+  }
+
+  .preview-mark {
+    top: 72px;
+    font-size: 17px;
   }
 }
