@@ -1,0 +1,263 @@
+<!doctype html>
+<html lang="th">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Anatomy Adventure: Challenge League</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Fraunces:opsz,wght@9..144,700;9..144,800&family=Noto+Sans+Thai:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <link rel="stylesheet" href="css/styles.css">
+</head>
+<body style="background: linear-gradient(135deg, rgb(217, 248, 240), rgb(255, 242, 199));">
+  <main class="app-shell">
+    <section class="game-shell" aria-label="เกม Anatomy Adventure">
+      <!-- Start Screen -->
+      <section id="startScreen" class="screen panel">
+        <div class="inline-flex rounded-full px-4 py-2 text-base font-extrabold" style="background: rgb(209, 250, 229); color: rgb(6, 95, 70);">
+          ชีววิทยา ม.4 • Challenge League
+        </div>
+        <h1 class="brand mt-5 font-extrabold" style="color: rgb(23, 54, 77); font-size: 42px;">
+          ANATOMY ADVENTURE
+        </h1>
+        <p class="mx-auto mt-4 max-w-xl leading-relaxed" style="color: rgb(75, 100, 117); font-size: 18px;">
+          พิชิตด่านกายวิภาคศาสตร์ ตอบคำถามให้แม่น และรักษาพลังชีวิตเพื่อไต่อันดับการแข่งขัน
+        </p>
+
+        <div class="mx-auto mt-7 grid max-w-4xl gap-7 md:grid-cols-[1fr_230px] md:text-left">
+          <form id="startForm" class="rounded-3xl border-2 border-teal-100 bg-teal-50 p-5 text-left" novalidate>
+            <label class="block text-base font-bold" for="playerName" style="color: rgb(23, 54, 77);">
+              ชื่อผู้เล่น
+            </label>
+            <input
+              id="playerName"
+              type="text"
+              maxlength="30"
+              autocomplete="name"
+              placeholder="กรอกชื่อนักผจญภัยของคุณ..."
+              class="mt-2 w-full rounded-xl border-2 border-teal-200 bg-white px-4 py-3 outline-none focus:border-teal-600"
+              aria-describedby="nameError"
+            >
+            <p id="nameError" class="mt-2 min-h-5 text-sm font-bold text-red-600" aria-live="polite"></p>
+
+            <p class="mt-3 text-base font-bold" style="color: rgb(23, 54, 77);">เลือกตัวละครนักผจญภัย</p>
+            <div id="characterChoices" class="mt-2 grid grid-cols-2 gap-2" aria-label="เลือกตัวละคร">
+              <button class="choice-card selected" type="button" data-character="explorer" aria-pressed="true">
+                <span class="block text-3xl">🧭</span>
+                <span class="mt-1 block text-xs font-extrabold">นักสำรวจ</span>
+              </button>
+              <button class="choice-card" type="button" data-character="scientist" aria-pressed="false">
+                <span class="block text-3xl">🔬</span>
+                <span class="mt-1 block text-xs font-extrabold">นักวิทย์</span>
+              </button>
+              <button class="choice-card" type="button" data-character="hero" aria-pressed="false">
+                <span class="block text-3xl">⚡</span>
+                <span class="mt-1 block text-xs font-extrabold">ฮีโร่</span>
+              </button>
+              <button class="choice-card" type="button" data-character="wizard" aria-pressed="false">
+                <span class="block text-3xl">✨</span>
+                <span class="mt-1 block text-xs font-extrabold">นักเวท</span>
+              </button>
+            </div>
+
+            <p class="mt-4 text-base font-bold" style="color: rgb(23, 54, 77);">เลือก Emoji Hat ของคุณ</p>
+            <div id="hatChoices" class="mt-2 flex flex-wrap gap-2" aria-label="เลือกหมวก Emoji">
+              <button class="hat-choice selected" type="button" data-hat="🧢" aria-label="หมวกแก๊ป">🧢</button>
+              <button class="hat-choice" type="button" data-hat="🎓" aria-label="หมวกรับปริญญา">🎓</button>
+              <button class="hat-choice" type="button" data-hat="👑" aria-label="มงกุฎ">👑</button>
+              <button class="hat-choice" type="button" data-hat="🪖" aria-label="หมวกนิรภัย">🪖</button>
+              <button class="hat-choice" type="button" data-hat="🎩" aria-label="หมวกทรงสูง">🎩</button>
+            </div>
+
+            <button class="primary mt-6 w-full rounded-xl px-5 py-3.5 text-base font-bold" type="submit">
+              เริ่ม Challenge 🚀
+            </button>
+          </form>
+
+          <aside class="rounded-3xl bg-[#173b57] p-5 text-center text-white shadow-lg">
+            <p class="text-base font-bold uppercase tracking-widest" style="color: rgb(185, 238, 227); letter-spacing: 0.08rem;">
+              ตัวอย่างนักผจญภัย
+            </p>
+            <div class="preview-orbit preview-avatar">
+              <span id="previewHat" class="preview-hat">🧢</span>
+              <div class="preview-head"></div>
+              <div id="previewBody" class="preview-body"></div>
+              <span id="previewMark" class="preview-mark">🧭</span>
+            </div>
+            <p id="previewName" class="mt-4 text-sm font-bold text-teal-100">นักสำรวจ</p>
+          </aside>
+        </div>
+
+        <div class="mx-auto mt-6 max-w-4xl rounded-2xl p-5 text-left" style="background: rgb(255, 243, 214);">
+          <h2 class="font-extrabold" style="color: rgb(117, 75, 0); font-size: 19px;">โหมดท้าทายใหม่</h2>
+          <p class="mt-2 text-base leading-relaxed" style="color: rgb(117, 75, 0);">
+            แต่ละด่านมีคำถาม 5 ข้อ รวม 20 ข้อ ตอบผิดหักพลังชีวิตครั้งละ 0.2 หัวใจ เก็บเห็ดให้ครบเพื่อเปิด Portal
+          </p>
+        </div>
+
+        <button id="openLeaderboardBtn" class="secondary mt-6 rounded-xl px-6 py-3 text-base font-bold" type="button">
+          ดูตารางอันดับ 🏅
+        </button>
+      </section>
+
+      <!-- Level Intro Screen -->
+      <section id="levelScreen" class="screen panel hidden">
+        <p id="levelNumber" class="text-sm font-extrabold tracking-[.18em] text-teal-700"></p>
+        <h2 id="levelTitle" class="brand mt-2 text-4xl font-extrabold"></h2>
+        <p id="levelDifficulty" class="mt-3 text-sm font-extrabold text-red-500"></p>
+        <p id="levelFact" class="mx-auto mt-3 max-w-xl leading-relaxed text-slate-600"></p>
+        <button id="startLevelBtn" class="primary mt-7 rounded-xl px-8 py-3.5 text-base font-bold" type="button">
+          เริ่มด่าน
+        </button>
+      </section>
+
+      <!-- Gameplay Screen -->
+      <section id="gameScreen" class="hidden">
+        <div class="game-frame">
+          <canvas id="gameCanvas" width="960" height="540" aria-label="พื้นที่เล่นเกม Anatomy Adventure"></canvas>
+          <div id="worldStatus" class="world-status" aria-live="polite">
+            ☀️ กลางวัน • ระบบร่างกาย
+          </div>
+          <div id="worldFeedback" class="world-feedback" aria-live="polite"></div>
+
+          <div class="top-actions">
+            <button id="soundBtn" class="icon-btn" type="button" aria-label="เปิดหรือปิดเสียง">🔊</button>
+            <button id="pauseBtn" class="icon-btn" type="button" aria-label="หยุดเกมชั่วคราว">Ⅱ</button>
+          </div>
+
+          <div class="touch-controls" aria-label="ปุ่มควบคุมแบบสัมผัส">
+            <div class="touch-group">
+              <button id="leftBtn" class="touch-button" type="button" aria-label="เดินซ้าย">←</button>
+              <button id="rightBtn" class="touch-button" type="button" aria-label="เดินขวา">→</button>
+            </div>
+            <button id="jumpBtn" class="touch-button" type="button" aria-label="กระโดด">↑</button>
+          </div>
+
+          <!-- Question Modal -->
+          <div id="questionModal" class="modal-layer hidden" role="dialog" aria-modal="true" aria-labelledby="questionText">
+            <div class="quiz-card">
+              <div class="quiz-header flex items-center justify-between">
+                <span class="font-extrabold">🍄 <span id="questionTopic"></span></span>
+                <span id="questionCount" class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold"></span>
+              </div>
+              <h2 id="questionText" class="mt-5 text-left text-xl font-extrabold leading-snug"></h2>
+              <div id="answers" class="mt-5 grid gap-2.5"></div>
+              <div id="feedback" class="hidden mt-5 rounded-xl p-4 text-left"></div>
+              <button id="continueQuestionBtn" class="primary hidden mt-5 w-full rounded-xl px-4 py-3 text-base font-bold" type="button">
+                เล่นต่อ (Enter)
+              </button>
+              <p class="quiz-shortcut-hint mt-3 text-xs text-slate-400">
+                คีย์ลัด: กด 1-4 หรือ A-D เพื่อเลือกคำตอบ • กด Enter เพื่อเล่นต่อ
+              </p>
+            </div>
+          </div>
+
+          <!-- Pause Modal -->
+          <div id="pauseModal" class="modal-layer hidden" role="dialog" aria-modal="true" aria-labelledby="pauseHeading">
+            <div class="quiz-card max-w-sm text-center">
+              <h2 id="pauseHeading" class="brand font-extrabold" style="color: rgb(23, 54, 77); font-size: 30px;">
+                พักก่อนก็ได้
+              </h2>
+              <p class="mt-2 text-base" style="color: rgb(75, 100, 117);">
+                เกมถูกหยุดไว้แล้ว พร้อมเมื่อไรกลับมาพิชิตด่านต่อได้เลย
+              </p>
+              <button id="resumeBtn" class="primary mt-6 w-full rounded-xl px-4 py-3 text-base font-bold" type="button">
+                เล่นต่อ
+              </button>
+              <button id="restartBtn" class="secondary mt-3 w-full rounded-xl px-4 py-3 text-base font-bold" type="button">
+                เริ่มใหม่
+              </button>
+            </div>
+          </div>
+        </div>
+        <div class="controls-hint" aria-label="คำแนะนำการควบคุม">
+          <span><kbd>←</kbd> <kbd>→</kbd> หรือ <kbd>A</kbd> <kbd>D</kbd> เดิน</span>
+          <span><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> กระโดด (กดซ้ำเพื่อ Double Jump)</span>
+          <span><kbd>Esc</kbd> พักเกม</span>
+        </div>
+      </section>
+
+      <!-- Game Over Screen -->
+      <section id="gameOverScreen" class="screen panel hidden">
+        <div class="text-5xl">💥</div>
+        <h2 class="brand mt-3 font-extrabold" style="color: rgb(23, 54, 77); font-size: 32px;">GAME OVER</h2>
+        <p id="gameOverStats" class="mt-4 leading-relaxed text-slate-600"></p>
+        <p id="gameOverSaveStatus" class="mt-3 text-sm font-semibold" aria-live="polite"></p>
+        <div id="gameOverLeaderboard" class="mx-auto mt-5 max-w-2xl overflow-hidden rounded-2xl border-2 border-teal-100 bg-white text-left"></div>
+        <button id="tryAgainBtn" class="primary mt-6 rounded-xl px-8 py-3.5 text-base font-bold" type="button">
+          ลองอีกครั้ง
+        </button>
+      </section>
+
+      <!-- Result Screen -->
+      <section id="resultScreen" class="screen panel hidden">
+        <div class="text-5xl">🏆</div>
+        <h2 class="brand mt-3 font-extrabold" style="color: rgb(23, 54, 77); font-size: 32px;">ภารกิจสำเร็จ!</h2>
+        <p class="mx-auto mt-3 max-w-xl text-base" style="color: rgb(75, 100, 117);">
+          คุณพิชิต Challenge League สำเร็จแล้ว บันทึกคะแนนและไปดูอันดับของคุณได้เลย
+        </p>
+        <div id="resultStats" class="mx-auto mt-6 grid max-w-2xl grid-cols-2 gap-3 text-left sm:grid-cols-4"></div>
+        <div class="mx-auto mt-5 max-w-2xl rounded-2xl p-5 text-left" style="background: rgb(255, 243, 214);">
+          <h3 class="font-extrabold" style="color: rgb(117, 75, 0); font-size: 19px;">หัวข้อที่ควรทบทวน</h3>
+          <p id="reviewTopics" class="mt-2 text-sm leading-relaxed text-[#754b00]"></p>
+        </div>
+        <p id="saveStatus" class="mx-auto mt-4 max-w-xl text-sm font-semibold" aria-live="polite"></p>
+        <div id="resultLeaderboard" class="mx-auto mt-5 max-w-2xl overflow-hidden rounded-2xl border-2 border-teal-100 bg-white text-left"></div>
+        <div class="mt-5 flex flex-wrap justify-center gap-3">
+          <button id="resultLeaderboardBtn" class="secondary rounded-xl px-6 py-3 text-base font-bold" type="button">
+            ตารางอันดับ 🏅
+          </button>
+          <button id="playAgainBtn" class="primary rounded-xl px-8 py-3 text-base font-bold" type="button">
+            ผจญภัยอีกครั้ง
+          </button>
+        </div>
+      </section>
+
+      <!-- Leaderboard Screen -->
+      <section id="leaderboardScreen" class="screen panel hidden">
+        <div class="text-5xl">🏅</div>
+        <h2 class="brand mt-3 font-extrabold" style="color: rgb(23, 54, 77); font-size: 32px;">
+          CHALLENGE LEADERBOARD
+        </h2>
+        <p class="mx-auto mt-3 max-w-xl text-base" style="color: rgb(75, 100, 117);">
+          คะแนนสูงสุดของนักผจญภัยในลีก เรียงตามคะแนน ความแม่นยำ และ Streak
+        </p>
+        <div class="mx-auto mt-6 max-w-2xl overflow-hidden rounded-2xl border-2 border-teal-100 bg-white text-left">
+          <div class="grid grid-cols-[44px_minmax(0,1fr)_auto] gap-3 px-4 py-3 text-sm font-extrabold" style="background: rgb(8, 126, 139); color: rgb(255, 255, 255);">
+            <span>#</span>
+            <span>ผู้เล่น</span>
+            <span>คะแนน</span>
+          </div>
+          <div id="leaderboardList" aria-live="polite"></div>
+          <p id="leaderboardEmpty" class="hidden p-8 text-center text-slate-500"></p>
+        </div>
+        <div id="clearConfirmBox" class="hidden mx-auto mt-4 max-w-md rounded-2xl border-2 border-red-200 bg-red-50 p-4 text-sm text-red-900">
+          <p class="font-bold">ต้องการล้างตารางอันดับทั้งหมดในเครื่องนี้ใช่หรือไม่?</p>
+          <div class="mt-3 flex justify-center gap-2">
+            <button id="confirmClearBtn" class="danger-btn rounded-xl px-4 py-2 text-sm font-bold" type="button">ยืนยันการล้าง</button>
+            <button id="cancelClearBtn" class="secondary rounded-xl px-4 py-2 text-sm font-bold" type="button">ยกเลิก</button>
+          </div>
+        </div>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button id="exportCsvBtn" class="secondary rounded-xl px-5 py-3 text-sm font-bold" type="button">
+            ส่งออก CSV 📄
+          </button>
+          <button id="clearLeaderboardBtn" class="danger-btn rounded-xl px-5 py-3 text-sm font-bold" type="button">
+            ล้างอันดับ 🗑️
+          </button>
+          <button id="backHomeBtn" class="primary rounded-xl px-8 py-3 text-base font-bold" type="button">
+            กลับหน้าเริ่มต้น
+          </button>
+        </div>
+      </section>
+    </section>
+  </main>
+
+  <script src="js/config.js" defer></script>
+  <script src="js/data.js" defer></script>
+  <script src="js/storage.js" defer></script>
+  <script src="js/audio.js" defer></script>
+  <script src="js/game.js" defer></script>
+</body>
+</html>
