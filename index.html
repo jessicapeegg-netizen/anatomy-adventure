@@ -102,6 +102,15 @@
       border-color: #f0abfc;
       box-shadow: 0 20px 46px rgba(217, 70, 239, 0.34);
     }
+    .card-cell {
+      background: linear-gradient(155deg, rgba(16, 185, 129, 0.28) 0%, rgba(12, 36, 32, 0.94) 65%);
+      border: 2px solid rgba(52, 211, 153, 0.42);
+      box-shadow: 0 14px 36px rgba(16, 185, 129, 0.2);
+    }
+    .card-cell:hover {
+      border-color: #6ee7b7;
+      box-shadow: 0 20px 46px rgba(16, 185, 129, 0.34);
+    }
     .play-cta {
       display: inline-flex;
       align-items: center;
@@ -128,6 +137,11 @@
       background: linear-gradient(135deg, #d946ef, #7c3aed);
       color: #ffffff;
       box-shadow: 0 5px 0 #581c87;
+    }
+    .cta-cell {
+      background: linear-gradient(135deg, #10b981, #059669);
+      color: #ffffff;
+      box-shadow: 0 5px 0 #065f46;
     }
     .tag {
       display: inline-flex;
@@ -167,8 +181,8 @@
         </a>
       </header>
 
-      <!-- 3 Game Cards -->
-      <div class="mt-6 grid gap-5 md:grid-cols-2 lg:grid-cols-3">
+      <!-- 4 Game Cards (Clean 2x2 Grid) -->
+      <div class="mt-6 grid gap-5 md:grid-cols-2">
         <!-- Game 1: Anatomy Adventure 3.0 -->
         <a href="./anatomy/index.html" class="game-card card-bio">
           <div>
@@ -274,6 +288,42 @@
 
           <div class="mt-6">
             <span class="play-cta cta-logic">เข้าเล่น ตรรกศาสตร์น่ารู้ 🧩</span>
+          </div>
+        </a>
+
+        <!-- Game 4: Cell Quest 3.0 -->
+        <a href="./cell/index.html" class="game-card card-cell">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="tag text-emerald-200">🔬 ชีววิทยา ม.4</span>
+              <span class="tag text-amber-200">🌐 3D / 2D • 5 ด่าน</span>
+            </div>
+
+            <div class="mt-4 flex items-center gap-4">
+              <div class="grid h-16 w-16 shrink-0 place-items-center rounded-2xl border border-emerald-300/45 bg-emerald-500/20 text-4xl shadow-lg">
+                🔬
+              </div>
+              <div>
+                <h2 class="brand text-2xl font-extrabold text-white sm:text-3xl">Cell Quest</h2>
+                <p class="text-xs font-semibold text-emerald-300">ภารกิจพิชิตเซลล์ 3.0 • ชีววิทยาของเซลล์</p>
+              </div>
+            </div>
+
+            <p class="mt-4 text-sm leading-relaxed text-slate-200">
+              ตะลุย 5 ด่านอาณาจักรเซลล์ (ทฤษฎีเซลล์, ออร์แกเนลล์, เยื่อหุ้มเซลล์ & ออสโมซิส, ไมโทซิส/ไมโอซิส, การหายใจระดับเซลล์ + บอส Virus Core) รวมโจทย์ต้นฉบับ 20 ข้อ + คลังใหม่ครบ 50 ข้อพร้อมแผนภาพ SVG
+            </p>
+
+            <div class="mt-4 flex flex-wrap gap-1.5">
+              <span class="tag">🔬 ทฤษฎีเซลล์</span>
+              <span class="tag">🧬 ออร์แกเนลล์</span>
+              <span class="tag">💧 ออสโมซิส</span>
+              <span class="tag">🧫 ไมโทซิส</span>
+              <span class="tag">👑 บอส Virus Core</span>
+            </div>
+          </div>
+
+          <div class="mt-6">
+            <span class="play-cta cta-cell">เข้าเล่น Cell Quest ภารกิจพิชิตเซลล์ 🔬</span>
           </div>
         </a>
       </div>
