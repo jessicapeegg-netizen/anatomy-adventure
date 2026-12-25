@@ -18,7 +18,7 @@ const state = {
   mode: "menu",
   playerName: "",
   character: "explorer",
-  hat: "🧢",
+  hat: "🤠",
   level: 0,
   score: 0,
   hearts: 3,
@@ -176,14 +176,470 @@ function spawnBurst(x, y, color = "#fef08a", count = 12) {
   }
 }
 
+const previewCanvas = document.getElementById("previewCanvas");
+const previewCtx = previewCanvas ? previewCanvas.getContext("2d") : null;
+let previewRaf = null;
+
+function renderHatChoices(keepCurrentHat = false) {
+  const c = CHARACTERS[state.character];
+  const container = document.getElementById("hatChoices");
+  const hint = document.getElementById("hatMatchHint");
+  if (!container || !c) return;
+
+  const validHats = c.hats.map((h) => h.emoji);
+  if (!keepCurrentHat || !validHats.includes(state.hat)) {
+    state.hat = c.defaultHat;
+  }
+
+  if (hint) {
+    hint.textContent = `คัดพิเศษสำหรับ ${c.name}`;
+  }
+
+  container.replaceChildren();
+  c.hats.forEach((h) => {
+    const btn = document.createElement("button");
+    btn.type = "button";
+    btn.className = `hat-choice${h.emoji === state.hat ? " selected" : ""}`;
+    btn.dataset.hat = h.emoji;
+    btn.title = h.label;
+    btn.setAttribute("aria-label", h.label);
+    btn.textContent = h.emoji;
+    btn.onclick = () => {
+      state.hat = h.emoji;
+      container.querySelectorAll(".hat-choice").forEach((x) => {
+        x.classList.toggle("selected", x === btn);
+      });
+      updatePreview();
+    };
+    container.appendChild(btn);
+  });
+}
+
 function updatePreview() {
   const c = CHARACTERS[state.character];
-  document.getElementById("previewHat").textContent = state.hat;
-  document.getElementById("previewMark").textContent = c.mark;
-  document.getElementById("previewBody").style.background = c.color;
+  const nameInput = document.getElementById("playerName");
+  const typedName = nameInput ? nameInput.value.trim() : "";
+
+  const roleTagEl = document.getElementById("previewRoleTag");
+  if (roleTagEl) roleTagEl.textContent = c.roleTag;
   document.getElementById("previewName").textContent = c.name;
+  const playerTagEl = document.getElementById("previewPlayerTag");
+  if (playerTagEl) {
+    playerTagEl.textContent = typedName ? `นักผจญภัย: ${typedName}` : "พร้อมออกผจญภัย!";
+  }
   document.getElementById("previewPerkTitle").textContent = c.perkTitle;
   document.getElementById("previewPerkDesc").textContent = c.perkDesc;
+
+  startPreviewLoop();
+}
+
+function startPreviewLoop() {
+  if (!previewCtx || previewRaf) return;
+  const tick = (now) => {
+    const startHidden = document.getElementById("startScreen").classList.contains("hidden");
+    if (startHidden) {
+      previewRaf = null;
+      return;
+    }
+    drawPreviewStage(now);
+    previewRaf = requestAnimationFrame(tick);
+  };
+  previewRaf = requestAnimationFrame(tick);
+}
+
+function drawPreviewStage(now) {
+  if (!previewCtx) return;
+  const c = CHARACTERS[state.character];
+  const w = previewCanvas.width;
+  const h = previewCanvas.height;
+  previewCtx.clearRect(0, 0, w, h);
+
+  // Soft class-colored spotlight backdrop
+  const glow = previewCtx.createRadialGradient(w / 2, h * 0.44, 10, w / 2, h * 0.48, 95);
+  glow.addColorStop(0, `${c.glow}55`);
+  glow.addColorStop(1, "rgba(15, 23, 42, 0)");
+  previewCtx.fillStyle = glow;
+  previewCtx.fillRect(0, 0, w, h);
+
+  // Glowing sci-fi pedestal
+  previewCtx.save();
+  previewCtx.fillStyle = "rgba(15, 23, 42, 0.55)";
+  previewCtx.beginPath();
+  previewCtx.ellipse(w / 2, h * 0.84, 52, 11, 0, 0, Math.PI * 2);
+  previewCtx.fill();
+  previewCtx.strokeStyle = c.glow;
+  previewCtx.lineWidth = 2;
+  previewCtx.globalAlpha = 0.65 + 0.25 * Math.sin(now / 360);
+  previewCtx.beginPath();
+  previewCtx.ellipse(w / 2, h * 0.84, 46, 8, 0, 0, Math.PI * 2);
+  previewCtx.stroke();
+  previewCtx.restore();
+
+  // Orbiting ambient sparkles
+  for (let i = 0; i < 4; i++) {
+    const a = now / 900 + (Math.PI * 2 * i) / 4;
+    const ox = w / 2 + Math.cos(a) * 68;
+    const oy = h * 0.48 + Math.sin(a * 1.4) * 26;
+    previewCtx.save();
+    previewCtx.globalAlpha = 0.65;
+    previewCtx.fillStyle = i % 2 ? "#fde047" : c.glow;
+    previewCtx.beginPath();
+    previewCtx.arc(ox, oy, 2.6, 0, Math.PI * 2);
+    previewCtx.fill();
+    previewCtx.restore();
+  }
+
+  // Draw the detailed role-authentic character centered on pedestal
+  const bob = prefersReducedMotion ? 0 : Math.sin(now / 360) * 4.5;
+  previewCtx.save();
+  previewCtx.translate(w / 2, h * 0.82 + bob);
+  previewCtx.scale(2.05, 2.05);
+  previewCtx.translate(0, -54);
+  drawCharacterSprite(previewCtx, state.character, state.hat, {
+    now,
+    walkPhase: 0,
+    speedX: 0,
+    shielded: c.startShield > 0
+  });
+  previewCtx.restore();
+}
+
+// Detailed role-authentic vector character renderer (used in BOTH Start Preview & Gameplay!)
+function drawCharacterSprite(g, charKey, hatEmoji, opts = {}) {
+  const c = CHARACTERS[charKey] || CHARACTERS.explorer;
+  const now = opts.now || 0;
+  const walkPhase = opts.walkPhase || 0;
+  const speedX = opts.speedX || 0;
+  const shielded = Boolean(opts.shielded);
+  const legSwing = Math.sin(walkPhase) * 6;
+  const armSwing = -Math.sin(walkPhase) * 5;
+  const blinking = Math.floor(now / 150) % 28 === 0;
+
+  // Shield aura
+  if (shielded) {
+    g.save();
+    g.strokeStyle = "#38bdf8";
+    g.fillStyle = "rgba(56, 189, 248, 0.16)";
+    g.lineWidth = 2.6;
+    g.beginPath();
+    g.arc(0, 27, 34 + Math.sin(now / 180) * 2, 0, Math.PI * 2);
+    g.fill();
+    g.stroke();
+    g.restore();
+  }
+
+  // === BACK LAYER (Backpack / Cape / Mantle) ===
+  if (charKey === "explorer") {
+    // Rugged leather expedition backpack
+    g.fillStyle = "#7c4a21";
+    g.beginPath();
+    g.roundRect(-20, 25, 11, 20, 4);
+    g.fill();
+    g.fillStyle = "#a16207";
+    g.fillRect(-19, 31, 9, 4);
+    g.fillStyle = "#fde047";
+    g.fillRect(-16, 32, 3, 2);
+  } else if (charKey === "hero") {
+    // Billowing crimson-gold superhero cape
+    const billow = Math.abs(speedX) * 0.03 + Math.sin(now / 130) * 3.5;
+    g.fillStyle = "#be123c";
+    g.beginPath();
+    g.moveTo(-8, 27);
+    g.quadraticCurveTo(-24 - billow, 35, -22 - billow * 0.6, 51);
+    g.lineTo(-9, 46);
+    g.closePath();
+    g.fill();
+    g.strokeStyle = "#facc15";
+    g.lineWidth = 1.6;
+    g.stroke();
+  } else if (charKey === "wizard") {
+    // Flowing royal-purple arcane mantle
+    const sway = Math.sin(now / 210) * 3;
+    g.fillStyle = "#5b21b6";
+    g.beginPath();
+    g.moveTo(-10, 26);
+    g.quadraticCurveTo(-22 - sway, 38, -18, 52);
+    g.lineTo(13, 52);
+    g.quadraticCurveTo(16, 40, 10, 26);
+    g.closePath();
+    g.fill();
+  }
+
+  // === LEGS & BOOTS ===
+  const legColor =
+    charKey === "explorer"
+      ? "#57534e"
+      : charKey === "scientist"
+        ? "#1e293b"
+        : charKey === "hero"
+          ? "#9f1239"
+          : "#4c1d95";
+  const bootColor =
+    charKey === "explorer"
+      ? "#78350f"
+      : charKey === "scientist"
+        ? "#0f172a"
+        : charKey === "hero"
+          ? "#facc15"
+          : "#3b0764";
+
+  g.strokeStyle = legColor;
+  g.lineWidth = 6.5;
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(-6, 46);
+  g.lineTo(-7 - legSwing, 53);
+  g.moveTo(6, 46);
+  g.lineTo(7 + legSwing, 53);
+  g.stroke();
+
+  // Boots
+  g.fillStyle = bootColor;
+  g.beginPath();
+  g.roundRect(-11 - legSwing, 50, 8, 4.5, 2);
+  g.roundRect(4 + legSwing, 50, 8, 4.5, 2);
+  g.fill();
+
+  // === TORSO / ROLE OUTFIT ===
+  if (charKey === "explorer") {
+    // Khaki safari jacket + red neckerchief + belt
+    g.fillStyle = "#d4a373";
+    g.beginPath();
+    g.roundRect(-13, 25, 26, 24, 7);
+    g.fill();
+    // Vest pockets
+    g.fillStyle = "#b08968";
+    g.fillRect(-9, 32, 6, 6);
+    g.fillRect(3, 32, 6, 6);
+    // Leather belt & brass buckle
+    g.fillStyle = "#5c3a21";
+    g.fillRect(-13, 41, 26, 4);
+    g.fillStyle = "#facc15";
+    g.fillRect(-3, 40.5, 6, 5);
+    // Red explorer scarf
+    g.fillStyle = "#ef4444";
+    g.beginPath();
+    g.roundRect(-10, 24, 20, 5.5, 3);
+    g.fill();
+  } else if (charKey === "scientist") {
+    // Inner teal shirt + dark tie
+    g.fillStyle = "#0ea5e9";
+    g.beginPath();
+    g.roundRect(-12, 25, 24, 23, 6);
+    g.fill();
+    g.fillStyle = "#0f172a";
+    g.beginPath();
+    g.moveTo(-2, 27);
+    g.lineTo(2, 27);
+    g.lineTo(3, 40);
+    g.lineTo(0, 43);
+    g.lineTo(-3, 40);
+    g.closePath();
+    g.fill();
+    // Crisp white lab coat panels & lapels
+    g.fillStyle = "#f8fafc";
+    g.beginPath();
+    g.roundRect(-14, 25, 11, 25, [6, 2, 2, 4]);
+    g.roundRect(3, 25, 11, 25, [2, 6, 4, 2]);
+    g.fill();
+    g.strokeStyle = "#cbd5e1";
+    g.lineWidth = 1.2;
+    g.stroke();
+    // Pocket pens
+    g.fillStyle = "#22d3ee";
+    g.fillRect(6, 33, 2, 5);
+    g.fillStyle = "#f43f5e";
+    g.fillRect(9, 33, 2, 5);
+  } else if (charKey === "hero") {
+    // Sleek crimson-gold armored suit
+    g.fillStyle = "#e11d48";
+    g.beginPath();
+    g.roundRect(-14, 25, 28, 24, 7);
+    g.fill();
+    // Gold shoulder pauldrons & belt
+    g.fillStyle = "#facc15";
+    g.beginPath();
+    g.roundRect(-15, 24, 8, 6, 3);
+    g.roundRect(7, 24, 8, 6, 3);
+    g.fill();
+    g.fillRect(-14, 41, 28, 4);
+    // Lightning chest emblem
+    g.fillStyle = "#fef08a";
+    g.beginPath();
+    g.moveTo(2, 28);
+    g.lineTo(-4, 35);
+    g.lineTo(0, 35);
+    g.lineTo(-2, 41);
+    g.lineTo(5, 33);
+    g.lineTo(1, 33);
+    g.closePath();
+    g.fill();
+  } else if (charKey === "wizard") {
+    // Royal violet robe with gold center trim & stars
+    g.fillStyle = "#7c3aed";
+    g.beginPath();
+    g.moveTo(-12, 25);
+    g.lineTo(12, 25);
+    g.lineTo(15, 50);
+    g.lineTo(-15, 50);
+    g.closePath();
+    g.fill();
+    // Gold vertical trim & belt
+    g.fillStyle = "#fbbf24";
+    g.fillRect(-2.5, 25, 5, 25);
+    g.fillRect(-13, 38, 26, 3.5);
+    // Tiny arcane star accent
+    g.fillStyle = "#e9d5ff";
+    g.beginPath();
+    g.arc(-7, 32, 1.8, 0, Math.PI * 2);
+    g.arc(7, 45, 1.8, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // === HEAD, HAIR & FACE ===
+  g.fillStyle = "#ffd1ad";
+  g.beginPath();
+  g.arc(0, 15.5, 14.5, 0, Math.PI * 2);
+  g.fill();
+
+  // Hair tuft matching role
+  g.fillStyle =
+    charKey === "explorer"
+      ? "#5c3a21"
+      : charKey === "scientist"
+        ? "#1e293b"
+        : charKey === "hero"
+          ? "#b45309"
+          : "#e2e8f0";
+  g.beginPath();
+  g.arc(-2, 11, 13.5, Math.PI * 0.95, Math.PI * 2.05);
+  g.fill();
+
+  // Rosy cheek
+  g.fillStyle = "rgba(244, 114, 182, 0.42)";
+  g.beginPath();
+  g.arc(8, 19.5, 3, 0, Math.PI * 2);
+  g.fill();
+
+  // Eyes (with blink) + cute smile
+  g.fillStyle = "#0f172a";
+  if (blinking) {
+    g.lineWidth = 2;
+    g.strokeStyle = "#0f172a";
+    g.beginPath();
+    g.moveTo(3, 15);
+    g.lineTo(7, 15);
+    g.moveTo(10, 15);
+    g.lineTo(14, 15);
+    g.stroke();
+  } else {
+    g.beginPath();
+    g.arc(5, 14.5, 2.2, 0, Math.PI * 2);
+    g.arc(11.5, 14.5, 2.2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#ffffff";
+    g.beginPath();
+    g.arc(5.6, 13.8, 0.75, 0, Math.PI * 2);
+    g.arc(12.1, 13.8, 0.75, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // Smile
+  g.strokeStyle = "#9a3412";
+  g.lineWidth = 1.6;
+  g.beginPath();
+  g.arc(8, 19, 3, 0.15 * Math.PI, 0.85 * Math.PI);
+  g.stroke();
+
+  // === FRONT ARM & ROLE PROP ===
+  const handX = 14 + armSwing;
+  const handY = 39;
+  g.strokeStyle = "#ffd1ad";
+  g.lineWidth = 5;
+  g.lineCap = "round";
+  g.beginPath();
+  g.moveTo(10, 31);
+  g.lineTo(handX, handY);
+  g.stroke();
+
+  if (charKey === "explorer") {
+    // Gleaming brass compass in hand
+    g.fillStyle = "#f59e0b";
+    g.beginPath();
+    g.arc(handX + 3, handY - 1, 5, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#fef9c3";
+    g.beginPath();
+    g.arc(handX + 3, handY - 1, 3.2, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#ef4444";
+    g.fillRect(handX + 2.2, handY - 3.2, 1.6, 4.2);
+  } else if (charKey === "scientist") {
+    // Glowing emerald/cyan Erlenmeyer flask with bubbles
+    g.save();
+    g.translate(handX + 4, handY - 1);
+    g.fillStyle = "#e0f2fe";
+    g.beginPath();
+    g.moveTo(-2, -7);
+    g.lineTo(2, -7);
+    g.lineTo(6, 5);
+    g.lineTo(-6, 5);
+    g.closePath();
+    g.fill();
+    g.fillStyle = "#2dd4bf";
+    g.beginPath();
+    g.moveTo(-4, 0);
+    g.lineTo(4, 0);
+    g.lineTo(5.5, 4.5);
+    g.lineTo(-5.5, 4.5);
+    g.closePath();
+    g.fill();
+    // Rising bubble
+    g.fillStyle = "#ffffff";
+    g.beginPath();
+    g.arc(0, -2 - ((now / 120) % 6), 1.3, 0, Math.PI * 2);
+    g.fill();
+    g.restore();
+  } else if (charKey === "hero") {
+    // Golden energy gauntlet aura
+    g.fillStyle = "#facc15";
+    g.beginPath();
+    g.arc(handX + 1, handY, 4.5, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = 0.45 + 0.25 * Math.sin(now / 150);
+    g.fillStyle = "#fef08a";
+    g.beginPath();
+    g.arc(handX + 1, handY, 8, 0, Math.PI * 2);
+    g.fill();
+    g.globalAlpha = 1;
+  } else if (charKey === "wizard") {
+    // Arcane wooden staff + floating glowing crystal orb
+    g.strokeStyle = "#78350f";
+    g.lineWidth = 3.2;
+    g.beginPath();
+    g.moveTo(handX + 3, handY + 14);
+    g.lineTo(handX + 7, handY - 22);
+    g.stroke();
+    const orbPulse = 5 + Math.sin(now / 180) * 1.2;
+    g.fillStyle = "rgba(56, 189, 248, 0.35)";
+    g.beginPath();
+    g.arc(handX + 7, handY - 25, orbPulse + 4, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#38bdf8";
+    g.beginPath();
+    g.arc(handX + 7, handY - 25, orbPulse, 0, Math.PI * 2);
+    g.fill();
+    g.fillStyle = "#ffffff";
+    g.beginPath();
+    g.arc(handX + 5.5, handY - 26.5, 1.8, 0, Math.PI * 2);
+    g.fill();
+  }
+
+  // === MATCHING EMOJI HAT / EYEWEAR ===
+  const isEyewear = ["🥽", "👓", "🕶️"].includes(hatEmoji);
+  g.font = isEyewear ? "20px serif" : "26px serif";
+  g.textAlign = "center";
+  g.fillText(hatEmoji, isEyewear ? 5 : 0, isEyewear ? 20 : 2);
 }
 
 function stopQuizTimer() {
@@ -244,6 +700,7 @@ function resetGame() {
     raf = null;
   }
   show("startScreen");
+  startPreviewLoop();
 }
 
 function showLevelIntro() {
@@ -1369,16 +1826,12 @@ function drawPlatform(p) {
 }
 
 function drawPlayer(now) {
-  const c = CHARACTERS[state.character];
   const p = player;
-  const legSwing = Math.sin(p.walkPhase) * 6;
-  const armSwing = -Math.sin(p.walkPhase) * 5;
-  const blinking = Math.floor(now / 150) % 28 === 0;
 
   // Dash afterimages
   state.afterimages.forEach((a) => {
     ctx.save();
-    ctx.globalAlpha = a.life * 0.6;
+    ctx.globalAlpha = a.life * 0.55;
     ctx.translate(a.x + p.w / 2, a.y);
     ctx.scale(a.dir, 1);
     ctx.fillStyle = "#38bdf8";
@@ -1397,96 +1850,19 @@ function drawPlayer(now) {
   ctx.translate(0, -p.h);
   ctx.globalAlpha = p.inv > 0 && Math.floor(p.inv * 14) % 2 ? 0.42 : 1;
 
-  // Shield aura
-  if (state.power.shield > 0) {
-    ctx.save();
-    ctx.strokeStyle = "#38bdf8";
-    ctx.fillStyle = "rgba(56, 189, 248, 0.18)";
-    ctx.lineWidth = 3;
-    ctx.beginPath();
-    ctx.arc(0, 27, 35 + Math.sin(now / 180) * 2.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.stroke();
-    ctx.restore();
-  }
-
-  // Flowing cape/scarf accent behind character
-  ctx.fillStyle = c.accent;
-  ctx.beginPath();
-  ctx.moveTo(-10, 29);
-  ctx.quadraticCurveTo(-22 - Math.abs(p.vx) * 0.025, 36 + Math.sin(now / 120) * 3, -17, 48);
-  ctx.lineTo(-8, 44);
-  ctx.closePath();
-  ctx.fill();
-
-  // Legs
-  ctx.strokeStyle = "#1e3a5f";
-  ctx.lineWidth = 7;
-  ctx.lineCap = "round";
-  ctx.beginPath();
-  ctx.moveTo(-6, 47);
-  ctx.lineTo(-7 - legSwing, 53);
-  ctx.moveTo(6, 47);
-  ctx.lineTo(8 + legSwing, 53);
-  ctx.stroke();
-
-  // Torso
-  ctx.fillStyle = c.color;
-  ctx.beginPath();
-  ctx.roundRect(-14, 25, 28, 25, 8);
-  ctx.fill();
-
-  // Swinging arm
-  ctx.strokeStyle = "#ffc89d";
-  ctx.lineWidth = 5;
-  ctx.beginPath();
-  ctx.moveTo(10, 32);
-  ctx.lineTo(14 + armSwing, 41);
-  ctx.stroke();
-
-  // Head
-  ctx.fillStyle = "#ffc89d";
-  ctx.beginPath();
-  ctx.arc(0, 16, 15, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Rosy cheek
-  ctx.fillStyle = "rgba(244, 114, 182, 0.45)";
-  ctx.beginPath();
-  ctx.arc(8, 20, 3.2, 0, Math.PI * 2);
-  ctx.fill();
-
-  // Eyes (with blink)
-  ctx.fillStyle = "#0f293c";
-  if (blinking) {
-    ctx.lineWidth = 2;
-    ctx.strokeStyle = "#0f293c";
-    ctx.beginPath();
-    ctx.moveTo(3, 15);
-    ctx.lineTo(7, 15);
-    ctx.moveTo(10, 15);
-    ctx.lineTo(14, 15);
-    ctx.stroke();
-  } else {
-    ctx.beginPath();
-    ctx.arc(5, 14.5, 2.3, 0, Math.PI * 2);
-    ctx.arc(11.5, 14.5, 2.3, 0, Math.PI * 2);
-    ctx.fill();
-  }
-
-  // Hat & Class Emblem
-  ctx.font = "28px serif";
-  ctx.textAlign = "center";
-  ctx.fillText(state.hat, 0, -1);
-
-  ctx.font = "14px serif";
-  ctx.fillText(c.mark, 0, 42);
+  drawCharacterSprite(ctx, state.character, state.hat, {
+    now,
+    walkPhase: p.walkPhase,
+    speedX: p.vx,
+    shielded: state.power.shield > 0
+  });
 
   // Double-jump sparkles
   if (p.jumpCount === 2 && !p.onGround) {
     ctx.globalAlpha = 0.85;
     ctx.fillStyle = "#fde047";
     ctx.font = "17px serif";
+    ctx.textAlign = "center";
     ctx.fillText("✦", -22, 56);
     ctx.fillText("✦", 22, 56);
   }
@@ -1511,7 +1887,7 @@ function drawHUD(now) {
   ctx.stroke();
 
   // Hearts visual + number
-  ctx.font = 'bold 14px "DM Sans", "Noto Sans Thai", sans-serif';
+  ctx.font = 'bold 14px "Prompt", "Kanit", sans-serif';
   ctx.fillStyle = "#fda4af";
   ctx.fillText(`❤️ ${state.hearts.toFixed(1)}`, 26, 40);
 
@@ -1537,13 +1913,13 @@ function drawHUD(now) {
   ctx.roundRect(334, 24, 92 * Math.max(0, Math.min(1, dashRatio)), 22, 11);
   ctx.fill();
   ctx.fillStyle = "#ffffff";
-  ctx.font = 'bold 11px "DM Sans", "Noto Sans Thai", sans-serif';
+  ctx.font = 'bold 11px "Prompt", "Kanit", sans-serif';
   ctx.textAlign = "center";
   ctx.fillText(dashReady ? "⚡ DASH พร้อม" : "⚡ กำลังชาร์จ", 380, 39);
 
   // Shield indicator
   ctx.textAlign = "left";
-  ctx.font = 'bold 13px "DM Sans", "Noto Sans Thai", sans-serif';
+  ctx.font = 'bold 13px "Prompt", "Kanit", sans-serif';
   ctx.fillStyle = state.power.shield > 0 ? "#7dd3fc" : "rgba(255,255,255,0.35)";
   ctx.fillText(state.power.shield > 0 ? "🛡️ มีโล่" : "🛡️ ไม่มีโล่", 438, 40);
 
@@ -1790,7 +2166,7 @@ function draw(now) {
   ctx.ellipse(portalX, portalY, 26, 66, 0, 0, Math.PI * 2);
   ctx.stroke();
 
-  ctx.font = 'bold 13px "DM Sans", "Noto Sans Thai", sans-serif';
+  ctx.font = 'bold 13px "Prompt", "Kanit", sans-serif';
   ctx.textAlign = "center";
   ctx.fillStyle = portalReady ? "#fef08a" : "#ffffff";
   ctx.fillText(portalReady ? "✨ เข้า Portal ผ่านด่าน!" : "🔒 เก็บ Bio-Orb ให้ครบ", portalX, portalY - 78);
@@ -1813,7 +2189,7 @@ function draw(now) {
   state.floatTexts.forEach((f) => {
     ctx.save();
     ctx.globalAlpha = Math.max(0, f.life);
-    ctx.font = '800 15px "DM Sans", "Noto Sans Thai", sans-serif';
+    ctx.font = '800 15px "Prompt", "Kanit", sans-serif';
     ctx.textAlign = "center";
     ctx.strokeStyle = "rgba(15, 23, 42, 0.85)";
     ctx.lineWidth = 4;
@@ -1895,24 +2271,23 @@ async function openLeaderboard() {
 
 function applySavedProfile() {
   const saved = LeaderboardStorage.loadProfile();
-  if (!saved) return;
-  if (saved.playerName) {
-    document.getElementById("playerName").value = saved.playerName;
+  if (saved) {
+    if (saved.playerName) {
+      document.getElementById("playerName").value = saved.playerName;
+    }
+    if (saved.character && CHARACTERS[saved.character]) {
+      state.character = saved.character;
+      document.querySelectorAll("[data-character]").forEach((btn) => {
+        const on = btn.dataset.character === state.character;
+        btn.classList.toggle("selected", on);
+        btn.setAttribute("aria-pressed", on);
+      });
+    }
+    if (saved.hat) {
+      state.hat = saved.hat;
+    }
   }
-  if (saved.character && CHARACTERS[saved.character]) {
-    state.character = saved.character;
-    document.querySelectorAll("[data-character]").forEach((btn) => {
-      const on = btn.dataset.character === state.character;
-      btn.classList.toggle("selected", on);
-      btn.setAttribute("aria-pressed", on);
-    });
-  }
-  if (saved.hat) {
-    state.hat = saved.hat;
-    document.querySelectorAll(".hat-choice").forEach((btn) => {
-      btn.classList.toggle("selected", btn.dataset.hat === state.hat);
-    });
-  }
+  renderHatChoices(true);
   updatePreview();
 }
 
@@ -1925,19 +2300,12 @@ document.querySelectorAll("[data-character]").forEach((btn) => {
       x.classList.toggle("selected", on);
       x.setAttribute("aria-pressed", on);
     });
+    renderHatChoices(false);
     updatePreview();
   };
 });
 
-document.querySelectorAll(".hat-choice").forEach((btn) => {
-  btn.onclick = () => {
-    state.hat = btn.dataset.hat;
-    document.querySelectorAll(".hat-choice").forEach((x) => {
-      x.classList.toggle("selected", x === btn);
-    });
-    updatePreview();
-  };
-});
+document.getElementById("playerName").addEventListener("input", updatePreview);
 
 document.getElementById("startForm").onsubmit = (e) => {
   e.preventDefault();
@@ -1965,7 +2333,10 @@ document.getElementById("tryAgainBtn").onclick = resetGame;
 document.getElementById("playAgainBtn").onclick = resetGame;
 document.getElementById("openLeaderboardBtn").onclick = openLeaderboard;
 document.getElementById("resultLeaderboardBtn").onclick = openLeaderboard;
-document.getElementById("backHomeBtn").onclick = () => show("startScreen");
+document.getElementById("backHomeBtn").onclick = () => {
+  show("startScreen");
+  startPreviewLoop();
+};
 
 document.getElementById("exportCsvBtn").onclick = () => {
   const rows = sortLeaderboard(LeaderboardStorage.load());

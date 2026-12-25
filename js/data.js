@@ -26,51 +26,95 @@ const QUESTION_BANK = [
 const CHARACTERS = {
   explorer: {
     name: "นักสำรวจ",
+    roleTag: "FIELD EXPLORER",
     mark: "🧭",
-    color: "#ef5b5b",
-    accent: "#ffd166",
+    color: "#c27d38",
+    accent: "#ef4444",
+    glow: "#f59e0b",
     perkTitle: "ฝีเท้าไว",
-    perkDesc: "วิ่งเร็วขึ้น +10%",
+    perkDesc: "วิ่งเร็วขึ้น +10% คล่องตัวทุกภูมิประเทศ",
     speedMul: 1.1,
     jumpMul: 1.0,
     dashCooldown: 1.4,
-    startShield: 0
+    startShield: 0,
+    defaultHat: "🤠",
+    hats: [
+      { emoji: "🤠", label: "หมวกนักสำรวจ" },
+      { emoji: "🧢", label: "หมวกแก๊ปผจญภัย" },
+      { emoji: "🪖", label: "หมวกเดินป่า" },
+      { emoji: "🥽", label: "แว่นกันลม" },
+      { emoji: "🕶️", label: "แว่นกันแดด" },
+      { emoji: "👑", label: "มงกุฎแชมป์" }
+    ]
   },
   scientist: {
     name: "นักวิทย์",
+    roleTag: "BIO-LAB SCIENTIST",
     mark: "🔬",
-    color: "#3b82f6",
-    accent: "#93c5fd",
+    color: "#0ea5e9",
+    accent: "#38bdf8",
+    glow: "#22d3ee",
     perkTitle: "เกราะชีวภาพ",
-    perkDesc: "เริ่มทุกด่านพร้อมโล่ 🛡️",
+    perkDesc: "เริ่มทุกด่านพร้อมโล่ป้องกัน 🛡️ 1 ครั้ง",
     speedMul: 1.0,
     jumpMul: 1.0,
     dashCooldown: 1.4,
-    startShield: 1
+    startShield: 1,
+    defaultHat: "🥽",
+    hats: [
+      { emoji: "🥽", label: "แว่นนิรภัยแล็บ" },
+      { emoji: "🎓", label: "หมวกบัณฑิตวิทย์" },
+      { emoji: "👓", label: "แว่นนักวิจัย" },
+      { emoji: "⛑️", label: "หมวกแพทย์สนาม" },
+      { emoji: "🎧", label: "หูฟังห้องแล็บ" },
+      { emoji: "👑", label: "มงกุฎแชมป์" }
+    ]
   },
   hero: {
     name: "ฮีโร่",
+    roleTag: "BIO-GUARDIAN HERO",
     mark: "⚡",
-    color: "#f59e0b",
-    accent: "#fef08a",
+    color: "#e11d48",
+    accent: "#facc15",
+    glow: "#fb7185",
     perkTitle: "พลังกระโดด",
-    perkDesc: "กระโดดสูงขึ้น +7%",
+    perkDesc: "กระโดดสูงขึ้น +7% พุ่งทะยานข้ามทุกด่าน",
     speedMul: 1.0,
     jumpMul: 1.07,
     dashCooldown: 1.4,
-    startShield: 0
+    startShield: 0,
+    defaultHat: "⛑️",
+    hats: [
+      { emoji: "⛑️", label: "หมวกเกราะฮีโร่" },
+      { emoji: "👑", label: "มงกุฎผู้พิทักษ์" },
+      { emoji: "🕶️", label: "แว่นตาฮีโร่" },
+      { emoji: "🪖", label: "หมวกนักรบ" },
+      { emoji: "🧢", label: "หมวกสายฟ้า" },
+      { emoji: "🎧", label: "หูฟังคอมมานโด" }
+    ]
   },
   wizard: {
     name: "นักเวท",
+    roleTag: "ARCANE BIO-MAGE",
     mark: "✨",
-    color: "#8b5cf6",
-    accent: "#ddd6fe",
+    color: "#7c3aed",
+    accent: "#fbbf24",
+    glow: "#c084fc",
     perkTitle: "พุ่งพริบตา",
-    perkDesc: "Dash คูลดาวน์ไวขึ้น 35%",
+    perkDesc: "Dash คูลดาวน์ไวขึ้น 35% เคลื่อนไหวดั่งเวทมนตร์",
     speedMul: 1.02,
     jumpMul: 1.0,
     dashCooldown: 0.9,
-    startShield: 0
+    startShield: 0,
+    defaultHat: "🎩",
+    hats: [
+      { emoji: "🎩", label: "หมวกจอมเวท" },
+      { emoji: "👑", label: "มงกุฎอาร์เคน" },
+      { emoji: "🎓", label: "หมวกนักปราชญ์" },
+      { emoji: "🕶️", label: "แว่นมิติเวท" },
+      { emoji: "🎧", label: "หูฟังเวทมนตร์" },
+      { emoji: "⛑️", label: "หมวกเกราะเวท" }
+    ]
   }
 };
 
