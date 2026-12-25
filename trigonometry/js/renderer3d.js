@@ -306,12 +306,12 @@ const Renderer3D = (() => {
     currentHatEmoji = hatEmoji;
 
     const g = new THREE.Group();
-    const skinMat = new THREE.MeshStandardMaterial({ color: 0xffd1ad, roughness: 0.55 });
+    const skinMat = new THREE.MeshStandardMaterial({ color: 0xffe0c2, roughness: 0.5 });
     const palettes = {
-      explorer: { torso: 0xd4a373, accent: 0xef4444, pants: 0x57534e, boot: 0x78350f, hair: 0x5c3a21 },
-      scientist: { torso: 0xf8fafc, accent: 0x0ea5e9, pants: 0x1e293b, boot: 0x0f172a, hair: 0x1e293b },
-      hero: { torso: 0xe11d48, accent: 0xfacc15, pants: 0x9f1239, boot: 0xfacc15, hair: 0xb45309 },
-      wizard: { torso: 0x7c3aed, accent: 0xfbbf24, pants: 0x4c1d95, boot: 0x3b0764, hair: 0xe2e8f0 }
+      explorer: { torso: 0x059669, accent: 0xfb7185, pants: 0x0f766e, boot: 0xf59e0b, hair: 0x115e59 },
+      scientist: { torso: 0xffffff, accent: 0x0284c7, pants: 0x1e293b, boot: 0x0284c7, hair: 0x0f172a },
+      hero: { torso: 0x2563eb, accent: 0xfacc15, pants: 0x1e40af, boot: 0xfacc15, hair: 0xd97706 },
+      wizard: { torso: 0x6d28d9, accent: 0xfbbf24, pants: 0x3b0764, boot: 0xfbbf24, hair: 0xddd6fe }
     };
     const pal = palettes[charKey] || palettes.explorer;
 
@@ -388,13 +388,13 @@ const Renderer3D = (() => {
       // Detailed expedition backpack + gold buckle + compass on front hand
       const pack = new THREE.Mesh(
         new THREE.BoxGeometry(0.24, 0.4, 0.34),
-        new THREE.MeshStandardMaterial({ color: 0x78350f, roughness: 0.75 })
+        new THREE.MeshStandardMaterial({ color: 0x047857, roughness: 0.65 })
       );
       pack.position.set(-0.27, 0.6, 0);
       pack.castShadow = true;
       const bedroll = new THREE.Mesh(
         new THREE.CylinderGeometry(0.07, 0.07, 0.38, 10),
-        new THREE.MeshStandardMaterial({ color: 0xca8a04, roughness: 0.65 })
+        new THREE.MeshStandardMaterial({ color: 0xf59e0b, roughness: 0.55 })
       );
       bedroll.rotation.x = Math.PI / 2;
       bedroll.position.set(-0.27, 0.84, 0);
@@ -437,7 +437,7 @@ const Renderer3D = (() => {
 
       capeMesh = new THREE.Mesh(
         new THREE.BoxGeometry(0.06, 0.64, 0.44),
-        new THREE.MeshStandardMaterial({ color: 0xbe123c, roughness: 0.45 })
+        new THREE.MeshStandardMaterial({ color: 0x1d4ed8, roughness: 0.4 })
       );
       capeMesh.position.set(-0.28, 0.54, 0);
       capeMesh.rotation.z = 0.28;

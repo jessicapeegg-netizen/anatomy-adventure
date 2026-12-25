@@ -499,58 +499,61 @@ function drawCharacterSprite(g, charKey, hatEmoji, opts = {}) {
 
   // === BACK LAYER (Backpack / Cape / Mantle) ===
   if (charKey === "explorer") {
-    // Rugged leather expedition backpack
-    g.fillStyle = "#7c4a21";
+    // Modern teal-amber academic field backpack
+    g.fillStyle = "#047857";
     g.beginPath();
-    g.roundRect(-20, 25, 11, 20, 4);
+    g.roundRect(-21, 24, 12, 21, 5);
     g.fill();
-    g.fillStyle = "#a16207";
-    g.fillRect(-19, 31, 9, 4);
-    g.fillStyle = "#fde047";
-    g.fillRect(-16, 32, 3, 2);
+    g.fillStyle = "#f59e0b";
+    g.fillRect(-20, 30, 10, 4.5);
+    g.fillStyle = "#fef3c7";
+    g.fillRect(-17, 31.2, 4, 2);
   } else if (charKey === "hero") {
-    // Billowing crimson-gold superhero cape
-    const billow = Math.abs(speedX) * 0.03 + Math.sin(now / 130) * 3.5;
-    g.fillStyle = "#be123c";
+    // Billowing sapphire-gold academic knight cape
+    const billow = Math.abs(speedX) * 0.035 + Math.sin(now / 120) * 4;
+    g.fillStyle = "#1d4ed8";
     g.beginPath();
-    g.moveTo(-8, 27);
-    g.quadraticCurveTo(-24 - billow, 35, -22 - billow * 0.6, 51);
+    g.moveTo(-8, 26);
+    g.quadraticCurveTo(-26 - billow, 35, -23 - billow * 0.65, 52);
     g.lineTo(-9, 46);
     g.closePath();
     g.fill();
     g.strokeStyle = "#facc15";
-    g.lineWidth = 1.6;
+    g.lineWidth = 2;
     g.stroke();
   } else if (charKey === "wizard") {
-    // Flowing royal-purple arcane mantle
-    const sway = Math.sin(now / 210) * 3;
-    g.fillStyle = "#5b21b6";
+    // Flowing starlight-indigo grand scholar cloak
+    const sway = Math.sin(now / 190) * 3.5;
+    g.fillStyle = "#4c1d95";
     g.beginPath();
-    g.moveTo(-10, 26);
-    g.quadraticCurveTo(-22 - sway, 38, -18, 52);
-    g.lineTo(13, 52);
-    g.quadraticCurveTo(16, 40, 10, 26);
+    g.moveTo(-11, 25);
+    g.quadraticCurveTo(-24 - sway, 38, -20, 53);
+    g.lineTo(14, 53);
+    g.quadraticCurveTo(17, 40, 11, 25);
     g.closePath();
     g.fill();
+    g.strokeStyle = "#fbbf24";
+    g.lineWidth = 1.4;
+    g.stroke();
   }
 
   // === LEGS & BOOTS ===
   const legColor =
     charKey === "explorer"
-      ? "#57534e"
+      ? "#0f766e"
       : charKey === "scientist"
         ? "#1e293b"
         : charKey === "hero"
-          ? "#9f1239"
-          : "#4c1d95";
+          ? "#1e40af"
+          : "#3b0764";
   const bootColor =
     charKey === "explorer"
-      ? "#78350f"
+      ? "#f59e0b"
       : charKey === "scientist"
-        ? "#0f172a"
+        ? "#0284c7"
         : charKey === "hero"
           ? "#facc15"
-          : "#3b0764";
+          : "#fbbf24";
 
   g.strokeStyle = legColor;
   g.lineWidth = 6.5;
@@ -565,74 +568,65 @@ function drawCharacterSprite(g, charKey, hatEmoji, opts = {}) {
   // Boots
   g.fillStyle = bootColor;
   g.beginPath();
-  g.roundRect(-11 - legSwing, 50, 8, 4.5, 2);
-  g.roundRect(4 + legSwing, 50, 8, 4.5, 2);
+  g.roundRect(-11 - legSwing, 50, 8.5, 4.5, 2.5);
+  g.roundRect(4 + legSwing, 50, 8.5, 4.5, 2.5);
   g.fill();
 
   // === TORSO / ROLE OUTFIT ===
   if (charKey === "explorer") {
-    // Khaki safari jacket + red neckerchief + belt
-    g.fillStyle = "#d4a373";
+    // Fresh emerald-teal scholar-explorer hoodie + coral scarf + gold compass badge
+    g.fillStyle = "#059669";
     g.beginPath();
-    g.roundRect(-13, 25, 26, 24, 7);
+    g.roundRect(-13.5, 25, 27, 24, 8);
     g.fill();
-    // Vest pockets
-    g.fillStyle = "#b08968";
-    g.fillRect(-9, 32, 6, 6);
-    g.fillRect(3, 32, 6, 6);
-    // Leather belt & brass buckle
-    g.fillStyle = "#5c3a21";
-    g.fillRect(-13, 41, 26, 4);
-    g.fillStyle = "#facc15";
-    g.fillRect(-3, 40.5, 6, 5);
-    // Red explorer scarf
-    g.fillStyle = "#ef4444";
+    g.fillStyle = "#34d399";
+    g.fillRect(-3, 27, 6, 20);
+    // Gold compass emblem
+    g.fillStyle = "#fde047";
     g.beginPath();
-    g.roundRect(-10, 24, 20, 5.5, 3);
+    g.arc(0, 34, 4, 0, Math.PI * 2);
+    g.fill();
+    // Coral academic scarf
+    g.fillStyle = "#fb7185";
+    g.beginPath();
+    g.roundRect(-11, 23.5, 22, 5.5, 3);
     g.fill();
   } else if (charKey === "scientist") {
-    // Inner teal shirt + dark tie
-    g.fillStyle = "#0ea5e9";
+    // Cobalt-sky turtleneck + glowing ID lanyard
+    g.fillStyle = "#0284c7";
     g.beginPath();
     g.roundRect(-12, 25, 24, 23, 6);
     g.fill();
-    g.fillStyle = "#0f172a";
+    g.fillStyle = "#38bdf8";
+    g.fillRect(-3.5, 34, 7, 5);
+    // Crisp pearl-white lab coat panels
+    g.fillStyle = "#ffffff";
     g.beginPath();
-    g.moveTo(-2, 27);
-    g.lineTo(2, 27);
-    g.lineTo(3, 40);
-    g.lineTo(0, 43);
-    g.lineTo(-3, 40);
-    g.closePath();
+    g.roundRect(-14.5, 25, 11.5, 25, [6, 2, 2, 4]);
+    g.roundRect(3, 25, 11.5, 25, [2, 6, 4, 2]);
     g.fill();
-    // Crisp white lab coat panels & lapels
-    g.fillStyle = "#f8fafc";
-    g.beginPath();
-    g.roundRect(-14, 25, 11, 25, [6, 2, 2, 4]);
-    g.roundRect(3, 25, 11, 25, [2, 6, 4, 2]);
-    g.fill();
-    g.strokeStyle = "#cbd5e1";
+    g.strokeStyle = "#94a3b8";
     g.lineWidth = 1.2;
     g.stroke();
-    // Pocket pens
-    g.fillStyle = "#22d3ee";
-    g.fillRect(6, 33, 2, 5);
-    g.fillStyle = "#f43f5e";
-    g.fillRect(9, 33, 2, 5);
+    // Glowing lab pens
+    g.fillStyle = "#10b981";
+    g.fillRect(6, 33, 2.2, 5.5);
+    g.fillStyle = "#f59e0b";
+    g.fillRect(9.2, 33, 2.2, 5.5);
   } else if (charKey === "hero") {
-    // Sleek crimson-gold armored suit
-    g.fillStyle = "#e11d48";
+    // Radiant sapphire-blue & gold cyber-knight suit
+    g.fillStyle = "#2563eb";
     g.beginPath();
     g.roundRect(-14, 25, 28, 24, 7);
     g.fill();
     // Gold shoulder pauldrons & belt
     g.fillStyle = "#facc15";
     g.beginPath();
-    g.roundRect(-15, 24, 8, 6, 3);
-    g.roundRect(7, 24, 8, 6, 3);
+    g.roundRect(-15.5, 24, 8.5, 6, 3);
+    g.roundRect(7, 24, 8.5, 6, 3);
     g.fill();
     g.fillRect(-14, 41, 28, 4);
-    // Lightning chest emblem
+    // Lightning star chest emblem
     g.fillStyle = "#fef08a";
     g.beginPath();
     g.moveTo(2, 28);
@@ -644,80 +638,85 @@ function drawCharacterSprite(g, charKey, hatEmoji, opts = {}) {
     g.closePath();
     g.fill();
   } else if (charKey === "wizard") {
-    // Royal violet robe with gold center trim & stars
-    g.fillStyle = "#7c3aed";
+    // Starlight indigo-violet grand scholar robe with gold collar & runes
+    g.fillStyle = "#6d28d9";
     g.beginPath();
-    g.moveTo(-12, 25);
-    g.lineTo(12, 25);
-    g.lineTo(15, 50);
-    g.lineTo(-15, 50);
+    g.moveTo(-12.5, 25);
+    g.lineTo(12.5, 25);
+    g.lineTo(16, 51);
+    g.lineTo(-16, 51);
     g.closePath();
     g.fill();
-    // Gold vertical trim & belt
+    // Gold celestial collar & trim
     g.fillStyle = "#fbbf24";
-    g.fillRect(-2.5, 25, 5, 25);
-    g.fillRect(-13, 38, 26, 3.5);
-    // Tiny arcane star accent
-    g.fillStyle = "#e9d5ff";
+    g.fillRect(-3, 25, 6, 26);
+    g.fillRect(-13.5, 38, 27, 3.5);
+    g.fillStyle = "#fef08a";
     g.beginPath();
-    g.arc(-7, 32, 1.8, 0, Math.PI * 2);
-    g.arc(7, 45, 1.8, 0, Math.PI * 2);
+    g.arc(-8, 32, 2, 0, Math.PI * 2);
+    g.arc(8, 45, 2, 0, Math.PI * 2);
     g.fill();
   }
 
-  // === HEAD, HAIR & FACE ===
-  g.fillStyle = "#ffd1ad";
+  // === HEAD, HAIR & FACE (Expressive Scholar-Hero Style) ===
+  g.fillStyle = "#ffe0c2";
   g.beginPath();
-  g.arc(0, 15.5, 14.5, 0, Math.PI * 2);
+  g.arc(0, 15, 15, 0, Math.PI * 2);
   g.fill();
 
-  // Hair tuft matching role
+  // Stylish hair matching role + playful front tuft
   g.fillStyle =
     charKey === "explorer"
-      ? "#5c3a21"
+      ? "#115e59"
       : charKey === "scientist"
-        ? "#1e293b"
+        ? "#0f172a"
         : charKey === "hero"
-          ? "#b45309"
-          : "#e2e8f0";
+          ? "#d97706"
+          : "#ddd6fe";
   g.beginPath();
-  g.arc(-2, 11, 13.5, Math.PI * 0.95, Math.PI * 2.05);
+  g.arc(-1.5, 10.5, 14.5, Math.PI * 0.92, Math.PI * 2.08);
+  g.fill();
+  // Dynamic hair tuft
+  g.beginPath();
+  g.moveTo(2, 1);
+  g.quadraticCurveTo(9, -3, 12, 4);
+  g.quadraticCurveTo(6, 4, 2, 1);
   g.fill();
 
-  // Rosy cheek
-  g.fillStyle = "rgba(244, 114, 182, 0.42)";
+  // Rosy cheeks
+  g.fillStyle = "rgba(251, 113, 133, 0.45)";
   g.beginPath();
-  g.arc(8, 19.5, 3, 0, Math.PI * 2);
+  g.arc(9.5, 19.5, 3.2, 0, Math.PI * 2);
   g.fill();
 
-  // Eyes (with blink) + cute smile
+  // Larger expressive anime-style eyes (with blink) + glossy catchlights
   g.fillStyle = "#0f172a";
   if (blinking) {
-    g.lineWidth = 2;
+    g.lineWidth = 2.2;
     g.strokeStyle = "#0f172a";
     g.beginPath();
-    g.moveTo(3, 15);
+    g.moveTo(2.5, 15);
     g.lineTo(7, 15);
     g.moveTo(10, 15);
-    g.lineTo(14, 15);
+    g.lineTo(14.5, 15);
     g.stroke();
   } else {
     g.beginPath();
-    g.arc(5, 14.5, 2.2, 0, Math.PI * 2);
-    g.arc(11.5, 14.5, 2.2, 0, Math.PI * 2);
+    g.ellipse(4.8, 14.5, 2.3, 2.8, 0, 0, Math.PI * 2);
+    g.ellipse(11.6, 14.5, 2.3, 2.8, 0, 0, Math.PI * 2);
     g.fill();
     g.fillStyle = "#ffffff";
     g.beginPath();
-    g.arc(5.6, 13.8, 0.75, 0, Math.PI * 2);
-    g.arc(12.1, 13.8, 0.75, 0, Math.PI * 2);
+    g.arc(5.5, 13.4, 0.95, 0, Math.PI * 2);
+    g.arc(12.3, 13.4, 0.95, 0, Math.PI * 2);
     g.fill();
   }
 
-  // Smile
-  g.strokeStyle = "#9a3412";
-  g.lineWidth = 1.6;
+  // Cheerful smile
+  g.strokeStyle = "#b45309";
+  g.lineWidth = 1.7;
   g.beginPath();
-  g.arc(8, 19, 3, 0.15 * Math.PI, 0.85 * Math.PI);
+  g.arc(8.2, 19, 3.1, 0.12 * Math.PI, 0.88 * Math.PI);
   g.stroke();
 
   // === FRONT ARM & ROLE PROP ===
