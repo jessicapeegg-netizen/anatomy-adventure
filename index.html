@@ -42,10 +42,11 @@
           </div>
 
           <div class="flex flex-wrap items-center justify-center gap-2 lg:justify-end">
+            <button id="openGuideBtn" type="button" class="tool-pill tool-pill-gold">📖 คู่มือเล่น</button>
             <button id="openCodexBtn" type="button" class="tool-pill">📚 Codex</button>
             <button id="openAchievementsBtn" type="button" class="tool-pill">🎖️ เหรียญตรา</button>
             <button id="openTeacherBtn" type="button" class="tool-pill">📊 ครู/สถิติ</button>
-            <button id="openLeaderboardBtn" type="button" class="tool-pill tool-pill-gold">🏅 ตารางอันดับ</button>
+            <button id="openLeaderboardBtn" type="button" class="tool-pill">🏅 ตารางอันดับ</button>
           </div>
         </header>
 
@@ -307,14 +308,16 @@
               <h2 id="pauseHeading" class="brand mt-2 font-extrabold text-slate-900" style="font-size: 30px;">พักหายใจแป๊บ!</h2>
               <p class="mt-2 text-sm text-slate-600">เกมถูกหยุดไว้ชั่วคราว พร้อมเมื่อไรกลับมาพิชิตด่านต่อได้เลย</p>
               <button id="resumeBtn" class="primary mt-6 w-full rounded-xl px-4 py-3 text-base font-bold" type="button">เล่นต่อ</button>
-              <button id="restartBtn" class="secondary mt-3 w-full rounded-xl px-4 py-3 text-base font-bold" type="button">กลับหน้าหลัก</button>
+              <button id="pauseGuideBtn" class="secondary mt-3 w-full rounded-xl px-4 py-3 text-sm font-bold" type="button">📖 ดูคู่มือ & ไอเทม</button>
+              <button id="restartBtn" class="danger-btn mt-3 w-full rounded-xl px-4 py-3 text-sm font-bold" type="button">กลับหน้าหลัก</button>
             </div>
           </div>
         </div>
 
         <div class="controls-hint" aria-label="คำแนะนำการควบคุม">
-          <span><kbd>←</kbd> <kbd>→</kbd> หรือ <kbd>A</kbd> <kbd>D</kbd> เดิน</span>
-          <span><kbd>Space</kbd> / <kbd>W</kbd> / <kbd>↑</kbd> กระโดด (2x)</span>
+          <span><kbd>A</kbd> <kbd>D</kbd> หรือ <kbd>←</kbd> <kbd>→</kbd> เดิน</span>
+          <span><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> กระโดด (2x)</span>
+          <span><kbd>S</kbd> / <kbd>↓</kbd> ลงพื้นไว</span>
           <span><kbd>Shift</kbd> พุ่งตัว (Dash)</span>
           <span><kbd>Esc</kbd> พักเกม</span>
         </div>
@@ -400,6 +403,101 @@
       </section>
     </section>
   </main>
+
+  <!-- Game Guide / Handbook Modal -->
+  <div id="guideModal" class="modal-layer fixed-modal hidden" role="dialog" aria-modal="true" aria-label="คู่มือการเล่น Anatomy Adventure">
+    <div class="quiz-card max-w-4xl">
+      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+        <div>
+          <h2 class="brand text-2xl font-extrabold text-slate-900">📖 คู่มือการเล่น & สารานุกรมไอเทม</h2>
+          <p class="text-xs font-semibold text-teal-700">ทุกอย่างที่ต้องรู้ก่อนพิชิต Anatomy Adventure 3.0 (5 ด่าน • 25 คำถามสุ่ม)</p>
+        </div>
+        <button id="closeGuideBtn" class="primary rounded-xl px-4 py-2 text-xs font-bold" type="button">เข้าใจแล้ว ✕</button>
+      </div>
+
+      <div class="mt-4 space-y-4 text-left text-sm">
+        <!-- Controls -->
+        <div class="rounded-2xl border-2 border-teal-100 bg-teal-50/70 p-4">
+          <h3 class="font-extrabold text-teal-900">🎮 1. วิธีควบคุม (รองรับทั้งแป้นพิมพ์ไทยและอังกฤษ!)</h3>
+          <div class="mt-2 grid gap-2 sm:grid-cols-2 text-xs text-slate-700">
+            <p>• <strong>เดินซ้าย / ขวา:</strong> ปุ่ม <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">A</kbd> <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">D</kbd> หรือ <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">←</kbd> <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">→</kbd></p>
+            <p>• <strong>กระโดด / Double Jump:</strong> ปุ่ม <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">W</kbd> / <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">↑</kbd> / <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">Space</kbd> (กดกลางอากาศซ้ำได้)</p>
+            <p>• <strong>ลงพื้นไวกลางอากาศ:</strong> ปุ่ม <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">S</kbd> หรือ <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">↓</kbd> (ช่วยกะจังหวะเหยียบหัวศัตรู)</p>
+            <p>• <strong>พุ่งตัว (Dash):</strong> ปุ่ม <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">Shift</kbd> หรือปุ่ม ⚡ บนมือถือ</p>
+            <p>• <strong>ตอบคำถามด่วน:</strong> กด <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">1-4</kbd> หรือ <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">A-D</kbd> และกด <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">Enter</kbd> เพื่อลุยต่อ</p>
+            <p>• <strong>ปุ่มลัดมุมขวาบน:</strong> สลับภาพ <strong>3D / 2D</strong> • เพลง 🎵 • จอยสัมผัส 🎮 • เต็มจอ ⛶ • พักเกม <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">Esc</kbd></p>
+          </div>
+        </div>
+
+        <!-- Items -->
+        <div>
+          <h3 class="font-extrabold text-slate-900">✨ 2. แนะนำไอเทมและสิ่งกีดขวางในด่าน</h3>
+          <div class="mt-2 grid gap-2.5 sm:grid-cols-3 text-xs">
+            <div class="rounded-xl border border-teal-200 bg-white p-3">
+              <p class="font-extrabold text-teal-800">🧬 Bio-Orb (?)</p>
+              <p class="mt-1 text-slate-600">ลูกแก้วคำถามชีววิทยา ต้องเก็บให้ครบ <strong>5 ลูก/ด่าน</strong> เพื่อเปิดประตู Portal</p>
+            </div>
+            <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+              <p class="font-extrabold text-amber-800">⚡ พลังงาน ATP (+15)</p>
+              <p class="mt-1 text-slate-600">ลอยตามแนวกระโดด เก็บเพื่อสะสมคะแนนเพิ่ม +15 คะแนนต่อลูก</p>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+              <p class="font-extrabold text-emerald-800">💎 คริสตัลโบนัส (+40)</p>
+              <p class="mt-1 text-slate-600">ไอเทมหายากตามจุดสูง/แท่นเคลื่อนที่ ให้โบนัสก้อนโต +40 คะแนน!</p>
+            </div>
+            <div class="rounded-xl border border-lime-300 bg-lime-50 p-3">
+              <p class="font-extrabold text-rose-700">☠️ สารพิษ (-25 คะแนน)</p>
+              <p class="mt-1 text-slate-600">วงแหวนสีเขียว-แดง <strong>ต้องกระโดดหลบ!</strong> หากชนจะถูกหัก -25 คะแนน (ไม่เสียหัวใจ)</p>
+            </div>
+            <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3">
+              <p class="font-extrabold text-rose-700">❤️ หัวใจ (+0.5 ❤️)</p>
+              <p class="mt-1 text-slate-600">ฟื้นฟูพลังชีวิต +0.5 หัวใจ (สูงสุด 3.0 หัวใจ)</p>
+            </div>
+            <div class="rounded-xl border border-sky-200 bg-sky-50/60 p-3">
+              <p class="font-extrabold text-sky-800">🛡️ โล่ชีวภาพ</p>
+              <p class="mt-1 text-slate-600">ป้องกันการโดนกับดักหรือเชื้อโรคได้ 1 ครั้งโดยไม่เสียหัวใจ</p>
+            </div>
+            <div class="rounded-xl border border-orange-200 bg-orange-50/60 p-3">
+              <p class="font-extrabold text-orange-800">🟧 สปริงเอ็น (Tendon)</p>
+              <p class="mt-1 text-slate-600">เหยียบเพื่อดีดตัวกระโดดสูงพิเศษข้ามแท่นสูงหรือเก็บคริสตัล</p>
+            </div>
+            <div class="rounded-xl border border-emerald-200 bg-white p-3">
+              <p class="font-extrabold text-emerald-800">🚩 ธง Checkpoint (+25)</p>
+              <p class="mt-1 text-slate-600">บันทึกจุดเกิดใหม่กลางด่าน หากตกฉากจะกลับมาที่ธงนี้พร้อม +25 คะแนน</p>
+            </div>
+            <div class="rounded-xl border border-purple-200 bg-purple-50/60 p-3">
+              <p class="font-extrabold text-purple-800">🦠 เชื้อโรค & 👑 บอส</p>
+              <p class="mt-1 text-slate-600"><strong>กระโดดเหยียบหัว</strong>เพื่อกำจัด (+50 / บอสท้ายด่าน 5 มี 3 HP ได้ +200!) ห้ามชนด้านข้าง</p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Scoring, Modes & Classes -->
+        <div class="grid gap-3 sm:grid-cols-2 text-xs">
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+            <h3 class="font-extrabold text-slate-900">🏆 3. กติกาคะแนนและพลังชีวิต</h3>
+            <ul class="mt-1.5 space-y-1 text-slate-600">
+              <li>• ตอบคำถามถูก: <strong>+100 คะแนน</strong></li>
+              <li>• ตอบไวภายใน 10 วินาที: <strong>+25 Speed Bonus</strong> (หมดเวลาไม่หักคะแนน)</li>
+              <li>• ตอบถูกติดกัน 3 ข้อขึ้นไป: <strong>+30 Streak Bonus</strong></li>
+              <li>• ตอบผิด: <strong>-0.2 ❤️</strong> • ชนกับดัก/เชื้อโรค/ตกฉาก: <strong>-0.3 ❤️</strong></li>
+              <li>• คะแนนจะถูกบันทึกเข้า <strong>Google Sheets</strong> อัตโนมัติหลังจบเกม</li>
+            </ul>
+          </div>
+          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
+            <h3 class="font-extrabold text-slate-900">🎯 4. โหมดการเล่น & สกิล 4 คลาส</h3>
+            <ul class="mt-1.5 space-y-1 text-slate-600">
+              <li>• <strong>🏆 ปกติ:</strong> 3 หัวใจ แข่งเก็บคะแนนขึ้นลีก</li>
+              <li>• <strong>📘 ฝึกซ้อม:</strong> หัวใจไม่ลด เหมาะอ่านทบทวนก่อนสอบ</li>
+              <li>• <strong>⏱️ จับเวลา:</strong> แข่งทำเวลาผ่าน 5 ด่านให้เร็วที่สุด</li>
+              <li>• <strong>คลาส:</strong> 🧭 วิ่งไว +10% • 🔬 เริ่มพร้อมโล่ • ⚡ โดดสูง +7% • ✨ Dash ไวขึ้น 35%</li>
+              <li>• คำถามสุ่ม <strong>25 ข้อไม่ซ้ำ</strong> จากคลังชีววิทยา ม.4 กว่า 50+ ข้อทุกครั้งที่เริ่มใหม่!</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Anatomy Codex Modal -->
   <div id="codexModal" class="modal-layer fixed-modal hidden" role="dialog" aria-modal="true" aria-label="สมุดสะสม Anatomy Codex">

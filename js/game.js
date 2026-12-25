@@ -962,6 +962,7 @@ function showLevelIntro() {
 }
 
 function initLevel() {
+  document.activeElement?.blur?.();
   stopMovement();
   stopQuizTimer();
   const l = LEVELS[state.level];
@@ -1953,6 +1954,7 @@ function answer(choice) {
 }
 
 function continueQuestion() {
+  document.activeElement?.blur?.();
   document.getElementById("questionModal").classList.add("hidden");
   if (state.hearts <= 0) {
     gameOver();
@@ -3302,47 +3304,78 @@ document.getElementById("dashBtn").onpointerdown = (e) => {
   dash();
 };
 
-// Keyboard controls
+// Keyboard controls (uses physical e.code so A/W/S/D works on BOTH Thai & English keyboards!)
 window.addEventListener("keydown", (e) => {
-  if (state.mode === "intro" && (e.key === "Enter" || e.key === " ")) {
+  const tag = document.activeElement?.tagName;
+  const typingInField = tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT";
+  const code = e.code;
+
+  if (state.mode === "intro" && !typingInField && (code === "Enter" || code === "Space")) {
     e.preventDefault();
     initLevel();
     return;
   }
 
   if (state.mode === "question") {
-    const keyMap = { "1": 0, "2": 1, "3": 2, "4": 3, a: 0, b: 1, c: 2, d: 3 };
-    const lower = e.key.toLowerCase();
-    if (!state.questionAnswered && lower in keyMap) {
+    const codeMap = {
+      Digit1: 0,
+      Digit2: 1,
+      Digit3: 2,
+      Digit4: 3,
+      Numpad1: 0,
+      Numpad2: 1,
+      Numpad3: 2,
+      Numpad4: 3,
+      KeyA: 0,
+      KeyB: 1,
+      KeyC: 2,
+      KeyD: 3
+    };
+    if (!state.questionAnswered && code in codeMap) {
       e.preventDefault();
-      answer(keyMap[lower]);
-    } else if (state.questionAnswered && (e.key === "Enter" || e.key === " ")) {
+      answer(codeMap[code]);
+    } else if (state.questionAnswered && (code === "Enter" || code === "Space")) {
       e.preventDefault();
       continueQuestion();
     }
     return;
   }
 
-  if (["ArrowLeft", "a", "A"].includes(e.key)) keys.left = true;
-  if (["ArrowRight", "d", "D"].includes(e.key)) keys.right = true;
-  if ([" ", "ArrowUp", "w", "W"].includes(e.key)) {
+  if (typingInField) return;
+
+  if (code === "ArrowLeft" || code === "KeyA") {
+    if (state.mode === "playing") e.preventDefault();
+    keys.left = true;
+  }
+  if (code === "ArrowRight" || code === "KeyD") {
+    if (state.mode === "playing") e.preventDefault();
+    keys.right = true;
+  }
+  if (code === "Space" || code === "ArrowUp" || code === "KeyW") {
     if (state.mode === "playing") {
       e.preventDefault();
       if (!e.repeat) jump();
     }
   }
-  if (e.key === "Shift" && state.mode === "playing" && !e.repeat) {
+  if (code === "ArrowDown" || code === "KeyS") {
+    if (state.mode === "playing" && player && !player.onGround && player.vy < 460) {
+      e.preventDefault();
+      player.vy = 460;
+    }
+  }
+  if ((code === "ShiftLeft" || code === "ShiftRight") && state.mode === "playing" && !e.repeat) {
     e.preventDefault();
     dash();
   }
-  if (e.key === "Escape" && state.mode === "playing") {
+  if (code === "Escape" && state.mode === "playing") {
     document.getElementById("pauseBtn").click();
   }
 });
 
 window.addEventListener("keyup", (e) => {
-  if (["ArrowLeft", "a", "A"].includes(e.key)) keys.left = false;
-  if (["ArrowRight", "d", "D"].includes(e.key)) keys.right = false;
+  const code = e.code;
+  if (code === "ArrowLeft" || code === "KeyA") keys.left = false;
+  if (code === "ArrowRight" || code === "KeyD") keys.right = false;
 });
 
 window.addEventListener("blur", stopMovement);
@@ -3372,7 +3405,16 @@ document.getElementById("bgmBtn").onclick = () => {
   document.getElementById("bgmBtn").textContent = state.bgmMuted ? "🔇" : "🎵";
 };
 
-// Modals: Codex, Achievements, Wrong Review, Teacher Dashboard
+// Modals: Guide, Codex, Achievements, Wrong Review, Teacher Dashboard
+["openGuideBtn", "pauseGuideBtn"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.onclick = () => document.getElementById("guideModal").classList.remove("hidden");
+  }
+});
+document.getElementById("closeGuideBtn").onclick = () =>
+  document.getElementById("guideModal").classList.add("hidden");
+
 document.getElementById("openCodexBtn").onclick = () => {
   GameFeatures.renderCodexModal();
   document.getElementById("codexModal").classList.remove("hidden");
