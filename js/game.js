@@ -17,6 +17,10 @@ const SCREENS = [
 const state = {
   mode: "menu",
   playerName: "",
+  classroom: "ม.4/1",
+  studentNo: "",
+  gameMode: "challenge",
+  renderMode: "3d",
   character: "explorer",
   hat: "🤠",
   level: 0,
@@ -30,12 +34,17 @@ const state = {
   maxStreak: 0,
   atpCollected: 0,
   defeatedEnemies: 0,
+  runTimeSec: 0,
   review: new Set(),
+  topicStats: {},
+  wrongList: [],
   muted: false,
+  bgmMuted: false,
   bioOrbs: [],
   springs: [],
   traps: [],
   enemies: [],
+  boss: null,
   atps: [],
   bonusCrystals: [],
   toxinOrbs: [],
@@ -852,9 +861,34 @@ function buildRunQuestions() {
   return perLevel;
 }
 
+function setRenderMode(mode) {
+  const can3D = typeof Renderer3D !== "undefined" && Renderer3D.isAvailable();
+  const desired = mode === "3d" && can3D ? "3d" : "2d";
+  state.renderMode = desired;
+  const c3d = document.getElementById("gameCanvas3d");
+  const toggleBtn = document.getElementById("renderToggleBtn");
+  if (desired === "3d") {
+    const ok = Renderer3D.init(c3d);
+    if (ok) {
+      c3d.classList.remove("hidden");
+      if (currentLevel) Renderer3D.loadLevel(currentLevel, state);
+    } else {
+      state.renderMode = "2d";
+      c3d.classList.add("hidden");
+    }
+  } else if (c3d) {
+    c3d.classList.add("hidden");
+  }
+  if (toggleBtn) toggleBtn.textContent = state.renderMode.toUpperCase();
+  document.querySelectorAll("[data-render]").forEach((b) => {
+    b.classList.toggle("selected", b.dataset.render === state.renderMode);
+  });
+}
+
 function resetGame() {
   stopMovement();
   stopQuizTimer();
+  SoundFX.stopBGM();
   document.getElementById("questionModal").classList.add("hidden");
   document.getElementById("pauseModal").classList.add("hidden");
   Object.assign(state, {
@@ -870,11 +904,15 @@ function resetGame() {
     maxStreak: 0,
     atpCollected: 0,
     defeatedEnemies: 0,
+    runTimeSec: 0,
     review: new Set(),
+    topicStats: {},
+    wrongList: [],
     bioOrbs: [],
     springs: [],
     traps: [],
     enemies: [],
+    boss: null,
     atps: [],
     bonusCrystals: [],
     toxinOrbs: [],
@@ -1120,10 +1158,32 @@ function initLevel() {
     standingPlat: null
   };
 
+  // Mini-Boss Battle on Level 4 guarding the final Portal
+  if (state.level === MAX_LEVELS - 1) {
+    const bp = plats[plats.length - 1];
+    state.boss = {
+      platIdx: plats.length - 1,
+      x: bp.x + 70,
+      y: bp.y - 76,
+      w: 76,
+      h: 76,
+      hp: 3,
+      maxHp: 3,
+      dir: 1,
+      speed: 88,
+      hurtTimer: 0,
+      alive: true
+    };
+  } else {
+    state.boss = null;
+  }
+
   state.camera = { x: 0 };
   state.mode = "playing";
   show("gameScreen");
   resizeCanvasHiDPI();
+  setRenderMode(state.renderMode);
+  SoundFX.startBGM(l.biome);
 
   const frame = document.querySelector(".game-frame");
   frame.classList.remove("level-pulse");
@@ -1272,6 +1332,7 @@ function update(dt) {
 
   const charDef = CHARACTERS[state.character];
   state.worldTime += dt * (prefersReducedMotion ? 0.35 : 1);
+  state.runTimeSec += dt;
   state.shake = Math.max(0, state.shake - dt * 1.9);
   state.portalHintCooldown = Math.max(0, state.portalHintCooldown - dt);
   if (state.trapCooldown > 0) state.trapCooldown -= dt;
@@ -1468,6 +1529,9 @@ function update(dt) {
         player.jumpCount = 1;
         state.score += 50;
         state.defeatedEnemies++;
+        if (state.defeatedEnemies >= 5) {
+          GameFeatures.unlockAchievement("pathogen_hunter", state.muted);
+        }
         spawnBurst(e.x + e.w / 2, e.y + e.h / 2, "#a855f7", 18);
         addFloatText(e.x + e.w / 2, e.y - 12, "+50 กำจัดเชื้อโรค!", "#d8b4fe");
         playSound("stomp");
@@ -1476,6 +1540,54 @@ function update(dt) {
       }
     }
   });
+
+  // Mini-Boss AI & Stomp Combat (Level 4)
+  if (state.boss && state.boss.alive) {
+    const b = state.boss;
+    const bp = currentLevel.platforms[b.platIdx];
+    b.hurtTimer = Math.max(0, b.hurtTimer - dt);
+    b.x += b.dir * b.speed * dt;
+    b.y = bp.y - b.h;
+    const minX = bp.x + 24;
+    const maxX = bp.x + bp.w - b.w - 105;
+    if (b.x <= minX) {
+      b.x = minX;
+      b.dir = 1;
+    } else if (b.x >= maxX) {
+      b.x = maxX;
+      b.dir = -1;
+    }
+
+    if (player.x > bp.x - 240) {
+      SoundFX.startBGM("boss");
+    }
+
+    if (b.hurtTimer <= 0 && overlap(player, b)) {
+      const stomping = player.vy > 0 && prevBottom <= b.y + b.h * 0.52;
+      if (stomping) {
+        b.hp -= 1;
+        b.hurtTimer = 0.9;
+        player.vy = -440;
+        player.jumpCount = 1;
+        state.shake = 0.35;
+        if (b.hp <= 0) {
+          b.alive = false;
+          state.score += 200;
+          spawnBurst(b.x + b.w / 2, b.y + b.h / 2, "#facc15", 34);
+          addFloatText(b.x + b.w / 2, b.y - 16, "👑 +200 ปราบบอสสำเร็จ!", "#fde047");
+          showFeedback("👑 ปราบบอสเชื้อโรคยักษ์สำเร็จ! +200 คะแนน!");
+          playSound("bossDefeat");
+          GameFeatures.unlockAchievement("boss_slayer", state.muted);
+        } else {
+          spawnBurst(b.x + b.w / 2, b.y + 12, "#fb7185", 20);
+          addFloatText(b.x + b.w / 2, b.y - 14, `💥 บอสเหลือ ${b.hp}/${b.maxHp} HP!`, "#fda4af");
+          playSound("bossHit");
+        }
+      } else {
+        damage("enemy");
+      }
+    }
+  }
 
   // Checkpoints
   state.checkpoints.forEach((cp) => {
@@ -1547,6 +1659,42 @@ function update(dt) {
     }
   });
 
+  // Mini-Boss rendering in 2D mode
+  if (state.boss && state.boss.alive) {
+    const b = state.boss;
+    const bob = Math.sin(now / 160) * 4;
+    ctx.save();
+    ctx.translate(b.x + b.w / 2, b.y + b.h / 2 + bob);
+    ctx.globalAlpha = b.hurtTimer > 0 && Math.floor(now / 70) % 2 ? 0.5 : 1;
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 10; i++) {
+      const a = (Math.PI * 2 * i) / 10 + state.worldTime * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 28, Math.sin(a) * 28);
+      ctx.lineTo(Math.cos(a) * 44, Math.sin(a) * 44);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#be123c";
+    ctx.beginPath();
+    ctx.arc(0, 0, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.arc(-11, -5, 6.5, 0, Math.PI * 2);
+    ctx.arc(11, -5, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(-11 + b.dir * 2, -5, 3, 0, Math.PI * 2);
+    ctx.arc(11 + b.dir * 2, -5, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "28px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("👑", 0, -34);
+    ctx.restore();
+  }
+
   // Heart Pickup
   if (
     state.heartPickup &&
@@ -1610,20 +1758,25 @@ function update(dt) {
   const targetCam = Math.max(0, Math.min(maxCam, player.x - 280));
   state.camera.x += (targetCam - state.camera.x) * Math.min(1, dt * 6);
 
-  // Portal check
+  // Portal check (requires all Bio-Orbs + Boss defeated if on Level 4)
   const remaining = state.bioOrbs.filter((o) => !o.taken).length;
-  if (remaining === 0 && !state.portalAnnounced) {
+  const bossAlive = Boolean(state.boss && state.boss.alive);
+  if (remaining === 0 && !bossAlive && !state.portalAnnounced) {
     state.portalAnnounced = true;
     showFeedback("✨ Portal เปิดแล้ว! มุ่งหน้าไปทางขวาเพื่อผ่านด่าน →");
     playSound("portal");
   }
 
   if (player.x + player.w > currentLevel.finish - 24 && player.y + player.h >= currentLevel.finishY - 120) {
-    if (remaining === 0) {
+    if (remaining === 0 && !bossAlive) {
       finish();
     } else if (state.portalHintCooldown <= 0) {
       state.portalHintCooldown = 2.0;
-      showFeedback(`🧬 เก็บ Bio-Orb คำถามให้ครบก่อน! (เหลือ ${remaining} ลูก)`);
+      showFeedback(
+        bossAlive
+          ? "👑 เหยียบหัวปราบบอสเชื้อโรคยักษ์ก่อนเข้า Portal!"
+          : `🧬 เก็บ Bio-Orb คำถามให้ครบก่อน! (เหลือ ${remaining} ลูก)`
+      );
     }
   }
 
@@ -1691,6 +1844,19 @@ function collectBioOrb(orb) {
 
   document.getElementById("questionText").textContent = state.question.prompt;
 
+  // Show SVG Anatomical Diagram if available for this topic
+  const diagBox = document.getElementById("questionDiagram");
+  const diag = typeof DIAGRAM_BANK !== "undefined" ? DIAGRAM_BANK[state.question.topic] : null;
+  if (diagBox) {
+    if (diag) {
+      diagBox.innerHTML = `<p class="mb-1 text-center text-[11px] font-bold text-slate-500">🔎 ${esc(diag.title)}</p>${diag.svg}`;
+      diagBox.classList.remove("hidden");
+    } else {
+      diagBox.innerHTML = "";
+      diagBox.classList.add("hidden");
+    }
+  }
+
   const answersEl = document.getElementById("answers");
   answersEl.replaceChildren();
 
@@ -1729,13 +1895,21 @@ function answer(choice) {
   });
 
   state.answered++;
+  state.topicStats[q.topic] ||= { correct: 0, total: 0 };
+  state.topicStats[q.topic].total++;
+
   const feedbackEl = document.getElementById("feedback");
   feedbackEl.classList.remove("hidden");
 
   if (isCorrect) {
     state.correct++;
+    state.topicStats[q.topic].correct++;
     state.streak++;
     state.maxStreak = Math.max(state.maxStreak, state.streak);
+    GameFeatures.unlockCodexByTopic(q.topic, state.muted);
+    if (state.streak >= 5) {
+      GameFeatures.unlockAchievement("streak_master", state.muted);
+    }
     const streakBonus = state.streak >= 3 ? 30 : 0;
     const speedBonus = elapsedSec <= 10 ? 25 : 0;
     const totalGain = 100 + streakBonus + speedBonus;
@@ -1745,7 +1919,7 @@ function answer(choice) {
     if (speedBonus) tags.push("⚡ ตอบไว +25");
     if (streakBonus) tags.push(`🔥 Streak ${state.streak} +30`);
 
-    feedbackEl.className = "mt-4 rounded-xl bg-green-100 p-4 text-left text-green-900";
+    feedbackEl.className = "mt-3.5 rounded-xl bg-green-100 p-3.5 text-left text-green-900";
     feedbackEl.innerHTML =
       `<strong>✓ ถูกต้อง! +${totalGain} คะแนน${tags.length ? ` (${tags.join(" • ")})` : ""}</strong>` +
       `<p class="mt-1 text-sm">${esc(q.explanation)}</p>`;
@@ -1753,11 +1927,20 @@ function answer(choice) {
   } else {
     state.wrong++;
     state.streak = 0;
-    state.hearts = Math.max(0, Math.round((state.hearts - 0.2) * 10) / 10);
+    state.wrongList.push({
+      topic: q.topic,
+      prompt: q.prompt,
+      correctText: q.choices[q.correctIndex],
+      explanation: q.explanation
+    });
+    const isPractice = state.gameMode === "practice";
+    if (!isPractice) {
+      state.hearts = Math.max(0, Math.round((state.hearts - 0.2) * 10) / 10);
+    }
     state.review.add(q.topic);
-    feedbackEl.className = "mt-4 rounded-xl bg-red-100 p-4 text-left text-red-900";
+    feedbackEl.className = "mt-3.5 rounded-xl bg-red-100 p-3.5 text-left text-red-900";
     feedbackEl.innerHTML =
-      `<strong>✕ ยังไม่ถูกต้อง · พลังชีวิต -0.2 ❤️</strong>` +
+      `<strong>✕ ยังไม่ถูกต้อง${isPractice ? " (โหมดฝึกซ้อม: ไม่เสียหัวใจ)" : " · พลังชีวิต -0.2 ❤️"}</strong>` +
       `<p class="mt-1 text-sm">${esc(q.explanation)}</p>`;
     playSound("wrong");
     if (state.hearts <= 0) {
@@ -1792,7 +1975,9 @@ function damage(kind = "trap") {
     return;
   }
 
-  state.hearts = Math.max(0, Math.round((state.hearts - 0.3) * 10) / 10);
+  if (state.gameMode !== "practice") {
+    state.hearts = Math.max(0, Math.round((state.hearts - 0.3) * 10) / 10);
+  }
   if (state.hearts <= 0) {
     gameOver();
     return;
@@ -1832,6 +2017,7 @@ function gameOver() {
   state.mode = "over";
   stopMovement();
   stopQuizTimer();
+  SoundFX.stopBGM();
   playSound("gameover");
   if (raf) {
     cancelAnimationFrame(raf);
@@ -1840,9 +2026,10 @@ function gameOver() {
   document.getElementById("questionModal").classList.add("hidden");
   document.getElementById("pauseModal").classList.add("hidden");
   document.getElementById("gameOverStats").innerHTML =
-    `<strong>${esc(state.playerName)}</strong><br>` +
+    `<strong>${esc(state.playerName)}</strong> (${esc(state.classroom)})<br>` +
     `คะแนน <strong>${state.score}</strong> • ตอบแล้ว ${state.answered}/${TOTAL_RUN_QUESTIONS} ข้อ (ถูก ${state.correct} • ผิด ${state.wrong})<br>` +
-    `⚡ ATP ที่เก็บได้: ${state.atpCollected} • 🦠 กำจัดเชื้อโรค: ${state.defeatedEnemies}`;
+    `⚡ ATP: ${state.atpCollected} • 🦠 กำจัดเชื้อโรค: ${state.defeatedEnemies}`;
+  GameFeatures.renderTopicAnalytics("gameOverAnalytics", state.topicStats);
   show("gameOverScreen");
   saveRound(false);
 }
@@ -1902,7 +2089,11 @@ async function saveRound(passed) {
     passed: Boolean(passed),
     play_date: new Date().toISOString(),
     learning_result: passed ? "ผ่าน" : "ไม่ผ่าน",
-    review_topics: review
+    review_topics: review,
+    classroom: state.classroom || "ทั่วไป",
+    student_no: state.studentNo || "",
+    game_mode: state.gameMode || "challenge",
+    clear_time_sec: Math.round(state.runTimeSec * 10) / 10
   };
 
   roundId = record.round_id;
@@ -2397,7 +2588,34 @@ function drawHUD(now) {
 
   const statusEl = document.getElementById("worldStatus");
   if (statusEl) {
-    statusEl.textContent = `${currentLevel.name} • ${Math.round(pct * 100)}%`;
+    const modeTag =
+      state.gameMode === "practice"
+        ? "📘 ฝึกซ้อม"
+        : state.gameMode === "speedrun"
+          ? `⏱️ ${state.runTimeSec.toFixed(1)}s`
+          : `🌐 ${state.renderMode.toUpperCase()}`;
+    statusEl.textContent = `${currentLevel.name} • ${Math.round(pct * 100)}% • ${modeTag}`;
+  }
+
+  // Boss HP Bar when Boss is alive on Level 4
+  if (state.boss && state.boss.alive) {
+    ctx.save();
+    ctx.fillStyle = "rgba(15, 23, 42, 0.84)";
+    ctx.beginPath();
+    ctx.roundRect(W / 2 - 150, 68, 300, 32, 12);
+    ctx.fill();
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#e11d48";
+    ctx.beginPath();
+    ctx.roundRect(W / 2 - 138, 84, 276 * (state.boss.hp / state.boss.maxHp), 10, 5);
+    ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.font = 'bold 11px "Prompt", sans-serif';
+    ctx.textAlign = "center";
+    ctx.fillText(`👑 BOSS เชื้อโรคยักษ์ (HP ${state.boss.hp}/${state.boss.maxHp}) — เหยียบหัวเพื่อโจมตี!`, W / 2, 81);
+    ctx.restore();
   }
 }
 
@@ -2405,6 +2623,30 @@ function draw(now) {
   if (!currentLevel) return;
 
   ctx.setTransform(canvasDpr, 0, 0, canvasDpr, 0, 0);
+
+  if (state.renderMode === "3d" && Renderer3D.isAvailable()) {
+    Renderer3D.render(now, state, player, currentLevel);
+    ctx.clearRect(0, 0, W, H);
+    // Draw floating world texts projected on 2D overlay + crisp HUD
+    ctx.save();
+    ctx.translate(-state.camera.x, 0);
+    state.floatTexts.forEach((f) => {
+      ctx.save();
+      ctx.globalAlpha = Math.max(0, f.life);
+      ctx.font = '800 15px "Prompt", "Kanit", sans-serif';
+      ctx.textAlign = "center";
+      ctx.strokeStyle = "rgba(15, 23, 42, 0.9)";
+      ctx.lineWidth = 4;
+      ctx.strokeText(f.text, f.x, f.y);
+      ctx.fillStyle = f.color;
+      ctx.fillText(f.text, f.x, f.y);
+      ctx.restore();
+    });
+    ctx.restore();
+    drawHUD(now);
+    return;
+  }
+
   ctx.save();
   if (state.shake > 0 && !prefersReducedMotion) {
     const mag = state.shake * 11;
@@ -2623,6 +2865,42 @@ function draw(now) {
     ctx.restore();
   });
 
+  // Mini-Boss rendering in 2D mode
+  if (state.boss && state.boss.alive) {
+    const b = state.boss;
+    const bob = Math.sin(now / 160) * 4;
+    ctx.save();
+    ctx.translate(b.x + b.w / 2, b.y + b.h / 2 + bob);
+    ctx.globalAlpha = b.hurtTimer > 0 && Math.floor(now / 70) % 2 ? 0.5 : 1;
+    ctx.strokeStyle = "#facc15";
+    ctx.lineWidth = 5;
+    for (let i = 0; i < 10; i++) {
+      const a = (Math.PI * 2 * i) / 10 + state.worldTime * 1.5;
+      ctx.beginPath();
+      ctx.moveTo(Math.cos(a) * 28, Math.sin(a) * 28);
+      ctx.lineTo(Math.cos(a) * 44, Math.sin(a) * 44);
+      ctx.stroke();
+    }
+    ctx.fillStyle = "#be123c";
+    ctx.beginPath();
+    ctx.arc(0, 0, 34, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.arc(-11, -5, 6.5, 0, Math.PI * 2);
+    ctx.arc(11, -5, 6.5, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.fillStyle = "#0f172a";
+    ctx.beginPath();
+    ctx.arc(-11 + b.dir * 2, -5, 3, 0, Math.PI * 2);
+    ctx.arc(11 + b.dir * 2, -5, 3, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "28px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("👑", 0, -34);
+    ctx.restore();
+  }
+
   // Heart Pickup
   if (state.heartPickup && !state.heartPickup.taken) {
     const bob = Math.sin(now / 190) * 4;
@@ -2709,7 +2987,20 @@ function draw(now) {
 
 function results() {
   state.mode = "result";
+  SoundFX.stopBGM();
   playSound("victory");
+
+  GameFeatures.unlockAchievement("first_win", state.muted);
+  if (state.correct >= TOTAL_RUN_QUESTIONS && state.wrong === 0) {
+    GameFeatures.unlockAchievement("perfect_brain", state.muted);
+  }
+  if (state.hearts >= state.maxHealth && state.gameMode !== "practice") {
+    GameFeatures.unlockAchievement("untouchable", state.muted);
+  }
+  if (state.gameMode === "speedrun" && state.runTimeSec <= 180) {
+    GameFeatures.unlockAchievement("speedrunner", state.muted);
+  }
+
   show("resultScreen");
 
   const accuracy = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
@@ -2721,8 +3012,8 @@ function results() {
   document.getElementById("resultStats").innerHTML = [
     ["คะแนนรวม", state.score],
     ["ความแม่นยำ", accuracy + "%"],
-    ["Streak สูงสุด", "🔥 " + state.maxStreak],
-    ["พลังชีวิตคงเหลือ", "❤️ " + state.hearts.toFixed(1)]
+    ["เวลาที่ใช้", `${state.runTimeSec.toFixed(1)}s`],
+    ["Streak สูงสุด", "🔥 " + state.maxStreak]
   ]
     .map(
       (x) =>
@@ -2730,6 +3021,7 @@ function results() {
     )
     .join("");
 
+  GameFeatures.renderTopicAnalytics("resultAnalytics", state.topicStats);
   saveRound(true);
 }
 
@@ -2774,9 +3066,18 @@ async function openLeaderboard() {
 function applySavedProfile() {
   const saved = LeaderboardStorage.loadProfile();
   if (saved) {
-    if (saved.playerName) {
-      document.getElementById("playerName").value = saved.playerName;
+    if (saved.playerName) document.getElementById("playerName").value = saved.playerName;
+    if (saved.classroom) {
+      state.classroom = saved.classroom;
+      const sel = document.getElementById("classroomSelect");
+      if (sel) sel.value = saved.classroom;
     }
+    if (saved.studentNo) {
+      state.studentNo = saved.studentNo;
+      const sno = document.getElementById("studentNo");
+      if (sno) sno.value = saved.studentNo;
+    }
+    if (saved.renderMode) state.renderMode = saved.renderMode;
     if (saved.character && CHARACTERS[saved.character]) {
       state.character = saved.character;
       document.querySelectorAll("[data-character]").forEach((btn) => {
@@ -2817,8 +3118,13 @@ document.getElementById("startForm").onsubmit = (e) => {
     return;
   }
   state.playerName = name;
+  state.classroom = document.getElementById("classroomSelect")?.value || "ทั่วไป";
+  state.studentNo = document.getElementById("studentNo")?.value.trim() || "";
   LeaderboardStorage.saveProfile({
     playerName: state.playerName,
+    classroom: state.classroom,
+    studentNo: state.studentNo,
+    renderMode: state.renderMode,
     character: state.character,
     hat: state.hat
   });
@@ -2977,10 +3283,81 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) stopMovement();
 });
 
-// Initialize
+document.querySelectorAll("[data-mode]").forEach((btn) => {
+  btn.onclick = () => {
+    state.gameMode = btn.dataset.mode;
+    document.querySelectorAll("[data-mode]").forEach((x) => x.classList.toggle("selected", x === btn));
+  };
+});
+
+document.querySelectorAll("[data-render]").forEach((btn) => {
+  btn.onclick = () => setRenderMode(btn.dataset.render);
+});
+
+document.getElementById("renderToggleBtn").onclick = () => {
+  setRenderMode(state.renderMode === "3d" ? "2d" : "3d");
+  showFeedback(state.renderMode === "3d" ? "🌐 สลับเป็นโหมด 3D สมจริง!" : "🎨 สลับเป็นโหมด 2D สมจริง!");
+};
+
+document.getElementById("bgmBtn").onclick = () => {
+  state.bgmMuted = !state.bgmMuted;
+  SoundFX.setBGMMuted(state.bgmMuted);
+  document.getElementById("bgmBtn").textContent = state.bgmMuted ? "🔇" : "🎵";
+};
+
+// Modals: Codex, Achievements, Wrong Review, Teacher Dashboard
+document.getElementById("openCodexBtn").onclick = () => {
+  GameFeatures.renderCodexModal();
+  document.getElementById("codexModal").classList.remove("hidden");
+};
+document.getElementById("closeCodexBtn").onclick = () =>
+  document.getElementById("codexModal").classList.add("hidden");
+
+document.getElementById("openAchievementsBtn").onclick = () => {
+  GameFeatures.renderAchievementsModal();
+  document.getElementById("achievementsModal").classList.remove("hidden");
+};
+document.getElementById("closeAchievementsBtn").onclick = () =>
+  document.getElementById("achievementsModal").classList.add("hidden");
+
+["resultWrongBtn", "gameOverWrongBtn"].forEach((id) => {
+  const el = document.getElementById(id);
+  if (el) {
+    el.onclick = () => {
+      GameFeatures.renderWrongReviewModal(state.wrongList);
+      document.getElementById("wrongReviewModal").classList.remove("hidden");
+    };
+  }
+});
+document.getElementById("closeWrongReviewBtn").onclick = () =>
+  document.getElementById("wrongReviewModal").classList.add("hidden");
+
+document.getElementById("openTeacherBtn").onclick = () => {
+  document.getElementById("teacherModal").classList.remove("hidden");
+  GameFeatures.loadTeacherDashboard();
+};
+document.getElementById("closeTeacherBtn").onclick = () =>
+  document.getElementById("teacherModal").classList.add("hidden");
+document.getElementById("teacherRefreshBtn").onclick = () => GameFeatures.loadTeacherDashboard();
+document.getElementById("teacherClassFilter").onchange = () =>
+  GameFeatures.renderTeacherDashboardView();
+
+// Initialize + Load extra teacher questions from Google Sheets "Questions" tab
 resizeCanvasHiDPI();
 detectTouchCapability();
 leaderboardData = LeaderboardStorage.load();
 renderLeaderboard();
 applySavedProfile();
+setRenderMode(state.renderMode);
 updatePreview();
+LeaderboardStorage.fetchRemoteQuestions().then((extraQs) => {
+  if (extraQs && extraQs.length) {
+    const existing = new Set(QUESTION_BANK.map((q) => q[1]));
+    extraQs.forEach((q) => {
+      if (!existing.has(q[1])) {
+        QUESTION_BANK.push(q);
+        existing.add(q[1]);
+      }
+    });
+  }
+});

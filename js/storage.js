@@ -1,8 +1,10 @@
-// Leaderboard & Player Preferences persistence (LocalStorage + Google Sheets Web App)
+// Leaderboard, Profile, Codex, Achievements & Remote Google Sheets Sync (Scores + Live Questions)
 
 const LeaderboardStorage = (() => {
   const STORAGE_KEY = "anatomy_adventure_leaderboard_v1";
   const PROFILE_KEY = "anatomy_adventure_profile_v1";
+  const CODEX_KEY = "anatomy_adventure_codex_v1";
+  const ACHIEVEMENTS_KEY = "anatomy_adventure_achievements_v1";
 
   function getScriptUrl() {
     return typeof GAME_CONFIG !== "undefined" && GAME_CONFIG.GOOGLE_SCRIPT_URL
@@ -24,7 +26,7 @@ const LeaderboardStorage = (() => {
   function saveLocal(record) {
     try {
       const current = load().filter((r) => r && r.round_id !== record.round_id);
-      const updated = [record, ...current].slice(0, 100);
+      const updated = [record, ...current].slice(0, 150);
       localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
       return { isOk: true, data: updated };
     } catch (e) {
@@ -40,7 +42,7 @@ const LeaderboardStorage = (() => {
         map.set(String(r.round_id), r);
       }
     });
-    const merged = Array.from(map.values()).slice(0, 200);
+    const merged = Array.from(map.values()).slice(0, 250);
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(merged));
     } catch (e) {
@@ -65,6 +67,24 @@ const LeaderboardStorage = (() => {
       return { isOk: false, remote: true, data: load() };
     } catch (e) {
       return { isOk: false, remote: true, data: load() };
+    }
+  }
+
+  // Fetch extra/custom teacher questions from Google Sheets "Questions" tab
+  async function fetchRemoteQuestions() {
+    const url = getScriptUrl();
+    if (!url) return [];
+    try {
+      const sep = url.includes("?") ? "&" : "?";
+      const res = await fetch(`${url}${sep}action=questions`, { method: "GET" });
+      if (!res.ok) return [];
+      const json = await res.json();
+      if (json && json.ok && Array.isArray(json.questions)) {
+        return json.questions.filter((q) => Array.isArray(q) && q.length >= 8);
+      }
+      return [];
+    } catch (e) {
+      return [];
     }
   }
 
@@ -126,16 +146,58 @@ const LeaderboardStorage = (() => {
   function saveProfile(profile) {
     try {
       localStorage.setItem(PROFILE_KEY, JSON.stringify(profile));
+    } catch (e) {}
+  }
+
+  function loadCodex() {
+    try {
+      const raw = localStorage.getItem(CODEX_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
     } catch (e) {
-      // Ignore storage quota errors
+      return [];
     }
+  }
+
+  function unlockCodex(id) {
+    const current = new Set(loadCodex());
+    const isNew = !current.has(id);
+    current.add(id);
+    try {
+      localStorage.setItem(CODEX_KEY, JSON.stringify([...current]));
+    } catch (e) {}
+    return { isNew, list: [...current] };
+  }
+
+  function loadAchievements() {
+    try {
+      const raw = localStorage.getItem(ACHIEVEMENTS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch (e) {
+      return [];
+    }
+  }
+
+  function unlockAchievement(id) {
+    const current = new Set(loadAchievements());
+    const isNew = !current.has(id);
+    current.add(id);
+    try {
+      localStorage.setItem(ACHIEVEMENTS_KEY, JSON.stringify([...current]));
+    } catch (e) {}
+    return { isNew, list: [...current] };
   }
 
   function exportCSV(rows) {
     const headers = [
       "ลำดับ",
       "ชื่อผู้เล่น",
+      "ห้องเรียน",
+      "เลขที่",
+      "โหมด",
       "คะแนน",
+      "เวลา (วิ)",
       "ตอบถูก",
       "ตอบผิด",
       "ความแม่นยำ (%)",
@@ -156,7 +218,11 @@ const LeaderboardStorage = (() => {
         [
           i + 1,
           r.player_name || "นักผจญภัย",
+          r.classroom || "-",
+          r.student_no || "-",
+          r.game_mode || "challenge",
           Number(r.score) || 0,
+          Number(r.clear_time_sec) ? Number(r.clear_time_sec).toFixed(1) : "-",
           Number(r.correct_answers) || 0,
           Number(r.wrong_answers) || 0,
           Number(r.accuracy_percent) || 0,
@@ -183,5 +249,18 @@ const LeaderboardStorage = (() => {
     URL.revokeObjectURL(url);
   }
 
-  return { load, save, fetchRemote, clear, loadProfile, saveProfile, exportCSV };
+  return {
+    load,
+    save,
+    fetchRemote,
+    fetchRemoteQuestions,
+    clear,
+    loadProfile,
+    saveProfile,
+    loadCodex,
+    unlockCodex,
+    loadAchievements,
+    unlockAchievement,
+    exportCSV
+  };
 })();

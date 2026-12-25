@@ -1,17 +1,14 @@
 /**
- * Google Apps Script สำหรับ Anatomy Adventure - Scoreboard
- * วิธีติดตั้ง:
- * 1. เปิด Google Sheet: https://docs.google.com/spreadsheets/d/1oAty-9LEQlvARrvENZiWPfxRLde5Dn6UpRep3jy3Iho/edit
- * 2. เมนู ส่วนขยาย (Extensions) -> Apps Script
- * 3. ลบโค้ดเดิมออกแล้ววางโค้ดนี้ทั้งหมด -> กดบันทึก (Ctrl+S)
- * 4. กด ทำให้ใช้งานได้ (Deploy) -> การทำให้ใช้งานได้รายการใหม่ (New deployment)
- * 5. เลือกประเภท: เว็บแอป (Web app)
- *    - ดำเนินการในฐานะ (Execute as): ฉัน (Me)
- *    - ผู้ที่มีสิทธิ์เข้าถึง (Who has access): ทุกคน (Anyone)
- * 6. กด Deploy แล้วคัดลอก Web app URL มาใส่ในไฟล์ js/config.js ที่ช่อง GOOGLE_SCRIPT_URL
+ * Google Apps Script สำหรับ Anatomy Adventure 3.0 (Scores + Classroom + Live Questions Tab)
+ *
+ * รองรับ:
+ * - GET (ปกติ): ดึงคะแนนทั้งหมดจากแท็บ "Scores"
+ * - GET ?action=questions: ดึงคลังคำถามเพิ่มเติมจากแท็บ "Questions" (ครูเพิ่ม/แก้ข้อสอบได้ทันที)
+ * - POST: บันทึกคะแนนผู้เล่น (รองรับ classroom, student_no, game_mode, clear_time_sec)
  */
 
 const SHEET_NAME = "Scores";
+const QUESTIONS_SHEET_NAME = "Questions";
 const HEADERS = [
   "round_id",
   "player_name",
@@ -25,7 +22,11 @@ const HEADERS = [
   "passed",
   "learning_result",
   "review_topics",
-  "play_date"
+  "play_date",
+  "classroom",
+  "student_no",
+  "game_mode",
+  "clear_time_sec"
 ];
 
 function getSheet_() {
@@ -44,8 +45,36 @@ function jsonResponse_(payload) {
   );
 }
 
-function doGet() {
+function doGet(e) {
   try {
+    const action = (e && e.parameter && e.parameter.action) || "scores";
+
+    if (action === "questions") {
+      const ss = SpreadsheetApp.getActiveSpreadsheet();
+      const qSheet = ss.getSheetByName(QUESTIONS_SHEET_NAME);
+      if (!qSheet) {
+        return jsonResponse_({ ok: true, questions: [] });
+      }
+      const vals = qSheet.getDataRange().getValues();
+      if (vals.length <= 1) {
+        return jsonResponse_({ ok: true, questions: [] });
+      }
+      const questions = vals
+        .slice(1)
+        .filter((r) => r[0] && r[1] && r[2] && r[3] && r[4] && r[5])
+        .map((r) => [
+          String(r[0]).trim(),
+          String(r[1]).trim(),
+          String(r[2]).trim(),
+          String(r[3]).trim(),
+          String(r[4]).trim(),
+          String(r[5]).trim(),
+          Math.max(0, Math.min(3, Number(r[6]) || 0)),
+          String(r[7] || "").trim()
+        ]);
+      return jsonResponse_({ ok: true, questions });
+    }
+
     const sheet = getSheet_();
     const values = sheet.getDataRange().getValues();
     if (values.length <= 1) {
@@ -65,6 +94,7 @@ function doGet() {
       obj.accuracy_percent = Number(obj.accuracy_percent) || 0;
       obj.max_streak = Number(obj.max_streak) || 0;
       obj.checkpoints = Number(obj.checkpoints) || 0;
+      obj.clear_time_sec = Number(obj.clear_time_sec) || 0;
       obj.passed = obj.passed === true || String(obj.passed).toLowerCase() === "true";
       return obj;
     });
@@ -81,7 +111,6 @@ function doPost(e) {
     const data = JSON.parse(raw);
     const sheet = getSheet_();
 
-    // Prevent duplicate round_id entries
     const roundId = String(data.round_id || `round-${Date.now()}`);
     const existingIds = sheet
       .getRange(1, 1, Math.max(1, sheet.getLastRow()), 1)
@@ -103,7 +132,11 @@ function doPost(e) {
         Boolean(data.passed),
         String(data.learning_result || (data.passed ? "ผ่าน" : "ไม่ผ่าน")),
         String(data.review_topics || ""),
-        String(data.play_date || new Date().toISOString())
+        String(data.play_date || new Date().toISOString()),
+        String(data.classroom || ""),
+        String(data.student_no || ""),
+        String(data.game_mode || "challenge"),
+        Number(data.clear_time_sec) || 0
       ];
       sheet.appendRow(row);
     }

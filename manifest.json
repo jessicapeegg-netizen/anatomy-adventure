@@ -1,0 +1,18 @@
+{
+  "name": "Anatomy Adventure 3.0: Challenge League",
+  "short_name": "Anatomy 3D",
+  "description": "เกมผจญภัย 3D/2D ชีววิทยา ม.4 กายวิภาคศาสตร์ พร้อมบอส ควิซแผนภาพ และตารางคะแนน Google Sheets",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071321",
+  "theme_color": "#087e8b",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}

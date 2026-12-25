@@ -392,3 +392,101 @@ const LEVELS = [
 ];
 
 const MAX_LEVELS = LEVELS.length;
+
+// ===========================================================
+// SVG ANATOMICAL DIAGRAMS (shown automatically in matching Quiz questions)
+// ===========================================================
+const DIAGRAM_BANK = {
+  "เลือด": {
+    title: "แผนภาพหัวใจมนุษย์ 4 ห้อง",
+    svg: `<svg viewBox="0 0 320 140" class="w-full max-h-36 mx-auto" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="140" rx="14" fill="#fff1f2"/>
+      <path d="M160 122 C110 92, 96 42, 128 30 C145 24, 156 38, 160 46 C164 38, 175 24, 192 30 C224 42, 210 92, 160 122Z" fill="#fb7185" stroke="#be123c" stroke-width="3"/>
+      <line x1="160" y1="44" x2="160" y2="118" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <line x1="115" y1="74" x2="205" y2="74" stroke="#fff" stroke-width="2.5" stroke-dasharray="4 3"/>
+      <text x="137" y="64" font-size="11" font-weight="800" fill="#fff" text-anchor="middle">RA</text>
+      <text x="183" y="64" font-size="11" font-weight="800" fill="#fff" text-anchor="middle">LA</text>
+      <text x="137" y="96" font-size="11" font-weight="800" fill="#fff" text-anchor="middle">RV</text>
+      <text x="183" y="96" font-size="11" font-weight="800" fill="#fef08a" text-anchor="middle">LV ★</text>
+      <text x="48" y="54" font-size="10" font-weight="700" fill="#881337">ห้องบนขวา (RA)</text>
+      <text x="48" y="96" font-size="10" font-weight="700" fill="#881337">ห้องล่างขวา (RV)</text>
+      <text x="220" y="54" font-size="10" font-weight="700" fill="#881337">ห้องบนซ้าย (LA)</text>
+      <text x="220" y="96" font-size="10" font-weight="700" fill="#be123c">ห้องล่างซ้าย (ผนังหนา)</text>
+    </svg>`
+  },
+  "หายใจ": {
+    title: "แผนภาพปอดและถุงลมปอด (Alveoli)",
+    svg: `<svg viewBox="0 0 320 140" class="w-full max-h-36 mx-auto" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="140" rx="14" fill="#ecfeff"/>
+      <rect x="152" y="14" width="16" height="44" rx="6" fill="#38bdf8" stroke="#0284c7" stroke-width="2"/>
+      <path d="M154 54 L118 82 M166 54 L202 82" stroke="#0284c7" stroke-width="8" stroke-linecap="round"/>
+      <ellipse cx="110" cy="88" rx="34" ry="38" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+      <ellipse cx="210" cy="88" rx="34" ry="38" fill="#bae6fd" stroke="#0284c7" stroke-width="2.5"/>
+      <circle cx="104" cy="82" r="9" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+      <circle cx="118" cy="94" r="9" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+      <circle cx="204" cy="84" r="9" fill="#fff" stroke="#0ea5e9" stroke-width="2"/>
+      <path d="M84 128 Q160 112 236 128" fill="none" stroke="#f43f5e" stroke-width="4" stroke-linecap="round"/>
+      <text x="160" y="136" font-size="10" font-weight="700" fill="#be123c" text-anchor="middle">กะบังลม (Diaphragm)</text>
+      <text x="22" y="42" font-size="10" font-weight="700" fill="#0369a1">หลอดลมคอ</text>
+      <text x="248" y="88" font-size="10" font-weight="700" fill="#0369a1">ถุงลมปอด</text>
+    </svg>`
+  },
+  "ประสาท": {
+    title: "แผนภาพเซลล์ประสาท (Neuron)",
+    svg: `<svg viewBox="0 0 320 140" class="w-full max-h-36 mx-auto" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="140" rx="14" fill="#f5f3ff"/>
+      <circle cx="88" cy="70" r="24" fill="#c4b5fd" stroke="#6d28d9" stroke-width="2.5"/>
+      <circle cx="88" cy="70" r="8" fill="#5b21b6"/>
+      <path d="M64 62 L40 44 M64 70 L36 70 M64 78 L42 96" stroke="#6d28d9" stroke-width="3" stroke-linecap="round"/>
+      <line x1="112" y1="70" x2="255" y2="70" stroke="#7c3aed" stroke-width="5"/>
+      <rect x="128" y="61" width="26" height="18" rx="8" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+      <rect x="164" y="61" width="26" height="18" rx="8" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+      <rect x="200" y="61" width="26" height="18" rx="8" fill="#fde047" stroke="#ca8a04" stroke-width="2"/>
+      <path d="M255 70 L282 54 M255 70 L286 70 M255 70 L282 86" stroke="#6d28d9" stroke-width="3" stroke-linecap="round"/>
+      <text x="48" y="28" font-size="10" font-weight="700" fill="#4c1d95" text-anchor="middle">เดนไดรต์</text>
+      <text x="177" y="48" font-size="10" font-weight="700" fill="#854d0e" text-anchor="middle">ปลอกไมอีลิน (หุ้มแอกซอน)</text>
+      <text x="274" y="114" font-size="10" font-weight="700" fill="#4c1d95" text-anchor="middle">ปลายแอกซอน</text>
+    </svg>`
+  },
+  "ขับถ่าย": {
+    title: "แผนภาพหน่วยไต (Nephron)",
+    svg: `<svg viewBox="0 0 320 140" class="w-full max-h-36 mx-auto" xmlns="http://www.w3.org/2000/svg">
+      <rect width="320" height="140" rx="14" fill="#fefce8"/>
+      <circle cx="78" cy="54" r="18" fill="#fde68a" stroke="#d97706" stroke-width="2.5"/>
+      <circle cx="78" cy="54" r="9" fill="#ef4444"/>
+      <path d="M96 54 C128 54, 126 112, 152 112 C178 112, 176 54, 208 54 L250 54 L250 116" fill="none" stroke="#f59e0b" stroke-width="8" stroke-linecap="round"/>
+      <text x="78" y="24" font-size="10" font-weight="700" fill="#b45309" text-anchor="middle">โกลเมอรูลัส + โบว์แมนส์แคปซูล</text>
+      <text x="152" y="132" font-size="10" font-weight="700" fill="#92400e" text-anchor="middle">ห่วงเฮนเล (ดูดน้ำกลับ)</text>
+      <text x="266" y="92" font-size="10" font-weight="700" fill="#92400e">ท่อรวม</text>
+    </svg>`
+  }
+};
+
+// ===========================================================
+// ANATOMY CODEX (Unlockable Study Cards)
+// ===========================================================
+const CODEX_CARDS = [
+  { id: "เซลล์", icon: "🔬", title: "เซลล์และออร์แกเนลล์", summary: "นิวเคลียสควบคุมพันธุกรรม, ไมโทคอนเดรียสร้าง ATP, ไรโบโซมสร้างโปรตีน, เยื่อหุ้มเซลล์เป็นเยื่อเลือกผ่าน" },
+  { id: "โครงกระดูก", icon: "🦴", title: "ระบบโครงกระดูก", summary: "ค้ำจุนและป้องกันอวัยวะสำคัญ ไขกระดูกแดงสร้างเม็ดเลือด เอ็น Ligament เชื่อมกระดูกกับกระดูก" },
+  { id: "กล้ามเนื้อ", icon: "💪", title: "ระบบกล้ามเนื้อ", summary: "กล้ามเนื้อลายควบคุมได้ (ยึดกระดูกด้วย Tendon), กล้ามเนื้อเรียบและหัวใจทำงานนอกอำนาจจิตใจ" },
+  { id: "หายใจ", icon: "🫁", title: "ระบบหายใจ", summary: "ถุงลมปอดแลกเปลี่ยนก๊าซ O₂/CO₂ หายใจเข้ากะบังลมหดตัวเลื่อนต่ำลง ควบคุมโดยเมดัลลาและพอนส์" },
+  { id: "เลือด", icon: "❤️", title: "ระบบหมุนเวียนเลือด", summary: "หัวใจห้องล่างซ้ายผนังหนาสุด หลอดเลือดแดงนำเลือดออกจากหัวใจ เม็ดเลือดแดงขนส่ง O₂ เกล็ดเลือดช่วยห้ามเลือด" },
+  { id: "ประสาท", icon: "🧠", title: "ระบบประสาท", summary: "เดนไดรต์รับสัญญาณ แอกซอนส่งออก ปลอกไมอีลินช่วยส่งไวขึ้น ซีรีเบลลัมคุมทรงตัว ไขสันหลังคุมรีเฟล็กซ์" },
+  { id: "ย่อยอาหาร", icon: "🍽️", title: "ระบบย่อยอาหาร", summary: "ปากย่อยแป้งด้วยอะไมเลส กระเพาะย่อยโปรตีนด้วยเพปซิน น้ำดีตีไขมันแตก ลำไส้เล็กดูดซึมสารอาหารมากที่สุด" },
+  { id: "ขับถ่าย", icon: "💧", title: "ระบบขับถ่ายและฮอร์โมน", summary: "เนฟรอนกรองเลือดที่โกลเมอรูลัส ดูดกลูโคสกลับเกือบ 100% ADH ช่วยดูดน้ำกลับ อินซูลินจากตับอ่อนลดน้ำตาลในเลือด" }
+];
+
+// ===========================================================
+// ACHIEVEMENTS / BADGES
+// ===========================================================
+const ACHIEVEMENTS = [
+  { id: "first_win", icon: "🏆", title: "ผู้พิชิตลีก", desc: "ผ่านครบทั้ง 4 ด่านสำเร็จเป็นครั้งแรก" },
+  { id: "perfect_brain", icon: "🧠", title: "Perfect Brain", desc: "ตอบคำถามถูกต้องครบ 100% (20/20)" },
+  { id: "untouchable", icon: "🛡️", title: "ไร้รอยขีดข่วน", desc: "จบเกมโดยพลังชีวิตเต็ม 3.0 หัวใจ" },
+  { id: "boss_slayer", icon: "👑", title: "ผู้ปราบบอสเชื้อโรค", desc: "เอาชนะบอสยักษ์ท้ายด่าน 4 ได้สำเร็จ" },
+  { id: "pathogen_hunter", icon: "🦠", title: "นักล่าเชื้อโรค", desc: "เหยียบกำจัดเชื้อโรคครบ 5 ตัวในรอบเดียว" },
+  { id: "streak_master", icon: "🔥", title: "คอมโบไร้เทียมทาน", desc: "ตอบคำถามถูกติดต่อกัน 5 ข้อขึ้นไป" },
+  { id: "speedrunner", icon: "⏱️", title: "นักวิ่งความเร็วแสง", desc: "จบโหมด Speedrun ภายในเวลา 3 นาที" },
+  { id: "codex_scholar", icon: "📚", title: "ปราชญ์กายวิภาค", desc: "ปลดล็อกการ์ดความรู้ Anatomy Codex ครบ 8 ใบ" }
+];
+
