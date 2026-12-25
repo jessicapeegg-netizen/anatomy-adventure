@@ -172,6 +172,30 @@ const Renderer3D = (() => {
     return tex;
   }
 
+  function makeBadgeSprite(text, bgColor, textColor = "#ffffff", scaleX = 0.85, scaleY = 0.42) {
+    const c = document.createElement("canvas");
+    c.width = 256;
+    c.height = 128;
+    const cx = c.getContext("2d");
+    cx.fillStyle = bgColor;
+    cx.beginPath();
+    cx.roundRect(16, 20, 224, 88, 44);
+    cx.fill();
+    cx.strokeStyle = "rgba(255,255,255,0.75)";
+    cx.lineWidth = 6;
+    cx.stroke();
+    cx.fillStyle = textColor;
+    cx.font = '800 46px "Prompt", "Kanit", sans-serif';
+    cx.textAlign = "center";
+    cx.textBaseline = "middle";
+    cx.fillText(text, 128, 66);
+    const tex = new THREE.CanvasTexture(c);
+    const mat = new THREE.SpriteMaterial({ map: tex, transparent: true, depthTest: true });
+    const spr = new THREE.Sprite(mat);
+    spr.scale.set(scaleX, scaleY, 1);
+    return spr;
+  }
+
   function makeEmojiSprite(emoji, size = 0.72) {
     const c = document.createElement("canvas");
     c.width = 128;
@@ -818,7 +842,7 @@ const Renderer3D = (() => {
       return grp;
     });
 
-    // Bio-Orbs (Double-Ring Glowing Energy Core)
+    // Bio-Orbs (Double-Ring Glowing Energy Core + matching "?" badge)
     orbMeshes = state.bioOrbs.map(() => {
       const g = new THREE.Group();
       const core = new THREE.Mesh(
@@ -840,13 +864,16 @@ const Renderer3D = (() => {
         new THREE.MeshBasicMaterial({ color: 0xfde047 })
       );
       r2.rotation.x = Math.PI / 2;
-      g.add(core, r1, r2);
+      const tag = makeBadgeSprite("🧬 ?", "rgba(13, 148, 136, 0.92)", "#ffffff", 0.72, 0.36);
+      tag.position.set(0, 0.74, 0.1);
+      g.add(core, r1, r2, tag);
       levelGroup.add(g);
       return g;
     });
 
-    // ATP Orbs (+15)
+    // ATP Orbs (+15) with matching ⚡ icon
     atpMeshes = state.atps.map(() => {
+      const g = new THREE.Group();
       const m = new THREE.Mesh(
         new THREE.DodecahedronGeometry(0.18, 0),
         new THREE.MeshStandardMaterial({
@@ -857,11 +884,14 @@ const Renderer3D = (() => {
           roughness: 0.18
         })
       );
-      levelGroup.add(m);
-      return m;
+      const icon = makeEmojiSprite("⚡", 0.36);
+      icon.position.set(0, 0.34, 0.1);
+      g.add(m, icon);
+      levelGroup.add(g);
+      return g;
     });
 
-    // Bonus Crystals (+40)
+    // Bonus Crystals (+40) with matching 💎 +40 badge
     crystalMeshes = state.bonusCrystals.map(() => {
       const g = new THREE.Group();
       const main = new THREE.Mesh(
@@ -878,12 +908,14 @@ const Renderer3D = (() => {
         new THREE.TorusGeometry(0.42, 0.025, 8, 22),
         new THREE.MeshBasicMaterial({ color: 0xa7f3d0 })
       );
-      g.add(main, ring);
+      const tag = makeBadgeSprite("💎 +40", "rgba(5, 150, 105, 0.92)", "#ecfdf5", 0.86, 0.38);
+      tag.position.set(0, 0.66, 0.1);
+      g.add(main, ring, tag);
       levelGroup.add(g);
       return g;
     });
 
-    // Toxin Orbs (-25)
+    // Toxin Orbs (-25) with matching ☠️ -25 warning badge
     toxinMeshes = state.toxinOrbs.map(() => {
       const g = new THREE.Group();
       const s = new THREE.Mesh(
@@ -899,7 +931,9 @@ const Renderer3D = (() => {
         new THREE.TorusGeometry(0.36, 0.04, 8, 22),
         new THREE.MeshBasicMaterial({ color: 0xf87171 })
       );
-      g.add(s, ring);
+      const tag = makeBadgeSprite("☠️ -25", "rgba(153, 27, 27, 0.92)", "#fef08a", 0.86, 0.38);
+      tag.position.set(0, 0.6, 0.1);
+      g.add(s, ring, tag);
       levelGroup.add(g);
       return g;
     });
@@ -1069,15 +1103,16 @@ const Renderer3D = (() => {
       m.position.set(to3DX(p.x + p.w / 2), to3DY(p.y + p.h / 2), 0);
     });
 
-    // Sync Bio-Orbs
+    // Sync Bio-Orbs (spin inner core/rings, keep badge facing camera)
     state.bioOrbs.forEach((orb, i) => {
       const m = orbMeshes[i];
       if (!m) return;
       m.visible = !orb.taken;
       if (m.visible) {
         m.position.set(to3DX(orb.x), to3DY(orb.y) + Math.sin(t * 3 + i) * 0.11, 0);
-        m.rotation.y = t * 2.4 + i;
-        m.rotation.x = Math.sin(t * 1.6 + i) * 0.4;
+        if (m.children[0]) m.children[0].rotation.y = t * 2.4 + i;
+        if (m.children[1]) m.children[1].rotation.y = t * 2.4 + i;
+        if (m.children[2]) m.children[2].rotation.z = -t * 2.1 + i;
       }
     });
 
@@ -1088,7 +1123,7 @@ const Renderer3D = (() => {
       m.visible = !a.taken;
       if (m.visible) {
         m.position.set(to3DX(a.x), to3DY(a.y) + Math.sin(t * 3.6 + i) * 0.08, 0);
-        m.rotation.y = t * 3.0;
+        if (m.children[0]) m.children[0].rotation.y = t * 3.0;
       }
     });
 
@@ -1099,7 +1134,8 @@ const Renderer3D = (() => {
       m.visible = !b.taken;
       if (m.visible) {
         m.position.set(to3DX(b.x), to3DY(b.y) + Math.sin(t * 3.2 + i) * 0.13, 0);
-        m.rotation.y = t * 2.6;
+        if (m.children[0]) m.children[0].rotation.y = t * 2.6;
+        if (m.children[1]) m.children[1].rotation.z = t * 2.0;
       }
     });
 
@@ -1110,8 +1146,7 @@ const Renderer3D = (() => {
       m.visible = !tx.taken;
       if (m.visible) {
         m.position.set(to3DX(tx.x), to3DY(tx.y) + Math.sin(t * 4.2 + i) * 0.08, 0);
-        m.rotation.z = t * 2.8;
-        m.rotation.y = t * 1.6;
+        if (m.children[1]) m.children[1].rotation.z = t * 2.8;
       }
     });
 
