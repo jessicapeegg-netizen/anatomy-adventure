@@ -1,0 +1,18 @@
+{
+  "name": "ตรรกศาสตร์น่ารู้ 3.0: Logic Quest",
+  "short_name": "ตรรกศาสตร์ 3D",
+  "description": "เกมผจญภัย 3D/2D คณิตศาสตร์ ม.4 เรื่องตรรกศาสตร์ 5 ด่าน 50 โจทย์สุ่ม พร้อมบอสและ Google Sheets",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071321",
+  "theme_color": "#db2777",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
