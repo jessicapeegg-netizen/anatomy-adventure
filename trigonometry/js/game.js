@@ -890,12 +890,14 @@ function resetGame() {
   SoundFX.stopBGM();
   document.getElementById("questionModal").classList.add("hidden");
   document.getElementById("pauseModal").classList.add("hidden");
+  const startCharDef = CHARACTERS[state.character] || CHARACTERS.explorer;
+  const baseHearts = Math.round((3 + (startCharDef.extraHeart || 0)) * 10) / 10;
   Object.assign(state, {
     mode: "menu",
     level: 0,
     score: 0,
-    hearts: 3,
-    maxHealth: 3,
+    hearts: baseHearts,
+    maxHealth: baseHearts,
     answered: 0,
     correct: 0,
     wrong: 0,
@@ -1605,25 +1607,28 @@ function update(dt) {
     return;
   }
 
-  // ATP Orbs (+15)
+  // ATP Orbs (+15 or boosted by crystalBonus)
+  const itemMul = (CHARACTERS[state.character] && CHARACTERS[state.character].crystalBonus) || 1;
   state.atps.forEach((a) => {
     if (!a.taken && overlap(player, { x: a.x - 14, y: a.y - 14, w: 28, h: 28 })) {
       a.taken = true;
-      state.score += 15;
+      const pts = Math.round(15 * itemMul);
+      state.score += pts;
       state.atpCollected++;
       spawnBurst(a.x, a.y, "#facc15", 9);
-      addFloatText(a.x, a.y - 10, "+15 ATP", "#fef08a");
+      addFloatText(a.x, a.y - 10, `+${pts} ATP`, "#fef08a");
       playSound("atp");
     }
   });
 
-  // Bonus Bio-Crystals (+40)
+  // Bonus Bio-Crystals (+40 or boosted by crystalBonus)
   state.bonusCrystals.forEach((b) => {
     if (!b.taken && overlap(player, { x: b.x - 18, y: b.y - 18, w: 36, h: 36 })) {
       b.taken = true;
-      state.score += 40;
+      const pts = Math.round(40 * itemMul);
+      state.score += pts;
       spawnBurst(b.x, b.y, "#34d399", 18);
-      addFloatText(b.x, b.y - 14, "+40 💎 โบนัส!", "#6ee7b7");
+      addFloatText(b.x, b.y - 14, `+${pts} 💎 โบนัส!`, "#6ee7b7");
       playSound("bonus");
     }
   });
@@ -1749,9 +1754,10 @@ function update(dt) {
 
 function updateQuizTimerBar() {
   if (state.mode !== "question" || state.questionAnswered) return;
+  const speedLimit = (CHARACTERS[state.character] && CHARACTERS[state.character].speedBonusSec) || 10;
   const elapsed = (performance.now() - state.quizStartMs) / 1000;
-  const remain = Math.max(0, 10 - elapsed);
-  const pct = (remain / 10) * 100;
+  const remain = Math.max(0, speedLimit - elapsed);
+  const pct = (remain / speedLimit) * 100;
   const bar = document.getElementById("speedBonusBar");
   const timeEl = document.getElementById("speedBonusTime");
   const labelEl = document.getElementById("speedBonusLabel");
@@ -1760,7 +1766,7 @@ function updateQuizTimerBar() {
   if (labelEl) {
     labelEl.textContent =
       remain > 0
-        ? "⚡ ตอบไวภายใน 10 วิ รับโบนัส +25 คะแนน"
+        ? `⚡ ตอบไวภายใน ${speedLimit} วิ รับโบนัส +25 คะแนน`
         : "⏱️ หมดเวลาโบนัสตอบไว (ยังตอบได้ตามปกติ ไม่หักคะแนน)";
   }
   if (remain > 0) {
@@ -1874,12 +1880,18 @@ function answer(choice) {
     if (state.streak >= 5) {
       GameFeatures.unlockAchievement("streak_master", state.muted);
     }
+    const charDef = CHARACTERS[state.character] || CHARACTERS.explorer;
+    const speedLimit = charDef.speedBonusSec || 10;
+    const basePts = Math.round(100 * (charDef.scoreBonusMul || 1));
     const streakBonus = state.streak >= 3 ? 30 : 0;
-    const speedBonus = elapsedSec <= 10 ? 25 : 0;
-    const totalGain = 100 + streakBonus + speedBonus;
+    const speedBonus = elapsedSec <= speedLimit ? 25 : 0;
+    const totalGain = basePts + streakBonus + speedBonus;
     state.score += totalGain;
 
     const tags = [];
+    if (charDef.scoreBonusMul && charDef.scoreBonusMul > 1) {
+      tags.push(`⭐ สกิล +${Math.round((charDef.scoreBonusMul - 1) * 100)}%`);
+    }
     if (speedBonus) tags.push("⚡ ตอบไว +25");
     if (streakBonus) tags.push(`🔥 Streak ${state.streak} +30`);
 

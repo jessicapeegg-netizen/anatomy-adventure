@@ -75,97 +75,169 @@ const QUESTION_BANK = [
 ];
 
 const CHARACTERS = {
-  explorer: {
-    name: "นักสำรวจความรู้",
-    roleTag: "KNOWLEDGE EXPLORER",
-    mark: "🧭",
-    color: "#059669",
-    accent: "#34d399",
-    glow: "#10b981",
-    perkTitle: "ฝีเท้าไว",
-    perkDesc: "วิ่งเร็วขึ้น +10% คล่องตัวทุกสนามความรู้",
-    speedMul: 1.1,
-    jumpMul: 1.0,
-    dashCooldown: 1.4,
-    startShield: 0,
-    defaultHat: "🤠",
-    hats: [
-      { emoji: "🤠", label: "หมวกนักสำรวจ" },
-      { emoji: "🧢", label: "หมวกแก๊ป" },
-      { emoji: "🕶️", label: "แว่นกันแดด" },
-      { emoji: "🐶", label: "น้องหมา" },
-      { emoji: "🎓", label: "หมวกบัณฑิต" },
-      { emoji: "👑", label: "มงกุฎแชมป์" }
-    ]
+  "explorer": {
+    "name": "นักสำรวจความรู้",
+    "roleTag": "KNOWLEDGE EXPLORER",
+    "mark": "🧭",
+    "color": "#059669",
+    "accent": "#34d399",
+    "glow": "#10b981",
+    "defaultHat": "🤠",
+    "hats": [
+      {
+        "emoji": "🤠",
+        "label": "หมวกนักสำรวจ"
+      },
+      {
+        "emoji": "🧢",
+        "label": "หมวกแก๊ป"
+      },
+      {
+        "emoji": "🕶️",
+        "label": "แว่นกันแดด"
+      },
+      {
+        "emoji": "🐶",
+        "label": "น้องหมา"
+      },
+      {
+        "emoji": "🎓",
+        "label": "หมวกบัณฑิต"
+      },
+      {
+        "emoji": "👑",
+        "label": "มงกุฎแชมป์"
+      }
+    ],
+    "perkTitle": "ฝีเท้าไว",
+    "perkDesc": "วิ่งเร็วขึ้น +10% คล่องตัวทุกสนามความรู้",
+    "speedMul": 1.1,
+    "jumpMul": 1,
+    "dashCooldown": 1.4,
+    "startShield": 0
   },
-  scientist: {
-    name: "นักวิทยาศาสตร์",
-    roleTag: "LAB SCIENTIST",
-    mark: "🔬",
-    color: "#0284c7",
-    accent: "#38bdf8",
-    glow: "#22d3ee",
-    perkTitle: "เกราะความรู้",
-    perkDesc: "เริ่มทุกด่านพร้อมโล่ป้องกัน 🛡️ 1 ครั้ง",
-    speedMul: 1.0,
-    jumpMul: 1.0,
-    dashCooldown: 1.4,
-    startShield: 1,
-    defaultHat: "🥽",
-    hats: [
-      { emoji: "🥽", label: "แว่นนิรภัยแล็บ" },
-      { emoji: "🎓", label: "หมวกบัณฑิต" },
-      { emoji: "👓", label: "แว่นนักวิจัย" },
-      { emoji: "🐱", label: "น้องแมว" },
-      { emoji: "🎧", label: "หูฟังโฟกัส" },
-      { emoji: "👑", label: "มงกุฎแชมป์" }
-    ]
+  "scientist": {
+    "name": "นักวิทยาศาสตร์",
+    "roleTag": "LAB SCIENTIST",
+    "mark": "🔬",
+    "color": "#0284c7",
+    "accent": "#38bdf8",
+    "glow": "#22d3ee",
+    "defaultHat": "🥽",
+    "hats": [
+      {
+        "emoji": "🥽",
+        "label": "แว่นนิรภัยแล็บ"
+      },
+      {
+        "emoji": "🎓",
+        "label": "หมวกบัณฑิต"
+      },
+      {
+        "emoji": "👓",
+        "label": "แว่นนักวิจัย"
+      },
+      {
+        "emoji": "🐱",
+        "label": "น้องแมว"
+      },
+      {
+        "emoji": "🎧",
+        "label": "หูฟังโฟกัส"
+      },
+      {
+        "emoji": "👑",
+        "label": "มงกุฎแชมป์"
+      }
+    ],
+    "perkTitle": "เกราะความรู้",
+    "perkDesc": "เริ่มทุกด่านพร้อมโล่ป้องกัน 🛡️ 1 ครั้ง",
+    "speedMul": 1,
+    "jumpMul": 1,
+    "dashCooldown": 1.4,
+    "startShield": 1
   },
-  hero: {
-    name: "อัศวินวิชาการ",
-    roleTag: "ACADEMIC KNIGHT",
-    mark: "⚡",
-    color: "#2563eb",
-    accent: "#facc15",
-    glow: "#60a5fa",
-    perkTitle: "พลังกระโดด",
-    perkDesc: "กระโดดสูงขึ้น +7% พิชิตทุกแท่นสูง",
-    speedMul: 1.0,
-    jumpMul: 1.07,
-    dashCooldown: 1.4,
-    startShield: 0,
-    defaultHat: "⛑️",
-    hats: [
-      { emoji: "⛑️", label: "หมวกเกราะอัศวิน" },
-      { emoji: "👑", label: "มงกุฎผู้พิทักษ์" },
-      { emoji: "🕶️", label: "แว่นฮีโร่" },
-      { emoji: "🐯", label: "น้องเสือ" },
-      { emoji: "🧢", label: "หมวกสายฟ้า" },
-      { emoji: "🎧", label: "หูฟังคอมมานโด" }
-    ]
+  "hero": {
+    "name": "อัศวินวิชาการ",
+    "roleTag": "ACADEMIC KNIGHT",
+    "mark": "⚡",
+    "color": "#2563eb",
+    "accent": "#facc15",
+    "glow": "#60a5fa",
+    "defaultHat": "⛑️",
+    "hats": [
+      {
+        "emoji": "⛑️",
+        "label": "หมวกเกราะอัศวิน"
+      },
+      {
+        "emoji": "👑",
+        "label": "มงกุฎผู้พิทักษ์"
+      },
+      {
+        "emoji": "🕶️",
+        "label": "แว่นฮีโร่"
+      },
+      {
+        "emoji": "🐯",
+        "label": "น้องเสือ"
+      },
+      {
+        "emoji": "🧢",
+        "label": "หมวกสายฟ้า"
+      },
+      {
+        "emoji": "🎧",
+        "label": "หูฟังคอมมานโด"
+      }
+    ],
+    "perkTitle": "พลังกระโดด",
+    "perkDesc": "กระโดดสูงขึ้น +7% พิชิตทุกแท่นสูง",
+    "speedMul": 1,
+    "jumpMul": 1.07,
+    "dashCooldown": 1.4,
+    "startShield": 0
   },
-  wizard: {
-    name: "ปราชญ์จอมเวท",
-    roleTag: "GRAND SCHOLAR",
-    mark: "🧙‍♂️",
-    color: "#6d28d9",
-    accent: "#fbbf24",
-    glow: "#c084fc",
-    perkTitle: "พุ่งพริบตา",
-    perkDesc: "Dash คูลดาวน์ไวขึ้น 35% เคลื่อนไหวดุจสายฟ้า",
-    speedMul: 1.02,
-    jumpMul: 1.0,
-    dashCooldown: 0.9,
-    startShield: 0,
-    defaultHat: "🎩",
-    hats: [
-      { emoji: "🎩", label: "หมวกปราชญ์" },
-      { emoji: "🎓", label: "หมวกบัณฑิต" },
-      { emoji: "👑", label: "มงกุฎปราชญ์" },
-      { emoji: "🐰", label: "น้องกระต่าย" },
-      { emoji: "👓", label: "แว่นเวทมนตร์" },
-      { emoji: "🎧", label: "หูฟังสมาธิ" }
-    ]
+  "wizard": {
+    "name": "ปราชญ์จอมเวท",
+    "roleTag": "GRAND SCHOLAR",
+    "mark": "🧙‍♂️",
+    "color": "#6d28d9",
+    "accent": "#fbbf24",
+    "glow": "#c084fc",
+    "defaultHat": "🎩",
+    "hats": [
+      {
+        "emoji": "🎩",
+        "label": "หมวกปราชญ์"
+      },
+      {
+        "emoji": "🎓",
+        "label": "หมวกบัณฑิต"
+      },
+      {
+        "emoji": "👑",
+        "label": "มงกุฎปราชญ์"
+      },
+      {
+        "emoji": "🐰",
+        "label": "น้องกระต่าย"
+      },
+      {
+        "emoji": "👓",
+        "label": "แว่นเวทมนตร์"
+      },
+      {
+        "emoji": "🎧",
+        "label": "หูฟังสมาธิ"
+      }
+    ],
+    "perkTitle": "พุ่งพริบตา",
+    "perkDesc": "Dash คูลดาวน์ไวขึ้น 35% เคลื่อนไหวดุจสายฟ้า",
+    "speedMul": 1.02,
+    "jumpMul": 1,
+    "dashCooldown": 0.9,
+    "startShield": 0
   }
 };
 
