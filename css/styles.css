@@ -53,7 +53,7 @@ input:focus-visible {
 }
 
 .game-shell {
-  width: min(100%, 1120px);
+  width: min(100%, 1260px);
 }
 
 .panel {
@@ -354,6 +354,28 @@ input:focus-visible {
 }
 #levelScreen.biome-breath {
   background: linear-gradient(145deg, #ecfeff 0%, #f0fdfa 100%);
+}
+.start-landscape {
+  padding: clamp(16px, 2.4vw, 28px) !important;
+}
+
+.hero-title-landscape {
+  font-size: clamp(26px, 3.6vw, 40px) !important;
+}
+
+.preview-stage-compact {
+  width: 142px;
+  height: 142px;
+}
+
+.tool-pill-gold {
+  background: rgba(250, 204, 21, 0.16);
+  border-color: rgba(253, 224, 71, 0.4);
+  color: #fde68a;
+}
+
+#levelScreen.biome-neural {
+  background: linear-gradient(145deg, #eef2ff 0%, #ecfeff 100%);
 }
 #levelScreen.biome-blood {
   background: linear-gradient(145deg, #ffe4e6 0%, #fce7f3 100%);

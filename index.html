@@ -20,49 +20,58 @@
 
   <main class="app-shell">
     <section class="game-shell" aria-label="เกม Anatomy Adventure 3.0">
-      <!-- Start Screen (Grand Modern Title Stage) -->
-      <section id="startScreen" class="screen start-hero panel">
+      <!-- Start Screen (Widescreen Horizontal Console Frame) -->
+      <section id="startScreen" class="screen start-hero start-landscape panel">
         <canvas id="startBgCanvas" class="start-bg-canvas" aria-hidden="true"></canvas>
         <div class="hero-vignette" aria-hidden="true"></div>
         <div class="hero-grid-overlay" aria-hidden="true"></div>
 
-        <div class="hero-header">
-          <div class="hero-badge">
-            <span class="badge-dot"></span>
-            <span>ชีววิทยา ม.4</span>
-            <span class="opacity-40">•</span>
-            <span>ULTIMATE 3D / 2D EDITION</span>
+        <!-- Compact Horizontal Header Bar -->
+        <header class="hero-topbar flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
+          <div class="text-center lg:text-left">
+            <div class="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
+              <div class="hero-badge">
+                <span class="badge-dot"></span>
+                <span>ชีววิทยา ม.4 • 5 ด่าน • 3D / 2D EDITION</span>
+              </div>
+            </div>
+            <h1 class="brand hero-title hero-title-landscape mt-1.5 font-extrabold">ANATOMY ADVENTURE</h1>
+            <p class="mt-0.5 text-xs text-slate-300 sm:text-sm">
+              ผจญภัย 5 ระบบร่างกาย ปราบบอสเชื้อโรค เก็บโบนัส 💎 หลบสารพิษ ☠️ พิชิตคำถามสุ่ม 25 ข้อจากคลัง 50+ ข้อ
+            </p>
           </div>
 
-          <h1 class="brand hero-title mt-3 font-extrabold">ANATOMY ADVENTURE</h1>
-          <p class="mx-auto mt-2 max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base">
-            ผจญภัย 3D/2D ฝ่า 4 ระบบร่างกาย ปราบบอสเชื้อโรค เก็บโบนัส 💎 หลบสารพิษ ☠️ และพิชิตคำถามสุ่มจากคลัง 50+ ข้อ
-          </p>
-        </div>
+          <div class="flex flex-wrap items-center justify-center gap-2 lg:justify-end">
+            <button id="openCodexBtn" type="button" class="tool-pill">📚 Codex</button>
+            <button id="openAchievementsBtn" type="button" class="tool-pill">🎖️ เหรียญตรา</button>
+            <button id="openTeacherBtn" type="button" class="tool-pill">📊 ครู/สถิติ</button>
+            <button id="openLeaderboardBtn" type="button" class="tool-pill tool-pill-gold">🏅 ตารางอันดับ</button>
+          </div>
+        </header>
 
-        <div class="mx-auto mt-5 grid max-w-5xl items-stretch gap-5 md:grid-cols-[290px_1fr] md:text-left">
-          <!-- Live Animated Adventurer Pedestal Stage -->
-          <aside class="adventurer-card flex flex-row md:flex-col items-center justify-between gap-4 rounded-3xl p-4 md:p-5 text-left md:text-center text-white">
+        <!-- Wide 3-Column Horizontal Console -->
+        <form id="startForm" class="mt-4 grid items-stretch gap-4 lg:grid-cols-[240px_1fr_255px] text-left" novalidate>
+          <!-- Col 1: Live Animated Adventurer Pedestal -->
+          <aside class="adventurer-card flex flex-row lg:flex-col items-center justify-between gap-3 rounded-2xl p-3.5 text-left lg:text-center text-white">
             <div class="flex flex-col items-center">
               <span id="previewRoleTag" class="role-tag-pill">FIELD EXPLORER</span>
-              <div class="preview-stage-wrap mt-3">
+              <div class="preview-stage-wrap preview-stage-compact mt-2">
                 <canvas id="previewCanvas" width="210" height="210" aria-label="ตัวอย่างตัวละครนักผจญภัย"></canvas>
               </div>
-              <p id="previewName" class="brand mt-2 text-xl font-bold text-white">นักสำรวจ</p>
-              <p id="previewPlayerTag" class="text-xs font-medium text-teal-300">พร้อมออกผจญภัย!</p>
+              <p id="previewName" class="brand mt-1.5 text-lg font-bold text-white">นักสำรวจ</p>
+              <p id="previewPlayerTag" class="text-[11px] font-medium text-teal-300">พร้อมออกผจญภัย!</p>
             </div>
 
-            <div class="perk-showcase w-full rounded-2xl p-3.5 text-left">
-              <p class="text-[11px] font-bold uppercase tracking-wider text-teal-300">สกิลติดตัวประจำคลาส</p>
-              <p id="previewPerkTitle" class="mt-0.5 text-sm font-extrabold text-amber-300">ฝีเท้าไว</p>
-              <p id="previewPerkDesc" class="mt-0.5 text-xs leading-relaxed text-slate-200">วิ่งเร็วขึ้น +10% คล่องตัวทุกภูมิประเทศ</p>
+            <div class="perk-showcase w-full rounded-xl p-3 text-left">
+              <p class="text-[10px] font-bold uppercase tracking-wider text-teal-300">สกิลติดตัว</p>
+              <p id="previewPerkTitle" class="mt-0.5 text-xs font-extrabold text-amber-300">ฝีเท้าไว</p>
+              <p id="previewPerkDesc" class="mt-0.5 text-[11px] leading-snug text-slate-200">วิ่งเร็วขึ้น +10% คล่องตัวทุกภูมิประเทศ</p>
             </div>
           </aside>
 
-          <!-- Sleek Glassmorphic Setup Console -->
-          <form id="startForm" class="setup-console rounded-3xl p-5 sm:p-6 text-left" novalidate>
-            <!-- Player Name + Classroom + Student No -->
-            <div class="grid gap-3 sm:grid-cols-[1fr_115px_86px]">
+          <!-- Col 2: Identity + Character + Matching Hats -->
+          <div class="setup-console flex flex-col justify-between rounded-2xl p-4">
+            <div class="grid gap-2.5 sm:grid-cols-[1fr_108px_78px]">
               <div>
                 <label class="block text-xs font-bold text-teal-200" for="playerName">ชื่อนักผจญภัย *</label>
                 <input
@@ -71,13 +80,13 @@
                   maxlength="30"
                   autocomplete="name"
                   placeholder="กรอกชื่อของคุณ..."
-                  class="console-input mt-1.5 w-full rounded-xl px-3.5 py-2.5 text-sm outline-none transition"
+                  class="console-input mt-1 w-full rounded-xl px-3 py-2 text-sm outline-none transition"
                   aria-describedby="nameError"
                 >
               </div>
               <div>
                 <label class="block text-xs font-bold text-teal-200" for="classroomSelect">ห้องเรียน</label>
-                <select id="classroomSelect" class="console-input mt-1.5 w-full rounded-xl px-2.5 py-2.5 text-sm outline-none">
+                <select id="classroomSelect" class="console-input mt-1 w-full rounded-xl px-2 py-2 text-sm outline-none">
                   <option value="ม.4/1">ม.4/1</option>
                   <option value="ม.4/2">ม.4/2</option>
                   <option value="ม.4/3">ม.4/3</option>
@@ -94,22 +103,59 @@
                   type="text"
                   maxlength="4"
                   placeholder="เช่น 12"
-                  class="console-input mt-1.5 w-full rounded-xl px-2.5 py-2.5 text-sm outline-none transition"
+                  class="console-input mt-1 w-full rounded-xl px-2.5 py-2 text-sm outline-none transition"
                 >
               </div>
             </div>
             <p id="nameError" class="mt-1 min-h-4 text-xs font-bold text-rose-400" aria-live="polite"></p>
 
-            <!-- Game Mode & 3D/2D Render Mode -->
-            <div class="mt-2 grid gap-3 sm:grid-cols-2">
+            <div>
+              <p class="text-xs font-bold text-teal-200">เลือกบทบาทนักผจญภัย</p>
+              <div id="characterChoices" class="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="เลือกตัวละคร">
+                <button class="choice-card selected" type="button" data-character="explorer" aria-pressed="true">
+                  <span class="block text-xl">🧭</span>
+                  <span class="mt-0.5 block text-xs font-extrabold text-white">นักสำรวจ</span>
+                  <span class="perk-pill mt-1">วิ่งไว +10%</span>
+                </button>
+                <button class="choice-card" type="button" data-character="scientist" aria-pressed="false">
+                  <span class="block text-xl">🔬</span>
+                  <span class="mt-0.5 block text-xs font-extrabold text-white">นักวิทย์</span>
+                  <span class="perk-pill mt-1">เริ่มพร้อมโล่ 🛡️</span>
+                </button>
+                <button class="choice-card" type="button" data-character="hero" aria-pressed="false">
+                  <span class="block text-xl">⚡</span>
+                  <span class="mt-0.5 block text-xs font-extrabold text-white">ฮีโร่</span>
+                  <span class="perk-pill mt-1">โดดสูง +7%</span>
+                </button>
+                <button class="choice-card" type="button" data-character="wizard" aria-pressed="false">
+                  <span class="block text-xl">✨</span>
+                  <span class="mt-0.5 block text-xs font-extrabold text-white">นักเวท</span>
+                  <span class="perk-pill mt-1">Dash ไวขึ้น 35%</span>
+                </button>
+              </div>
+            </div>
+
+            <div class="mt-3">
+              <div class="flex items-center justify-between gap-2">
+                <p class="text-xs font-bold text-teal-200">เลือก Emoji Hat ของคุณ</p>
+                <span id="hatMatchHint" class="text-[11px] font-semibold text-amber-300">คัดพิเศษสำหรับ นักสำรวจ</span>
+              </div>
+              <div id="hatChoices" class="mt-1.5 flex flex-wrap gap-2" aria-label="เลือกหมวก Emoji"></div>
+            </div>
+          </div>
+
+          <!-- Col 3: Mode, Graphics & Launch CTA -->
+          <div class="setup-console flex flex-col justify-between gap-3 rounded-2xl p-4">
+            <div class="space-y-3">
               <div>
                 <p class="text-xs font-bold text-teal-200">โหมดการเล่น</p>
-                <div id="gameModeChoices" class="mt-1.5 grid grid-cols-3 gap-1.5">
-                  <button type="button" class="mode-pill selected" data-mode="challenge">🏆 ปกติ</button>
-                  <button type="button" class="mode-pill" data-mode="practice">📘 ฝึกซ้อม</button>
-                  <button type="button" class="mode-pill" data-mode="speedrun">⏱️ จับเวลา</button>
+                <div id="gameModeChoices" class="mt-1.5 grid grid-cols-3 lg:grid-cols-1 gap-1.5">
+                  <button type="button" class="mode-pill selected" data-mode="challenge">🏆 โหมดปกติ (Challenge)</button>
+                  <button type="button" class="mode-pill" data-mode="practice">📘 ฝึกซ้อม (ไม่เสียหัวใจ)</button>
+                  <button type="button" class="mode-pill" data-mode="speedrun">⏱️ จับเวลา (Speedrun)</button>
                 </div>
               </div>
+
               <div>
                 <p class="text-xs font-bold text-teal-200">โหมดภาพกราฟิก</p>
                 <div id="renderModeChoices" class="mt-1.5 grid grid-cols-2 gap-1.5">
@@ -119,82 +165,52 @@
               </div>
             </div>
 
-            <p class="mt-3 text-xs font-bold text-teal-200">เลือกบทบาทนักผจญภัย</p>
-            <div id="characterChoices" class="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="เลือกตัวละคร">
-              <button class="choice-card selected" type="button" data-character="explorer" aria-pressed="true">
-                <span class="block text-2xl">🧭</span>
-                <span class="mt-1 block text-xs font-extrabold text-white">นักสำรวจ</span>
-                <span class="perk-pill mt-1">วิ่งไว +10%</span>
-              </button>
-              <button class="choice-card" type="button" data-character="scientist" aria-pressed="false">
-                <span class="block text-2xl">🔬</span>
-                <span class="mt-1 block text-xs font-extrabold text-white">นักวิทย์</span>
-                <span class="perk-pill mt-1">เริ่มพร้อมโล่ 🛡️</span>
-              </button>
-              <button class="choice-card" type="button" data-character="hero" aria-pressed="false">
-                <span class="block text-2xl">⚡</span>
-                <span class="mt-1 block text-xs font-extrabold text-white">ฮีโร่</span>
-                <span class="perk-pill mt-1">โดดสูง +7%</span>
-              </button>
-              <button class="choice-card" type="button" data-character="wizard" aria-pressed="false">
-                <span class="block text-2xl">✨</span>
-                <span class="mt-1 block text-xs font-extrabold text-white">นักเวท</span>
-                <span class="perk-pill mt-1">Dash ไวขึ้น 35%</span>
+            <div class="pt-1">
+              <div class="mb-2.5 rounded-xl bg-white/5 px-3 py-2 text-[11px] text-slate-300 border border-white/10">
+                <span class="font-bold text-teal-300">ภารกิจ:</span> พิชิต 5 ด่าน • 25 คำถามสุ่ม • ปราบบอส 👑
+              </div>
+              <button class="primary cta-glow w-full rounded-xl px-4 py-3.5 text-base font-extrabold tracking-wide" type="submit">
+                เริ่มผจญภัย 🚀
               </button>
             </div>
+          </div>
+        </form>
 
-            <div class="mt-3 flex items-center justify-between gap-2">
-              <p class="text-xs font-bold text-teal-200">เลือก Emoji Hat ของคุณ</p>
-              <span id="hatMatchHint" class="text-[11px] font-semibold text-amber-300">คัดพิเศษสำหรับ นักสำรวจ</span>
-            </div>
-            <div id="hatChoices" class="mt-1.5 flex flex-wrap gap-2" aria-label="เลือกหมวก Emoji"></div>
-
-            <div class="mt-5 flex flex-col gap-2.5 sm:flex-row">
-              <button class="primary cta-glow flex-1 rounded-xl px-5 py-3 text-base font-extrabold tracking-wide" type="submit">
-                เริ่มผจญภัย Challenge 🚀
-              </button>
-              <button id="openLeaderboardBtn" class="secondary-dark rounded-xl px-4 py-3 text-xs font-bold" type="button">
-                อันดับ 🏅
-              </button>
-            </div>
-          </form>
-        </div>
-
-        <!-- Quick Tools Row: Codex, Achievements, Teacher Dashboard -->
-        <div class="mx-auto mt-4 flex max-w-5xl flex-wrap items-center justify-center gap-2.5">
-          <button id="openCodexBtn" type="button" class="tool-pill">📚 สมุดสะสม Codex</button>
-          <button id="openAchievementsBtn" type="button" class="tool-pill">🎖️ เหรียญตราความสำเร็จ</button>
-          <button id="openTeacherBtn" type="button" class="tool-pill">📊 Teacher Dashboard (สำหรับครู)</button>
-        </div>
-
-        <!-- 4 Biome Preview Strip -->
-        <div class="mx-auto mt-4 grid max-w-5xl grid-cols-2 gap-2.5 text-left sm:grid-cols-4">
+        <!-- 5 Biome Horizontal Strip -->
+        <div class="mt-4 grid grid-cols-2 gap-2 text-left sm:grid-cols-3 lg:grid-cols-5">
           <div class="biome-pill">
-            <span class="text-lg">🦴</span>
+            <span class="text-base">🦴</span>
             <div>
-              <p class="text-xs font-bold text-white">ด่าน 1 • โครงกระดูก</p>
-              <p class="text-[11px] text-slate-300">Bone Bridge</p>
+              <p class="text-[11px] font-bold text-white">ด่าน 1 • โครงกระดูก</p>
+              <p class="text-[10px] text-slate-300">Bone Bridge</p>
             </div>
           </div>
           <div class="biome-pill">
-            <span class="text-lg">💪</span>
+            <span class="text-base">💪</span>
             <div>
-              <p class="text-xs font-bold text-white">ด่าน 2 • กล้ามเนื้อ</p>
-              <p class="text-[11px] text-slate-300">Muscle Rush</p>
+              <p class="text-[11px] font-bold text-white">ด่าน 2 • กล้ามเนื้อ</p>
+              <p class="text-[10px] text-slate-300">Muscle Rush</p>
             </div>
           </div>
           <div class="biome-pill">
-            <span class="text-lg">🫁</span>
+            <span class="text-base">🫁</span>
             <div>
-              <p class="text-xs font-bold text-white">ด่าน 3 • หายใจ</p>
-              <p class="text-[11px] text-slate-300">Breath Valley</p>
+              <p class="text-[11px] font-bold text-white">ด่าน 3 • หายใจ</p>
+              <p class="text-[10px] text-slate-300">Breath Valley</p>
             </div>
           </div>
           <div class="biome-pill">
-            <span class="text-lg">❤️</span>
+            <span class="text-base">🧠</span>
             <div>
-              <p class="text-xs font-bold text-white">ด่าน 4 • ไหลเวียนเลือด + บอส</p>
-              <p class="text-[11px] text-slate-300">Blood Citadel 👑</p>
+              <p class="text-[11px] font-bold text-white">ด่าน 4 • ประสาท</p>
+              <p class="text-[10px] text-slate-300">Neural Nexus</p>
+            </div>
+          </div>
+          <div class="biome-pill">
+            <span class="text-base">❤️</span>
+            <div>
+              <p class="text-[11px] font-bold text-white">ด่าน 5 • เลือด + บอส</p>
+              <p class="text-[10px] text-slate-300">Blood Citadel 👑</p>
             </div>
           </div>
         </div>
@@ -329,7 +345,7 @@
         <div class="text-5xl">🏆</div>
         <h2 class="brand mt-3 font-extrabold text-slate-900" style="font-size: 34px;">ภารกิจสำเร็จ!</h2>
         <p class="mx-auto mt-2 max-w-xl text-base text-slate-600">
-          สุดยอดมาก! คุณพิชิตครบทั้ง 4 ระบบร่างกายและบอสเชื้อโรคสำเร็จแล้ว
+          สุดยอดมาก! คุณพิชิตครบทั้ง 5 ระบบร่างกายและบอสเชื้อโรคสำเร็จแล้ว
         </p>
         <div id="resultStats" class="mx-auto mt-5 grid max-w-2xl grid-cols-2 gap-3 text-left sm:grid-cols-4"></div>
         <div class="mx-auto mt-4 grid max-w-2xl gap-4 sm:grid-cols-2 text-left">

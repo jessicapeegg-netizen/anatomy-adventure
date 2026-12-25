@@ -950,7 +950,7 @@ function resetGame() {
 function showLevelIntro() {
   const l = LEVELS[state.level];
   const levelScreen = document.getElementById("levelScreen");
-  levelScreen.classList.remove("biome-bone", "biome-muscle", "biome-breath", "biome-blood");
+  levelScreen.classList.remove("biome-bone", "biome-muscle", "biome-breath", "biome-neural", "biome-blood");
   levelScreen.classList.add(`biome-${l.biome}`);
   document.getElementById("levelBiomeBadge").textContent =
     `LEVEL ${state.level + 1} / ${MAX_LEVELS} • ${l.systemName}`;
@@ -2339,6 +2339,73 @@ function drawBiomeBackground(now) {
       ctx.bezierCurveTo(260, y - 40, 620, y + 40, W + 20, y - shift);
       ctx.stroke();
     }
+  } else if (l.biome === "neural") {
+    // --- LEVEL 4: NEURAL NEXUS (Synaptic Web & Electric Axon Impulses) ---
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, "#0f172a");
+    sky.addColorStop(0.5, "#1e1b4b");
+    sky.addColorStop(1, "#0e7490");
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Layer 1 (Far 0.14x): Interconnected Synaptic Network Web
+    const nodes = [];
+    for (let i = 0; i < 12; i++) {
+      const nx = ((i * 190 - cam * 0.14) % (W + 240) + (W + 240)) % (W + 240) - 120;
+      const ny = 90 + ((i * 97) % 330) + Math.sin(t * 1.2 + i) * 14;
+      nodes.push({ x: nx, y: ny });
+    }
+    ctx.strokeStyle = "rgba(99, 102, 241, 0.35)";
+    ctx.lineWidth = 2;
+    for (let i = 0; i < nodes.length; i++) {
+      for (let j = i + 1; j < nodes.length; j++) {
+        const dist = Math.hypot(nodes[i].x - nodes[j].x, nodes[i].y - nodes[j].y);
+        if (dist < 240) {
+          ctx.beginPath();
+          ctx.moveTo(nodes[i].x, nodes[i].y);
+          ctx.lineTo(nodes[j].x, nodes[j].y);
+          ctx.stroke();
+        }
+      }
+    }
+    nodes.forEach((n, idx) => {
+      const pulse = 5 + Math.sin(t * 3 + idx) * 2;
+      ctx.fillStyle = "rgba(34, 211, 238, 0.25)";
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, pulse + 8, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillStyle = "#67e8f9";
+      ctx.beginPath();
+      ctx.arc(n.x, n.y, pulse, 0, Math.PI * 2);
+      ctx.fill();
+    });
+
+    // Layer 2 (Mid 0.28x): Glowing Myelin Axon Conduits with traveling impulses
+    for (let lane = 0; lane < 3; lane++) {
+      const ly = 160 + lane * 130;
+      ctx.strokeStyle = "rgba(129, 140, 248, 0.25)";
+      ctx.lineWidth = 5;
+      ctx.beginPath();
+      ctx.moveTo(0, ly);
+      ctx.lineTo(W, ly);
+      ctx.stroke();
+      const sparkX = ((t * (180 + lane * 45) + lane * 270 - cam * 0.28) % (W + 120) + (W + 120)) % (W + 120) - 60;
+      ctx.fillStyle = "#fef08a";
+      ctx.beginPath();
+      ctx.arc(sparkX, ly, 6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+
+    // Layer 3 (Near): Electric Neurotransmitter Sparks
+    state.bgMotes.forEach((m) => {
+      const mx = (m.x - cam * 0.22 + W * 10) % W;
+      const my = (m.y + Math.sin(t * 2.4 + m.phase) * 16 + H * 10) % H;
+      ctx.globalAlpha = 0.65;
+      ctx.fillStyle = "#22d3ee";
+      ctx.beginPath();
+      ctx.arc(mx, my, m.r * 0.35, 0, Math.PI * 2);
+      ctx.fill();
+    });
   } else if (l.biome === "blood") {
     // --- LEVEL 4: BLOOD CITADEL (Arterial Tunnel & Beating Heart) ---
     const beat = Math.pow(Math.max(0, Math.sin(t * 3.2)), 6);

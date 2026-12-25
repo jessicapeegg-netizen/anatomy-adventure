@@ -1,7 +1,7 @@
 // Anatomy Adventure 2.0: 50 Verified M.4 Biology & Anatomy Questions, 4 Biomes, Characters
 
 const QUESTIONS_PER_LEVEL = 5;
-const TOTAL_RUN_QUESTIONS = 20;
+const TOTAL_RUN_QUESTIONS = 25;
 
 // Format: [topic, question, choiceA, choiceB, choiceC, choiceD, correctIndex(0-3), explanation]
 const QUESTION_BANK = [
@@ -330,12 +330,67 @@ const LEVELS = [
   },
   {
     id: 4,
+    biome: "neural",
+    systemName: "ระบบประสาท",
+    preferredTopics: ["ประสาท", "ย่อยอาหาร", "ฮอร์โมน"],
+    name: "🧠 ด่าน 4: Neural Nexus",
+    difficulty: "ความยาก ★★★★☆",
+    fact: "เครือข่ายเซลล์ประสาทและไซแนปส์! พุ่งข้ามกระแสประสาทด้วยแท่นเคลื่อนที่ สปริง และ Dash เพื่อเก็บ Bio-Orb ครบ 5 ลูก",
+    sky: ["#1e1b4b", "#0891b2"],
+    bgAccent: "#818cf8",
+    platTop: "#67e8f9",
+    platBody: "#312e81",
+    platBorder: "#22d3ee",
+    platforms: [
+      { x: 0, y: 460, w: 230, h: 34 },
+      { x: 300, y: 395, w: 155, h: 28 },
+      { x: 530, y: 325, w: 145, h: 28, moveY: 44, speed: 1.8, phase: 0.3 },
+      { x: 760, y: 285, w: 165, h: 28 },
+      { x: 1010, y: 385, w: 160, h: 28 },
+      { x: 1255, y: 265, w: 160, h: 28 },
+      { x: 1505, y: 345, w: 185, h: 28 },
+      { x: 1775, y: 315, w: 150, h: 28, moveX: 46, speed: 1.75, phase: 1.4 },
+      { x: 2045, y: 275, w: 165, h: 28 },
+      { x: 2295, y: 350, w: 165, h: 28 },
+      { x: 2545, y: 460, w: 340, h: 34 }
+    ],
+    questionPlats: [1, 3, 6, 8, 9],
+    checkpointPlats: [0, 6],
+    springs: [{ plat: 4, ratio: 0.74 }],
+    traps: [
+      { plat: 3, ratio: 0.75 },
+      { plat: 9, ratio: 0.74 }
+    ],
+    enemies: [
+      { plat: 5, speed: 80 },
+      { plat: 8, speed: 82 }
+    ],
+    shieldPlat: 4,
+    heartPlat: 6,
+    bonusCrystals: [
+      { plat: 2, ratio: 0.5, offsetY: -72 },
+      { plat: 7, ratio: 0.5, offsetY: -72 }
+    ],
+    toxinOrbs: [
+      { plat: 1, ratio: 0.8, offsetY: -26 },
+      { plat: 6, ratio: 0.25, offsetY: -26 },
+      { plat: 9, ratio: 0.25, offsetY: -26 }
+    ],
+    atpArcs: [
+      { x: 465, y: 300, count: 3, dx: 24, dy: -8 },
+      { x: 1185, y: 240, count: 3, dx: 26, dy: -10 },
+      { x: 1705, y: 270, count: 3, dx: 24, dy: -6 },
+      { x: 2220, y: 255, count: 3, dx: 24, dy: 8 }
+    ]
+  },
+  {
+    id: 5,
     biome: "blood",
     systemName: "ระบบไหลเวียนเลือด",
     preferredTopics: ["เลือด", "ภูมิคุ้มกัน", "ฮอร์โมน", "ภาวะธำรงดุล"],
-    name: "❤️ ด่าน 4: Blood Citadel",
-    difficulty: "ความยาก ★★★★",
-    fact: "ด่านสุดท้ายในกระแสเลือด! ฝ่าเชื้อโรค สารพิษ ☠️ (-25 คะแนน) และแท่นพลาสมา พร้อมเก็บคริสตัล 💎 เพื่อทำสถิติสูงสุด",
+    name: "❤️ ด่าน 5: Blood Citadel",
+    difficulty: "ความยาก ★★★★★",
+    fact: "ด่านสุดท้ายในกระแสเลือด! ฝ่าเชื้อโรค สารพิษ ☠️ (-25) แท่นพลาสมา และปราบบอสเชื้อโรคยักษ์ 👑 เพื่อคว้าแชมป์!",
     sky: ["#4c0519", "#be123c"],
     bgAccent: "#fb7185",
     platTop: "#fda4af",
@@ -480,10 +535,10 @@ const CODEX_CARDS = [
 // ACHIEVEMENTS / BADGES
 // ===========================================================
 const ACHIEVEMENTS = [
-  { id: "first_win", icon: "🏆", title: "ผู้พิชิตลีก", desc: "ผ่านครบทั้ง 4 ด่านสำเร็จเป็นครั้งแรก" },
-  { id: "perfect_brain", icon: "🧠", title: "Perfect Brain", desc: "ตอบคำถามถูกต้องครบ 100% (20/20)" },
+  { id: "first_win", icon: "🏆", title: "ผู้พิชิตลีก", desc: "ผ่านครบทั้ง 5 ด่านสำเร็จเป็นครั้งแรก" },
+  { id: "perfect_brain", icon: "🧠", title: "Perfect Brain", desc: "ตอบคำถามถูกต้องครบ 100% (25/25)" },
   { id: "untouchable", icon: "🛡️", title: "ไร้รอยขีดข่วน", desc: "จบเกมโดยพลังชีวิตเต็ม 3.0 หัวใจ" },
-  { id: "boss_slayer", icon: "👑", title: "ผู้ปราบบอสเชื้อโรค", desc: "เอาชนะบอสยักษ์ท้ายด่าน 4 ได้สำเร็จ" },
+  { id: "boss_slayer", icon: "👑", title: "ผู้ปราบบอสเชื้อโรค", desc: "เอาชนะบอสยักษ์ท้ายด่าน 5 ได้สำเร็จ" },
   { id: "pathogen_hunter", icon: "🦠", title: "นักล่าเชื้อโรค", desc: "เหยียบกำจัดเชื้อโรคครบ 5 ตัวในรอบเดียว" },
   { id: "streak_master", icon: "🔥", title: "คอมโบไร้เทียมทาน", desc: "ตอบคำถามถูกติดต่อกัน 5 ข้อขึ้นไป" },
   { id: "speedrunner", icon: "⏱️", title: "นักวิ่งความเร็วแสง", desc: "จบโหมด Speedrun ภายในเวลา 3 นาที" },

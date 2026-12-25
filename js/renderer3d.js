@@ -313,6 +313,7 @@ const Renderer3D = (() => {
       bone: 0x7dd3fc,
       muscle: 0x9f1239,
       breath: 0x0ea5e9,
+      neural: 0x1e1b4b,
       blood: 0x3b0718
     };
     const fogColor = skyColors[biome] || 0x0f172a;
@@ -348,6 +349,20 @@ const Renderer3D = (() => {
           })
         );
         mesh.position.set(i * 3.8 - 2, 1.5 + (i % 5) * 1.7, -8 - (i % 4) * 2.5);
+      } else if (biome === "neural") {
+        // Glowing 3D Synaptic Nodes & Axon Rings
+        mesh = new THREE.Mesh(
+          i % 2
+            ? new THREE.IcosahedronGeometry(0.65 + (i % 3) * 0.25, 0)
+            : new THREE.TorusGeometry(0.85 + (i % 3) * 0.2, 0.12, 10, 22),
+          new THREE.MeshStandardMaterial({
+            color: i % 2 ? 0x22d3ee : 0x818cf8,
+            emissive: i % 2 ? 0x0891b2 : 0x4338ca,
+            emissiveIntensity: 0.7,
+            roughness: 0.2
+          })
+        );
+        mesh.position.set(i * 3.8 - 2, 1.6 + (i % 5) * 1.7, -8 - (i % 4) * 2.5);
       } else {
         // 3D Red Blood Cell discs
         mesh = new THREE.Mesh(
