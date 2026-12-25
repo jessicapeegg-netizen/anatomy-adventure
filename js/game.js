@@ -1660,42 +1660,6 @@ function update(dt) {
     }
   });
 
-  // Mini-Boss rendering in 2D mode
-  if (state.boss && state.boss.alive) {
-    const b = state.boss;
-    const bob = Math.sin(now / 160) * 4;
-    ctx.save();
-    ctx.translate(b.x + b.w / 2, b.y + b.h / 2 + bob);
-    ctx.globalAlpha = b.hurtTimer > 0 && Math.floor(now / 70) % 2 ? 0.5 : 1;
-    ctx.strokeStyle = "#facc15";
-    ctx.lineWidth = 5;
-    for (let i = 0; i < 10; i++) {
-      const a = (Math.PI * 2 * i) / 10 + state.worldTime * 1.5;
-      ctx.beginPath();
-      ctx.moveTo(Math.cos(a) * 28, Math.sin(a) * 28);
-      ctx.lineTo(Math.cos(a) * 44, Math.sin(a) * 44);
-      ctx.stroke();
-    }
-    ctx.fillStyle = "#be123c";
-    ctx.beginPath();
-    ctx.arc(0, 0, 34, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#fef08a";
-    ctx.beginPath();
-    ctx.arc(-11, -5, 6.5, 0, Math.PI * 2);
-    ctx.arc(11, -5, 6.5, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.fillStyle = "#0f172a";
-    ctx.beginPath();
-    ctx.arc(-11 + b.dir * 2, -5, 3, 0, Math.PI * 2);
-    ctx.arc(11 + b.dir * 2, -5, 3, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.font = "28px serif";
-    ctx.textAlign = "center";
-    ctx.fillText("👑", 0, -34);
-    ctx.restore();
-  }
-
   // Heart Pickup
   if (
     state.heartPickup &&
@@ -1965,8 +1929,25 @@ function continueQuestion() {
 }
 
 function damage(kind = "trap") {
-  if (player.inv > 0 || state.mode !== "playing" || state.isRespawning) return;
-  if (state.power.shield > 0 && kind !== "fall") {
+  if (state.mode !== "playing" || state.isRespawning) return;
+
+  // Falling off the map MUST ALWAYS respawn the player even if currently invulnerable!
+  if (kind === "fall") {
+    if (player.inv <= 0 && state.gameMode !== "practice") {
+      state.hearts = Math.max(0, Math.round((state.hearts - 0.3) * 10) / 10);
+      if (state.hearts <= 0) {
+        gameOver();
+        return;
+      }
+    }
+    respawnPlayer("fall");
+    state.camera.x = Math.max(0, player.x - 280);
+    return;
+  }
+
+  if (player.inv > 0) return;
+
+  if (state.power.shield > 0) {
     state.power.shield = 0;
     player.inv = 1.6;
     player.vy = -260;
@@ -1985,19 +1966,15 @@ function damage(kind = "trap") {
     return;
   }
 
-  if (kind === "fall") {
-    respawnPlayer("fall");
-  } else {
-    // Knockback & brief invulnerability instead of harsh full teleport
-    player.inv = 1.8;
-    player.vy = -310;
-    player.vx = -player.dir * 220;
-    state.shake = 0.32;
-    spawnBurst(player.x + player.w / 2, player.y + player.h / 2, "#ef5b5b", 14);
-    addFloatText(player.x + player.w / 2, player.y - 12, "-0.3 ❤️", "#fda4af");
-    showFeedback(kind === "enemy" ? "🦠 โดนเชื้อโรค! เหยียบจากด้านบนเพื่อกำจัด" : "⚠️ โดนกับดัก! -0.3 ❤️");
-    playSound("wrong");
-  }
+  // Knockback & brief invulnerability instead of harsh full teleport
+  player.inv = 1.8;
+  player.vy = -310;
+  player.vx = -player.dir * 220;
+  state.shake = 0.32;
+  spawnBurst(player.x + player.w / 2, player.y + player.h / 2, "#ef5b5b", 14);
+  addFloatText(player.x + player.w / 2, player.y - 12, "-0.3 ❤️", "#fda4af");
+  showFeedback(kind === "enemy" ? "🦠 โดนเชื้อโรค! เหยียบจากด้านบนเพื่อกำจัด" : "⚠️ โดนกับดัก! -0.3 ❤️");
+  playSound("wrong");
 }
 
 function finish() {
