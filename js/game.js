@@ -37,6 +37,9 @@ const state = {
   traps: [],
   enemies: [],
   atps: [],
+  bonusCrystals: [],
+  toxinOrbs: [],
+  runQuestions: [],
   heartPickup: null,
   shieldPickup: null,
   camera: { x: 0 },
@@ -806,6 +809,49 @@ function stopQuizTimer() {
   }
 }
 
+function shuffleArray(arr) {
+  const copy = [...arr];
+  for (let i = copy.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [copy[i], copy[j]] = [copy[j], copy[i]];
+  }
+  return copy;
+}
+
+// Randomly pick 20 unique questions (5 per level) from the 50-question bank every new run
+function buildRunQuestions() {
+  const used = new Set();
+  const allIndices = shuffleArray(QUESTION_BANK.map((_, idx) => idx));
+  const perLevel = [];
+
+  LEVELS.forEach((lvl) => {
+    const preferred = new Set(lvl.preferredTopics || []);
+    const picked = [];
+
+    // First pick up to 4 random questions matching this level's body systems
+    for (const idx of allIndices) {
+      if (picked.length >= 4) break;
+      if (!used.has(idx) && preferred.has(QUESTION_BANK[idx][0])) {
+        picked.push(idx);
+        used.add(idx);
+      }
+    }
+
+    // Fill remaining slots (to 5) with random unused questions from the full bank
+    for (const idx of allIndices) {
+      if (picked.length >= QUESTIONS_PER_LEVEL) break;
+      if (!used.has(idx)) {
+        picked.push(idx);
+        used.add(idx);
+      }
+    }
+
+    perLevel.push(shuffleArray(picked));
+  });
+
+  return perLevel;
+}
+
 function resetGame() {
   stopMovement();
   stopQuizTimer();
@@ -830,6 +876,9 @@ function resetGame() {
     traps: [],
     enemies: [],
     atps: [],
+    bonusCrystals: [],
+    toxinOrbs: [],
+    runQuestions: buildRunQuestions(),
     heartPickup: null,
     shieldPickup: null,
     camera: { x: 0 },
@@ -905,15 +954,40 @@ function initLevel() {
     finishY: lastPlat.y
   };
 
-  // 5 Bio-Orbs (Question triggers) anchored to platforms
+  // 5 Bio-Orbs (Randomized unique questions for this run) anchored to platforms
+  if (!state.runQuestions || state.runQuestions.length !== MAX_LEVELS) {
+    state.runQuestions = buildRunQuestions();
+  }
+  const levelQIndices = state.runQuestions[state.level];
   state.bioOrbs = l.questionPlats.map((platIdx, i) => ({
     platIdx,
     offsetX: plats[platIdx].w * 0.42,
     offsetY: -32,
     x: plats[platIdx].x + plats[platIdx].w * 0.42,
     y: plats[platIdx].y - 32,
-    questionIndex: l.q[i],
+    questionIndex: levelQIndices[i],
     taken: false
+  }));
+
+  // Bonus Score Crystals (+40 pts) & Penalty Toxin Orbs (-25 pts)
+  state.bonusCrystals = (l.bonusCrystals || []).map((b, i) => ({
+    platIdx: b.plat,
+    offsetX: plats[b.plat].w * b.ratio,
+    offsetY: b.offsetY || -70,
+    x: plats[b.plat].x + plats[b.plat].w * b.ratio,
+    y: plats[b.plat].y + (b.offsetY || -70),
+    taken: false,
+    phase: i * 1.1
+  }));
+
+  state.toxinOrbs = (l.toxinOrbs || []).map((tx, i) => ({
+    platIdx: tx.plat,
+    offsetX: plats[tx.plat].w * tx.ratio,
+    offsetY: tx.offsetY || -26,
+    x: plats[tx.plat].x + plats[tx.plat].w * tx.ratio,
+    y: plats[tx.plat].y + (tx.offsetY || -26),
+    taken: false,
+    phase: i * 1.4
   }));
 
   // Tendon Bounce Springs
@@ -1222,6 +1296,16 @@ function update(dt) {
     orb.x = p.x + orb.offsetX;
     orb.y = p.y + orb.offsetY;
   });
+  state.bonusCrystals.forEach((b) => {
+    const p = currentLevel.platforms[b.platIdx];
+    b.x = p.x + b.offsetX;
+    b.y = p.y + b.offsetY;
+  });
+  state.toxinOrbs.forEach((tx) => {
+    const p = currentLevel.platforms[tx.platIdx];
+    tx.x = p.x + tx.offsetX;
+    tx.y = p.y + tx.offsetY;
+  });
   state.springs.forEach((s) => {
     const p = currentLevel.platforms[s.platIdx];
     s.x = p.x + s.offsetX;
@@ -1409,7 +1493,7 @@ function update(dt) {
     return;
   }
 
-  // ATP Orbs
+  // ATP Orbs (+15)
   state.atps.forEach((a) => {
     if (!a.taken && overlap(player, { x: a.x - 14, y: a.y - 14, w: 28, h: 28 })) {
       a.taken = true;
@@ -1418,6 +1502,30 @@ function update(dt) {
       spawnBurst(a.x, a.y, "#facc15", 9);
       addFloatText(a.x, a.y - 10, "+15 ATP", "#fef08a");
       playSound("atp");
+    }
+  });
+
+  // Bonus Bio-Crystals (+40)
+  state.bonusCrystals.forEach((b) => {
+    if (!b.taken && overlap(player, { x: b.x - 18, y: b.y - 18, w: 36, h: 36 })) {
+      b.taken = true;
+      state.score += 40;
+      spawnBurst(b.x, b.y, "#34d399", 18);
+      addFloatText(b.x, b.y - 14, "+40 💎 โบนัส!", "#6ee7b7");
+      playSound("bonus");
+    }
+  });
+
+  // Penalty Toxin Orbs (-25 score, no heart loss)
+  state.toxinOrbs.forEach((tx) => {
+    if (!tx.taken && overlap(player, { x: tx.x - 15, y: tx.y - 15, w: 30, h: 30 })) {
+      tx.taken = true;
+      state.score = Math.max(0, state.score - 25);
+      state.shake = Math.max(state.shake, 0.2);
+      spawnBurst(tx.x, tx.y, "#a3e635", 16);
+      addFloatText(tx.x, tx.y - 14, "-25 ☠️ สารพิษ!", "#bef264");
+      showFeedback("☠️ เก็บโดนสารพิษ! หัก -25 คะแนน");
+      playSound("toxin");
     }
   });
 
@@ -1571,7 +1679,7 @@ function collectBioOrb(orb) {
 
   document.getElementById("questionTopic").textContent = state.question.topic;
   document.getElementById("questionCount").textContent =
-    `คำถาม ${state.answered + 1} / ${QUESTION_BANK.length}`;
+    `คำถาม ${state.answered + 1} / ${TOTAL_RUN_QUESTIONS}`;
 
   const streakBadge = document.getElementById("questionStreakBadge");
   if (state.streak >= 2) {
@@ -1733,7 +1841,7 @@ function gameOver() {
   document.getElementById("pauseModal").classList.add("hidden");
   document.getElementById("gameOverStats").innerHTML =
     `<strong>${esc(state.playerName)}</strong><br>` +
-    `คะแนน <strong>${state.score}</strong> • ตอบแล้ว ${state.answered}/${QUESTION_BANK.length} ข้อ (ถูก ${state.correct} • ผิด ${state.wrong})<br>` +
+    `คะแนน <strong>${state.score}</strong> • ตอบแล้ว ${state.answered}/${TOTAL_RUN_QUESTIONS} ข้อ (ถูก ${state.correct} • ผิด ${state.wrong})<br>` +
     `⚡ ATP ที่เก็บได้: ${state.atpCollected} • 🦠 กำจัดเชื้อโรค: ${state.defeatedEnemies}`;
   show("gameOverScreen");
   saveRound(false);
@@ -1785,7 +1893,7 @@ async function saveRound(passed) {
     round_id: roundId || `round-${Date.now()}`,
     player_name: (state.playerName || "นักผจญภัย").trim() || "นักผจญภัย",
     score: Number(state.score) || 0,
-    total_questions: QUESTION_BANK.length,
+    total_questions: TOTAL_RUN_QUESTIONS,
     correct_answers: Number(state.correct) || 0,
     wrong_answers: Number(state.wrong) || 0,
     accuracy_percent: accuracy,
@@ -2268,7 +2376,7 @@ function drawHUD(now) {
 
   // Total Q counter
   ctx.fillStyle = "#cbd5e1";
-  ctx.fillText(`(${state.answered}/${QUESTION_BANK.length})`, 520, 40);
+  ctx.fillText(`(${state.answered}/${TOTAL_RUN_QUESTIONS})`, 520, 40);
 
   // Mini Progress Bar on right side of HUD
   const pct = Math.min(1, Math.max(0, player.x / currentLevel.finish));
@@ -2353,7 +2461,7 @@ function draw(now) {
     ctx.restore();
   });
 
-  // ATP Energy Orbs
+  // ATP Energy Orbs (+15)
   state.atps.forEach((a) => {
     if (a.taken) return;
     const bob = Math.sin(now / 220 + a.phase) * 4;
@@ -2368,9 +2476,60 @@ function draw(now) {
     ctx.arc(0, 0, 8, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 10px DM Sans";
+    ctx.font = "bold 10px Prompt";
     ctx.textAlign = "center";
     ctx.fillText("⚡", 0, 3.5);
+    ctx.restore();
+  });
+
+  // Bonus Bio-Crystals (+40)
+  state.bonusCrystals.forEach((b) => {
+    if (b.taken) return;
+    const bob = Math.sin(now / 200 + b.phase) * 5;
+    ctx.save();
+    ctx.translate(b.x, b.y + bob);
+    ctx.globalAlpha = 0.28 + 0.16 * Math.sin(now / 150 + b.phase);
+    ctx.fillStyle = "#34d399";
+    ctx.beginPath();
+    ctx.arc(0, 0, 20, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.font = "24px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("💎", 0, 8);
+    ctx.fillStyle = "#6ee7b7";
+    ctx.font = 'bold 10px "Prompt", sans-serif';
+    ctx.fillText("+40", 0, -14);
+    ctx.restore();
+  });
+
+  // Penalty Toxin Orbs (-25)
+  state.toxinOrbs.forEach((tx) => {
+    if (tx.taken) return;
+    const bob = Math.sin(now / 240 + tx.phase) * 3.5;
+    ctx.save();
+    ctx.translate(tx.x, tx.y + bob);
+    ctx.globalAlpha = 0.26 + 0.18 * Math.sin(now / 140 + tx.phase);
+    ctx.fillStyle = "#84cc16";
+    ctx.beginPath();
+    ctx.arc(0, 0, 18, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.globalAlpha = 1;
+    ctx.strokeStyle = "#bef264";
+    ctx.lineWidth = 2;
+    ctx.beginPath();
+    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.stroke();
+    ctx.fillStyle = "#1a2e05";
+    ctx.beginPath();
+    ctx.arc(0, 0, 13, 0, Math.PI * 2);
+    ctx.fill();
+    ctx.font = "18px serif";
+    ctx.textAlign = "center";
+    ctx.fillText("☠️", 0, 6);
+    ctx.fillStyle = "#fca5a5";
+    ctx.font = 'bold 10px "Prompt", sans-serif';
+    ctx.fillText("-25", 0, -16);
     ctx.restore();
   });
 

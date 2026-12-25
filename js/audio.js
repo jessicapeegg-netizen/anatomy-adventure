@@ -52,6 +52,15 @@ const SoundFX = (() => {
           tone(ctx, 880, 0, 0.06, "sine", 0.05);
           tone(ctx, 1174.66, 0.05, 0.09, "sine", 0.05);
           break;
+        case "bonus":
+          tone(ctx, 659.25, 0, 0.07, "triangle", 0.065);
+          tone(ctx, 880, 0.06, 0.08, "triangle", 0.065);
+          tone(ctx, 1318.5, 0.12, 0.16, "sine", 0.07);
+          break;
+        case "toxin":
+          tone(ctx, 210, 0, 0.1, "sawtooth", 0.045, 135);
+          tone(ctx, 145, 0.09, 0.14, "square", 0.04, 95);
+          break;
         case "stomp":
           tone(ctx, 320, 0, 0.08, "square", 0.05, 160);
           tone(ctx, 520, 0.06, 0.11, "triangle", 0.065, 860);
