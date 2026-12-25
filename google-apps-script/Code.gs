@@ -1,14 +1,11 @@
 /**
- * Google Apps Script สำหรับ Anatomy Adventure 3.0 (Scores + Classroom + Live Questions Tab)
- *
- * รองรับ:
- * - GET (ปกติ): ดึงคะแนนทั้งหมดจากแท็บ "Scores"
- * - GET ?action=questions: ดึงคลังคำถามเพิ่มเติมจากแท็บ "Questions" (ครูเพิ่ม/แก้ข้อสอบได้ทันที)
- * - POST: บันทึกคะแนนผู้เล่น (รองรับ classroom, student_no, game_mode, clear_time_sec)
+ * Google Apps Script สำหรับ Game Hub (Anatomy Adventure 3.0 + เทพนิกะ Trigonometry Quest 3.0)
+ * รองรับหลายเกมในไฟล์ Google Sheet เดียวกันผ่านพารามิเตอร์ `sheet`:
+ * - Anatomy Adventure: sheet = "Scores" (ค่าเริ่มต้น), questions = "Questions"
+ * - เทพนิกะ Trigonometry: sheet = "TrigScores", questions = "TrigQuestions"
  */
 
-const SHEET_NAME = "Scores";
-const QUESTIONS_SHEET_NAME = "Questions";
+const DEFAULT_SHEET = "Scores";
 const HEADERS = [
   "round_id",
   "player_name",
@@ -29,11 +26,12 @@ const HEADERS = [
   "clear_time_sec"
 ];
 
-function getSheet_() {
+function getSheet_(name) {
+  const safeName = ["Scores", "TrigScores"].includes(name) ? name : DEFAULT_SHEET;
   const ss = SpreadsheetApp.getActiveSpreadsheet();
-  let sheet = ss.getSheetByName(SHEET_NAME);
+  let sheet = ss.getSheetByName(safeName);
   if (!sheet) {
-    sheet = ss.insertSheet(SHEET_NAME);
+    sheet = ss.insertSheet(safeName);
     sheet.appendRow(HEADERS);
   }
   return sheet;
@@ -47,18 +45,17 @@ function jsonResponse_(payload) {
 
 function doGet(e) {
   try {
-    const action = (e && e.parameter && e.parameter.action) || "scores";
+    const params = (e && e.parameter) || {};
+    const action = params.action || "scores";
+    const sheetName = params.sheet || DEFAULT_SHEET;
 
     if (action === "questions") {
+      const qTab = params.qsheet || (sheetName === "TrigScores" ? "TrigQuestions" : "Questions");
       const ss = SpreadsheetApp.getActiveSpreadsheet();
-      const qSheet = ss.getSheetByName(QUESTIONS_SHEET_NAME);
-      if (!qSheet) {
-        return jsonResponse_({ ok: true, questions: [] });
-      }
+      const qSheet = ss.getSheetByName(qTab);
+      if (!qSheet) return jsonResponse_({ ok: true, questions: [] });
       const vals = qSheet.getDataRange().getValues();
-      if (vals.length <= 1) {
-        return jsonResponse_({ ok: true, questions: [] });
-      }
+      if (vals.length <= 1) return jsonResponse_({ ok: true, questions: [] });
       const questions = vals
         .slice(1)
         .filter((r) => r[0] && r[1] && r[2] && r[3] && r[4] && r[5])
@@ -75,11 +72,9 @@ function doGet(e) {
       return jsonResponse_({ ok: true, questions });
     }
 
-    const sheet = getSheet_();
+    const sheet = getSheet_(sheetName);
     const values = sheet.getDataRange().getValues();
-    if (values.length <= 1) {
-      return jsonResponse_({ ok: true, rows: [] });
-    }
+    if (values.length <= 1) return jsonResponse_({ ok: true, rows: [] });
 
     const headerRow = values[0];
     const rows = values.slice(1).map((row) => {
@@ -88,7 +83,7 @@ function doGet(e) {
         obj[key] = row[idx];
       });
       obj.score = Number(obj.score) || 0;
-      obj.total_questions = Number(obj.total_questions) || 20;
+      obj.total_questions = Number(obj.total_questions) || 25;
       obj.correct_answers = Number(obj.correct_answers) || 0;
       obj.wrong_answers = Number(obj.wrong_answers) || 0;
       obj.accuracy_percent = Number(obj.accuracy_percent) || 0;
@@ -109,7 +104,7 @@ function doPost(e) {
   try {
     const raw = (e && e.postData && e.postData.contents) || "{}";
     const data = JSON.parse(raw);
-    const sheet = getSheet_();
+    const sheet = getSheet_(data.sheet || DEFAULT_SHEET);
 
     const roundId = String(data.round_id || `round-${Date.now()}`);
     const existingIds = sheet
@@ -123,7 +118,7 @@ function doPost(e) {
         roundId,
         String(data.player_name || "นักผจญภัย").slice(0, 40),
         Number(data.score) || 0,
-        Number(data.total_questions) || 20,
+        Number(data.total_questions) || 25,
         Number(data.correct_answers) || 0,
         Number(data.wrong_answers) || 0,
         Number(data.accuracy_percent) || 0,

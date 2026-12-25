@@ -1,0 +1,18 @@
+{
+  "name": "เทพนิกะ 3.0: Trigonometry Quest",
+  "short_name": "เทพนิกะ 3D",
+  "description": "เกมผจญภัย 3D/2D คณิตศาสตร์ ม.4-5 เรื่องตรีโกณมิติ 5 ด่าน 50 โจทย์สุ่ม พร้อมบอสและ Google Sheets",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#071321",
+  "theme_color": "#d97706",
+  "icons": [
+    {
+      "src": "./icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
