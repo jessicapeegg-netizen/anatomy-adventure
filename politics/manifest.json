@@ -1,0 +1,16 @@
+{
+  "name": "นักเลง!! เกมการเมือง ม.4 3.0",
+  "short_name": "เกมการเมือง ม.4",
+  "description": "เกมสังคมศึกษา การเมืองการปกครองและพลเมือง ม.4 จำนวน 5 ด่าน 3D / 2D พร้อมคลังโจทย์ 50 ข้อและแผนภาพ SVG",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#0b1f3a",
+  "theme_color": "#1d4ed8",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

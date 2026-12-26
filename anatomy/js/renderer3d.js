@@ -704,6 +704,21 @@ const Renderer3D = (() => {
           book.position.set(i * 4.6, 2.6 + (i % 3) * 1.1, -9.2 - (i % 2) * 2.4);
           bgGroup.add(book);
           bgObjects.push({ mesh: book, baseY: book.position.y, phase: i * 0.65, kind: "rbc" });
+        } else if (th.id === "politics") {
+          // Classical white-marble parliament columns with golden caps & floating civic ballot orbs
+          const col = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.42, 0.48, 6.4, 16),
+            new THREE.MeshStandardMaterial({ color: 0xf8fafc, roughness: 0.35, metalness: 0.08 })
+          );
+          col.position.set(i * 4.7, 1.8, -9.4 - (i % 2) * 2.2);
+          bgGroup.add(col);
+          const cap = new THREE.Mesh(
+            new THREE.BoxGeometry(1.18, 0.36, 1.18),
+            new THREE.MeshStandardMaterial({ color: 0xfbbf24, emissive: 0xb45309, emissiveIntensity: 0.25, metalness: 0.65, roughness: 0.22 })
+          );
+          cap.position.set(i * 4.7, 5.1, -9.4 - (i % 2) * 2.2);
+          bgGroup.add(cap);
+          bgObjects.push({ mesh: col, baseY: col.position.y, phase: i * 0.5, kind: "static" });
         }
         continue;
       }

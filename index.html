@@ -179,6 +179,15 @@
       border-color: #2563eb;
       box-shadow: 0 18px 40px rgba(37, 99, 235, 0.22);
     }
+    .card-politics {
+      border: 2px solid #cbd5e1;
+      box-shadow: 0 10px 28px rgba(18, 49, 91, 0.12);
+    }
+    .card-politics::before { background: linear-gradient(90deg, #12315b, #f59e0b); }
+    .card-politics:hover {
+      border-color: #12315b;
+      box-shadow: 0 18px 40px rgba(18, 49, 91, 0.22);
+    }
     .play-cta {
       display: inline-flex;
       align-items: center;
@@ -199,6 +208,7 @@
     .cta-earth { background: linear-gradient(135deg, #0284c7, #ea580c); box-shadow: 0 4px 0 #075985; }
     .cta-food { background: linear-gradient(135deg, #e11d48, #f97316); box-shadow: 0 4px 0 #9f1239; }
     .cta-aux { background: linear-gradient(135deg, #2563eb, #4f46e5); box-shadow: 0 4px 0 #1e3a8a; }
+    .cta-politics { background: linear-gradient(135deg, #12315b, #d97706); box-shadow: 0 4px 0 #071a37; }
     .tag {
       display: inline-flex;
       align-items: center;
@@ -218,6 +228,7 @@
     .subject-pill-earth { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
     .subject-pill-food { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
     .subject-pill-aux { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
+    .subject-pill-politics { background: #fef3c7; color: #12315b; border-color: #fcd34d; }
   </style>
 </head>
 <body>
@@ -233,7 +244,7 @@
               🎓 STEM LEARNING ARCADE • ม.4–5
             </span>
             <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800 border border-sky-200">
-              🌐 3D / 2D Interactive • 350+ ข้อสอบ
+              🌐 3D / 2D Interactive • 400+ ข้อสอบ
             </span>
           </div>
           <h1 class="brand hub-title mt-2 font-extrabold">Game Hub — ศูนย์รวมเกมการเรียนรู้</h1>
@@ -248,23 +259,24 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
-              🎭 28 บทบาทนักผจญภัยเฉพาะวิชา (4 คลาสไม่ซ้ำกันในแต่ละเกม + คละสกิล 8 แบบ)
+              🎭 32 บทบาทนักผจญภัยเฉพาะวิชา (4 คลาสไม่ซ้ำกันในแต่ละเกม + คละสกิล 8 แบบ)
             </p>
             <span id="hubStatsBadge" class="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-slate-700 border border-slate-200 shadow-xs">
-              📚 พร้อมเรียนรู้ครบ 7 เกม • 350 ข้อสอบ
+              📚 พร้อมเรียนรู้ครบ 8 เกม • 400 ข้อสอบ
             </span>
           </div>
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="กรองรายวิชา">
-            <button type="button" class="filter-btn active" data-filter="all">ทั้งหมด (7)</button>
+            <button type="button" class="filter-btn active" data-filter="all">ทั้งหมด (8)</button>
             <button type="button" class="filter-btn" data-filter="bio">🧬 ชีววิทยา (2)</button>
             <button type="button" class="filter-btn" data-filter="math">📐 คณิตศาสตร์ (2)</button>
             <button type="button" class="filter-btn" data-filter="earth">🌍 โลกและอวกาศ (1)</button>
             <button type="button" class="filter-btn" data-filter="health">🥗 สุขศึกษา (1)</button>
             <button type="button" class="filter-btn" data-filter="eng">🇬🇧 ภาษาอังกฤษ (1)</button>
+            <button type="button" class="filter-btn" data-filter="social">🏛️ สังคมศึกษา (1)</button>
           </div>
         </div>
 
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
           <div class="role-chip">
             <span class="text-xl">🧬</span>
             <div>
@@ -312,6 +324,13 @@
             <div>
               <p class="text-xs font-extrabold text-slate-900">Auxiliary Verb Quest</p>
               <p class="text-[10px] font-semibold text-blue-700">ไวยากรณ์ • กริยาช่วย • Modal • ประโยค</p>
+            </div>
+          </div>
+          <div class="role-chip">
+            <span class="text-xl">🏛️</span>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">นักเลง!! การเมือง ม.4</p>
+              <p class="text-[10px] font-semibold text-slate-700">พลเมือง • รัฐศาสตร์ • นิติธรรม • รัฐสภา</p>
             </div>
           </div>
         </div>
@@ -570,6 +589,42 @@
             <span class="play-cta cta-aux">เข้าเรียน &amp; เล่น Auxiliary Verb Quest ✍️</span>
           </div>
         </a>
+
+        <!-- Game 8: นักเลง!! เกมการเมือง ม.4 3.0 -->
+        <a href="./politics/index.html" class="game-card card-politics" data-subject="social">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="tag subject-pill-politics">🏛️ สังคมศึกษา ม.4 • การเมืองและพลเมือง</span>
+              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
+            </div>
+
+            <div class="mt-3.5 flex items-center gap-3.5">
+              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-amber-50 border border-amber-200 text-3xl">
+                🏛️
+              </div>
+              <div>
+                <h2 class="brand text-2xl font-extrabold text-slate-900">นักเลง!! เกมการเมือง ม.4</h2>
+                <p class="text-xs font-bold text-slate-700">ประชาธิปไตย &amp; พลเมืองเข้มแข็ง • คลัง 50 ข้อ</p>
+              </div>
+            </div>
+
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              ตะลุย 5 ด่านการเมืองการปกครอง (รัฐธรรมนูญ, การถ่วงดุลอำนาจ 3 ฝ่าย, นิติธรรมและสิทธิเสรีภาพ, การเลือกตั้ง, การรู้เท่าทันสื่อ) ปราบบอส Tyrant Baron พร้อมแผนภาพ SVG
+            </p>
+
+            <div class="mt-3.5 flex flex-wrap gap-1.5">
+              <span class="tag">🏛️ รัฐธรรมนูญ</span>
+              <span class="tag">⚖️ ถ่วงดุลอำนาจ</span>
+              <span class="tag">📜 นิติธรรม</span>
+              <span class="tag">🗳️ เลือกตั้ง</span>
+              <span class="tag">👑 บอส Tyrant Baron</span>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <span class="play-cta cta-politics">เข้าเรียน &amp; เล่น นักเลง!! การเมือง ม.4 🏛️</span>
+          </div>
+        </a>
       </div>
 
       <!-- Classroom Benefits Footer -->
@@ -604,7 +659,8 @@
         "cell_quest_leaderboard_v1",
         "earth_quest_leaderboard_v1",
         "foodlabel_quest_leaderboard_v1",
-        "auxverb_quest_leaderboard_v1"
+        "auxverb_quest_leaderboard_v1",
+        "politics_quest_leaderboard_v1"
       ];
       let totalRuns = 0;
       let bestScore = 0;

@@ -2329,6 +2329,35 @@ function drawBiomeBackground(now) {
         ctx.textAlign = "center";
         ctx.fillText(["BE + V-ing", "DO + V1", "HAVE + V3", "CAN + V1", "WILL", "MUST"][i % 6], vx + 43, vy + 29);
       }
+    } else if (th.id === "politics") {
+      // Civic plaza classical parliament domes, marble columns & floating democratic principle cards
+      for (let i = 0; i < 6; i++) {
+        const px = ((i * 235 - cam * 0.16) % (W + 235) + (W + 235)) % (W + 235) - 90;
+        ctx.fillStyle = "rgba(255,255,255,0.16)";
+        ctx.beginPath();
+        ctx.arc(px + 48, H - 140, 42, Math.PI, 0);
+        ctx.fill();
+        ctx.fillRect(px + 4, H - 140, 88, 140);
+        ctx.fillStyle = "rgba(255,255,255,0.28)";
+        for (let col = 0; col < 4; col++) {
+          ctx.fillRect(px + 14 + col * 20, H - 132, 8, 132);
+        }
+      }
+      for (let i = 0; i < 6; i++) {
+        const cx = ((i * 230 - cam * 0.22) % (W + 230) + (W + 230)) % (W + 230) - 60;
+        const cy = 98 + (i % 3) * 74 + Math.sin(t * 1.05 + i) * 8;
+        ctx.fillStyle = "rgba(255,255,255,0.2)";
+        ctx.strokeStyle = "rgba(255,223,115,0.52)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx, cy, 98, 44, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(18,49,91,0.72)";
+        ctx.font = '800 13px "Prompt", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(["ประชาธิปไตย", "รัฐธรรมนูญ", "นิติธรรม", "เลือกตั้ง", "ถ่วงดุล", "สิทธิพลเมือง"][i % 6], cx + 49, cy + 27);
+      }
     }
     ctx.restore();
 
