@@ -1,8 +1,8 @@
 /**
- * Google Apps Script สำหรับ Game Hub (Anatomy Adventure 3.0 + เทพนิกะ Trigonometry Quest 3.0)
- * รองรับหลายเกมในไฟล์ Google Sheet เดียวกันผ่านพารามิเตอร์ `sheet`:
- * - Anatomy Adventure: sheet = "Scores" (ค่าเริ่มต้น), questions = "Questions"
- * - เทพนิกะ Trigonometry: sheet = "TrigScores", questions = "TrigQuestions"
+ * Google Apps Script สำหรับ Game Hub 3.0 (รองรับทุกเกมในอนาคตอัตโนมัติ!)
+ * - ส่งพารามิเตอร์ `sheet=<ชื่อเกม>Scores` (เช่น Scores, TrigScores, LogicScores, CellScores, EarthScores, ...)
+ * - ระบบจะตรวจสอบรูปแบบชื่อแท็บที่ปลอดภัย (/^[A-Za-z0-9_]{0,34}Scores$/) และสร้างแท็บ + หัวตารางให้อัตโนมัติ
+ * - ไม่จำเป็นต้องแก้หรือ Deploy Code.gs ใหม่ทุกครั้งที่เพิ่มเกม!
  */
 
 const DEFAULT_SHEET = "Scores";
@@ -26,8 +26,19 @@ const HEADERS = [
   "clear_time_sec"
 ];
 
+function resolveScoreSheetName_(name) {
+  const clean = String(name || DEFAULT_SHEET).trim();
+  return /^[A-Za-z0-9_]{0,34}Scores$/.test(clean) ? clean : DEFAULT_SHEET;
+}
+
+function resolveQuestionSheetName_(qsheet, scoreSheetName) {
+  const clean = String(qsheet || "").trim();
+  if (/^[A-Za-z0-9_]{0,34}Questions$/.test(clean)) return clean;
+  return scoreSheetName.replace(/Scores$/, "Questions");
+}
+
 function getSheet_(name) {
-  const safeName = ["Scores", "TrigScores", "LogicScores", "CellScores", "EarthScores"].includes(name) ? name : DEFAULT_SHEET;
+  const safeName = resolveScoreSheetName_(name);
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(safeName);
   if (!sheet) {
@@ -50,17 +61,8 @@ function doGet(e) {
     const sheetName = params.sheet || DEFAULT_SHEET;
 
     if (action === "questions") {
-      const qTab =
-        params.qsheet ||
-        (sheetName === "TrigScores"
-          ? "TrigQuestions"
-          : sheetName === "LogicScores"
-            ? "LogicQuestions"
-            : sheetName === "CellScores"
-              ? "CellQuestions"
-              : sheetName === "EarthScores"
-                ? "EarthQuestions"
-                : "Questions");
+      const safeScoreTab = resolveScoreSheetName_(sheetName);
+      const qTab = resolveQuestionSheetName_(params.qsheet, safeScoreTab);
       const ss = SpreadsheetApp.getActiveSpreadsheet();
       const qSheet = ss.getSheetByName(qTab);
       if (!qSheet) return jsonResponse_({ ok: true, questions: [] });
