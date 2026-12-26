@@ -433,6 +433,46 @@ input:focus-visible {
   transition: 0.15s;
 }
 
+
+.tool-pill-hub {
+  background: linear-gradient(135deg, #f97316, #e11d48);
+  border: 2px solid rgba(255, 255, 255, 0.85);
+  color: #ffffff !important;
+  font-weight: 800;
+  padding: 8px 16px;
+  box-shadow: 0 4px 16px rgba(249, 115, 22, 0.45);
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.tool-pill-hub:hover {
+  background: linear-gradient(135deg, #fb923c, #f43f5e);
+  border-color: #ffffff;
+  color: #ffffff !important;
+  transform: translateY(-2px);
+  box-shadow: 0 6px 22px rgba(249, 115, 22, 0.65);
+}
+
+.hub-back-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  background: linear-gradient(135deg, #f97316, #e11d48);
+  color: #ffffff !important;
+  border: 2px solid rgba(255, 255, 255, 0.4);
+  box-shadow: 0 4px 0 #9f1239;
+  text-decoration: none;
+  transition: transform 0.15s, filter 0.15s;
+}
+
+.hub-back-btn:hover {
+  filter: brightness(1.08);
+  transform: translateY(-1px);
+}
+
 .tool-pill:hover {
   background: rgba(45, 212, 191, 0.22);
   border-color: rgba(94, 234, 212, 0.5);
