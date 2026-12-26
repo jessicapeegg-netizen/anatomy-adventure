@@ -1,0 +1,16 @@
+{
+  "name": "Auxiliary Verb Quest 3.0 | Just Choose One Answer",
+  "short_name": "AuxVerb Quest",
+  "description": "เกมภาษาอังกฤษกริยาช่วย (Be, Do, Have, Modal Verbs) 5 ด่าน 3D / 2D พร้อมคลังโจทย์ 50 ข้อและแผนภาพ SVG",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#061522",
+  "theme_color": "#2563eb",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}

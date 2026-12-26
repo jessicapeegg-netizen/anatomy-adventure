@@ -695,6 +695,15 @@ const Renderer3D = (() => {
           pillar.position.set(i * 4.8, 2.0, -9.2 - (i % 2) * 2);
           bgGroup.add(pillar);
           bgObjects.push({ mesh: pillar, baseY: pillar.position.y, phase: i * 0.4, kind: "static" });
+        } else if (th.id === "auxverb") {
+          // Floating 3D Grammar Books / Glowing Spell Tablets
+          const book = new THREE.Mesh(
+            new THREE.BoxGeometry(1.15, 1.5, 0.28),
+            new THREE.MeshStandardMaterial({ color: i % 2 ? 0x3b82f6 : 0xf59e0b, emissive: i % 2 ? 0x1d4ed8 : 0xb45309, emissiveIntensity: 0.35, roughness: 0.35 })
+          );
+          book.position.set(i * 4.6, 2.6 + (i % 3) * 1.1, -9.2 - (i % 2) * 2.4);
+          bgGroup.add(book);
+          bgObjects.push({ mesh: book, baseY: book.position.y, phase: i * 0.65, kind: "rbc" });
         }
         continue;
       }

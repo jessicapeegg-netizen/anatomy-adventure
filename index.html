@@ -170,6 +170,15 @@
       border-color: #e11d48;
       box-shadow: 0 18px 40px rgba(225, 29, 72, 0.22);
     }
+    .card-aux {
+      border: 2px solid #bfdbfe;
+      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.1);
+    }
+    .card-aux::before { background: linear-gradient(90deg, #2563eb, #f59e0b); }
+    .card-aux:hover {
+      border-color: #2563eb;
+      box-shadow: 0 18px 40px rgba(37, 99, 235, 0.22);
+    }
     .play-cta {
       display: inline-flex;
       align-items: center;
@@ -189,6 +198,7 @@
     .cta-cell { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 0 #065f46; }
     .cta-earth { background: linear-gradient(135deg, #0284c7, #ea580c); box-shadow: 0 4px 0 #075985; }
     .cta-food { background: linear-gradient(135deg, #e11d48, #f97316); box-shadow: 0 4px 0 #9f1239; }
+    .cta-aux { background: linear-gradient(135deg, #2563eb, #4f46e5); box-shadow: 0 4px 0 #1e3a8a; }
     .tag {
       display: inline-flex;
       align-items: center;
@@ -207,6 +217,7 @@
     .subject-pill-cell { background: #d1fae5; color: #047857; border-color: #a7f3d0; }
     .subject-pill-earth { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
     .subject-pill-food { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
+    .subject-pill-aux { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
   </style>
 </head>
 <body>
@@ -222,7 +233,7 @@
               🎓 STEM LEARNING ARCADE • ม.4–5
             </span>
             <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800 border border-sky-200">
-              🌐 3D / 2D Interactive • 300+ ข้อสอบ
+              🌐 3D / 2D Interactive • 350+ ข้อสอบ
             </span>
           </div>
           <h1 class="brand hub-title mt-2 font-extrabold">Game Hub — ศูนย์รวมเกมการเรียนรู้</h1>
@@ -248,18 +259,18 @@
         <div class="flex flex-wrap items-center justify-between gap-2">
           <div class="flex flex-wrap items-center gap-2">
             <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
-              🎭 24 บทบาทนักผจญภัยเฉพาะวิชา (4 คลาสไม่ซ้ำกันในแต่ละเกม + คละสกิล 8 แบบ)
+              🎭 28 บทบาทนักผจญภัยเฉพาะวิชา (4 คลาสไม่ซ้ำกันในแต่ละเกม + คละสกิล 8 แบบ)
             </p>
             <span id="hubStatsBadge" class="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-slate-700 border border-slate-200 shadow-xs">
-              📚 พร้อมเรียนรู้ครบ 6 เกม • 300 ข้อสอบ
+              📚 พร้อมเรียนรู้ครบ 7 เกม • 350 ข้อสอบ
             </span>
           </div>
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="กรองรายวิชา">
-            <button type="button" class="filter-btn active" data-filter="all">ทั้งหมด (6)</button>
+            <button type="button" class="filter-btn active" data-filter="all">ทั้งหมด (7)</button>
             <button type="button" class="filter-btn" data-filter="bio">🧬 ชีววิทยา (2)</button>
             <button type="button" class="filter-btn" data-filter="math">📐 คณิตศาสตร์ (2)</button>
             <button type="button" class="filter-btn" data-filter="earth">🌍 โลกและอวกาศ (1)</button>
-            <button type="button" class="filter-btn" data-filter="eng">🇬🇧 ภาษาอังกฤษ (1)</button>
+            <button type="button" class="filter-btn" data-filter="eng">🇬🇧 ภาษาอังกฤษ (2)</button>
           </div>
         </div>
 
@@ -304,6 +315,13 @@
             <div>
               <p class="text-xs font-extrabold text-slate-900">ตัวกลมผจญภัย Food Label</p>
               <p class="text-[10px] font-semibold text-rose-700">นักสืบฉลาก • โภชนาการ • สุขภาพ • เชฟ</p>
+            </div>
+          </div>
+          <div class="role-chip">
+            <span class="text-xl">✍️</span>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">Auxiliary Verb Quest</p>
+              <p class="text-[10px] font-semibold text-blue-700">ไวยากรณ์ • กริยาช่วย • Modal • ประโยค</p>
             </div>
           </div>
         </div>
@@ -526,6 +544,42 @@
             <span class="play-cta cta-food">เข้าเรียน &amp; เล่น ตัวกลมผจญภัย 🏷️</span>
           </div>
         </a>
+
+        <!-- Game 7: Auxiliary Verb Quest 3.0 -->
+        <a href="./auxverb/index.html" class="game-card card-aux" data-subject="eng">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="tag subject-pill-aux">🇬🇧 ภาษาอังกฤษ • กริยาช่วย Auxiliary Verbs</span>
+              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
+            </div>
+
+            <div class="mt-3.5 flex items-center gap-3.5">
+              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-blue-50 border border-blue-200 text-3xl">
+                ✍️
+              </div>
+              <div>
+                <h2 class="brand text-2xl font-extrabold text-slate-900">Auxiliary Verb Quest</h2>
+                <p class="text-xs font-bold text-blue-700">Just Choose One Answer 3.0 • คลัง 50 ข้อ</p>
+              </div>
+            </div>
+
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              ตะลุย 5 ด่านกริยาช่วยภาษาอังกฤษ (Verb to Be, Do, Have, Modal Verbs, Passive Voice &amp; Question Tags) ปราบบอส Syntax Dragon พร้อมแผนภาพสูตร SVG
+            </p>
+
+            <div class="mt-3.5 flex flex-wrap gap-1.5">
+              <span class="tag">📘 Be + V-ing</span>
+              <span class="tag">❓ Do/Does/Did</span>
+              <span class="tag">✅ Have + V3</span>
+              <span class="tag">⚡ Modals</span>
+              <span class="tag">👑 บอส Syntax Dragon</span>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <span class="play-cta cta-aux">เข้าเรียน &amp; เล่น Auxiliary Verb Quest ✍️</span>
+          </div>
+        </a>
       </div>
 
       <!-- Classroom Benefits Footer -->
@@ -559,7 +613,8 @@
         "logic_quest_leaderboard_v1",
         "cell_quest_leaderboard_v1",
         "earth_quest_leaderboard_v1",
-        "foodlabel_quest_leaderboard_v1"
+        "foodlabel_quest_leaderboard_v1",
+        "auxverb_quest_leaderboard_v1"
       ];
       let totalRuns = 0;
       let bestScore = 0;

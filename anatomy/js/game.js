@@ -2312,6 +2312,23 @@ function drawBiomeBackground(now) {
         ctx.textAlign = "center";
         ctx.fillText(["kcal", "Sugar", "Sodium", "%DV", "BBF", "EXP"][i % 6], ax + 41, ay + 30);
       }
+    } else if (th.id === "auxverb") {
+      // Grammar Library floating verb cards (BE / DO / HAVE / CAN / WILL / MUST)
+      for (let i = 0; i < 6; i++) {
+        const vx = ((i * 230 - cam * 0.2) % (W + 230) + (W + 230)) % (W + 230) - 60;
+        const vy = 105 + (i % 3) * 78 + Math.sin(t * 1.1 + i) * 9;
+        ctx.fillStyle = "rgba(255,255,255,0.2)";
+        ctx.strokeStyle = "rgba(255,255,255,0.42)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(vx, vy, 86, 48, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(15,23,42,0.65)";
+        ctx.font = '800 14px "Space Grotesk", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(["BE + V-ing", "DO + V1", "HAVE + V3", "CAN + V1", "WILL", "MUST"][i % 6], vx + 43, vy + 29);
+      }
     }
     ctx.restore();
 
