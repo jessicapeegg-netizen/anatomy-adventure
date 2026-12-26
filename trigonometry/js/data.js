@@ -1,5 +1,46 @@
 // เทพนิกะ: Trigonometry Quest 3.0 — 50 Verified Trigonometry Questions, 5 Levels, SVG Diagrams, Codex & Achievements
 
+const GAME_THEME = {
+  "id": "trigonometry",
+  "startColors": [
+    "#172554",
+    "#312e81",
+    "#1e3a8a",
+    "#451a03"
+  ],
+  "symbols": [
+    "📐",
+    "sin",
+    "cos",
+    "tan",
+    "π",
+    "θ",
+    "⭕"
+  ],
+  "orbEmoji": "📐",
+  "orbName": "Trig-Orb",
+  "orbColor": "#fbbf24",
+  "orbDark": "#b45309",
+  "orbHex": 16638023,
+  "orbEmissive": 14251782,
+  "orbBadgeBg": "rgba(180, 83, 9, 0.92)",
+  "coinEmoji": "⭐",
+  "coinLabel": "มุมทอง",
+  "coinColor": "#facc15",
+  "coinHex": 16436245,
+  "bonusEmoji": "💎",
+  "bonusLabel": "เรเดียน",
+  "bonusColor": "#38bdf8",
+  "bonusHex": 3718648,
+  "bonusBadgeBg": "rgba(2, 132, 199, 0.92)",
+  "hazardEmoji": "🌀",
+  "hazardLabel": "มุมเพี้ยน",
+  "hazardColor": "#f43f5e",
+  "hazardHex": 16007006,
+  "hazardBadgeBg": "rgba(159, 18, 57, 0.92)",
+  "enemyLabel": "มอนสเตอร์มุม"
+};
+
 const QUESTIONS_PER_LEVEL = 5;
 const TOTAL_RUN_QUESTIONS = 25;
 

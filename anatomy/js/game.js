@@ -206,6 +206,29 @@ function resizeStartBgCanvas() {
   }
 }
 
+function getTheme() {
+  const fallback = {
+    id: "anatomy",
+    startColors: ["#0b2239", "#1c1934", "#0b2b3c", "#2a0b1d"],
+    symbols: ["🧬", "🦴", "💪", "🫁", "🧠", "❤️"],
+    orbEmoji: "🧬",
+    orbName: "Bio-Orb",
+    orbColor: "#2dd4bf",
+    orbDark: "#0f766e",
+    coinEmoji: "⚡",
+    coinLabel: "ATP",
+    coinColor: "#facc15",
+    bonusEmoji: "💎",
+    bonusLabel: "คริสตัล",
+    bonusColor: "#34d399",
+    hazardEmoji: "☠️",
+    hazardLabel: "สารพิษ",
+    hazardColor: "#84cc16",
+    enemyLabel: "เชื้อโรค"
+  };
+  return typeof GAME_THEME !== "undefined" ? { ...fallback, ...GAME_THEME } : fallback;
+}
+
 function drawStartBgPanorama(now) {
   if (!startBgCtx || !startBgCanvas) return;
   resizeStartBgCanvas();
@@ -213,15 +236,63 @@ function drawStartBgPanorama(now) {
   const w = startBgCanvas.width;
   const h = startBgCanvas.height;
   const t = prefersReducedMotion ? 0 : now / 1000;
+  const th = getTheme();
 
-  // 4-biome panoramic gradient backdrop (Bone -> Muscle -> Breath -> Blood)
+  // Thematic panoramic gradient backdrop
   const bg = g.createLinearGradient(0, 0, w, h);
-  bg.addColorStop(0, "#0b2239");
-  bg.addColorStop(0.32, "#1c1934");
-  bg.addColorStop(0.68, "#0b2b3c");
-  bg.addColorStop(1, "#2a0b1d");
+  const sc = th.startColors || ["#0b2239", "#1c1934", "#0b2b3c", "#2a0b1d"];
+  bg.addColorStop(0, sc[0]);
+  bg.addColorStop(0.32, sc[1]);
+  bg.addColorStop(0.68, sc[2]);
+  bg.addColorStop(1, sc[3]);
   g.fillStyle = bg;
   g.fillRect(0, 0, w, h);
+
+  if (th.id !== "anatomy") {
+    // Theme-authentic animated Start Screen backdrop
+    const rad1 = g.createRadialGradient(w * 0.2, h * 0.25, 10, w * 0.2, h * 0.25, w * 0.35);
+    rad1.addColorStop(0, th.orbColor + "33");
+    rad1.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = rad1;
+    g.fillRect(0, 0, w, h);
+
+    const rad2 = g.createRadialGradient(w * 0.82, h * 0.72, 10, w * 0.82, h * 0.72, w * 0.35);
+    rad2.addColorStop(0, th.bonusColor + "33");
+    rad2.addColorStop(1, "rgba(0,0,0,0)");
+    g.fillStyle = rad2;
+    g.fillRect(0, 0, w, h);
+
+    // Subtle thematic waves / orbits
+    g.save();
+    for (let k = 0; k < 2; k++) {
+      g.beginPath();
+      g.strokeStyle = k === 0 ? th.orbColor + "38" : th.coinColor + "2e";
+      g.lineWidth = 2.5;
+      for (let x = 0; x <= w; x += 24) {
+        const y = h * (0.35 + k * 0.32) + Math.sin(x * 0.009 + t * (k ? -1.1 : 1.1) + k * 2) * 34;
+        if (x === 0) g.moveTo(x, y);
+        else g.lineTo(x, y);
+      }
+      g.stroke();
+    }
+    g.restore();
+
+    // Floating thematic subject symbols
+    const syms = th.symbols || [th.orbEmoji, th.coinEmoji, th.bonusEmoji];
+    g.save();
+    g.textAlign = "center";
+    g.textBaseline = "middle";
+    for (let i = 0; i < 16; i++) {
+      const px = ((i * 157 + t * (16 + (i % 4) * 5)) % (w + 80)) - 40;
+      const py = ((i * 89) % (h - 40)) + 20 + Math.sin(t * 1.3 + i) * 14;
+      g.globalAlpha = 0.22 + (i % 3) * 0.06;
+      g.font = `700 ${18 + (i % 4) * 7}px "Space Grotesk", "Prompt", sans-serif`;
+      g.fillStyle = i % 2 ? "#ffffff" : th.orbColor;
+      g.fillText(syms[i % syms.length], px, py);
+    }
+    g.restore();
+    return;
+  }
 
   // Soft zone ambient blooms
   const blooms = [
@@ -1535,7 +1606,8 @@ function update(dt) {
           GameFeatures.unlockAchievement("pathogen_hunter", state.muted);
         }
         spawnBurst(e.x + e.w / 2, e.y + e.h / 2, "#a855f7", 18);
-        addFloatText(e.x + e.w / 2, e.y - 12, "+50 กำจัดเชื้อโรค!", "#d8b4fe");
+        const th = getTheme();
+        addFloatText(e.x + e.w / 2, e.y - 12, `+50 กำจัด${th.enemyLabel}!`, "#d8b4fe");
         playSound("stomp");
       } else {
         damage("enemy");
@@ -1607,7 +1679,8 @@ function update(dt) {
     return;
   }
 
-  // ATP Orbs (+15 or boosted by crystalBonus)
+  // Small Energy / Theme Orbs (+15 or boosted by crystalBonus)
+  const th = getTheme();
   const itemMul = (CHARACTERS[state.character] && CHARACTERS[state.character].crystalBonus) || 1;
   state.atps.forEach((a) => {
     if (!a.taken && overlap(player, { x: a.x - 14, y: a.y - 14, w: 28, h: 28 })) {
@@ -1615,33 +1688,33 @@ function update(dt) {
       const pts = Math.round(15 * itemMul);
       state.score += pts;
       state.atpCollected++;
-      spawnBurst(a.x, a.y, "#facc15", 9);
-      addFloatText(a.x, a.y - 10, `+${pts} ATP`, "#fef08a");
+      spawnBurst(a.x, a.y, th.coinColor, 9);
+      addFloatText(a.x, a.y - 10, `+${pts} ${th.coinEmoji} ${th.coinLabel}`, "#fef08a");
       playSound("atp");
     }
   });
 
-  // Bonus Bio-Crystals (+40 or boosted by crystalBonus)
+  // Bonus Crystals / Theme Items (+40 or boosted by crystalBonus)
   state.bonusCrystals.forEach((b) => {
     if (!b.taken && overlap(player, { x: b.x - 18, y: b.y - 18, w: 36, h: 36 })) {
       b.taken = true;
       const pts = Math.round(40 * itemMul);
       state.score += pts;
-      spawnBurst(b.x, b.y, "#34d399", 18);
-      addFloatText(b.x, b.y - 14, `+${pts} 💎 โบนัส!`, "#6ee7b7");
+      spawnBurst(b.x, b.y, th.bonusColor, 18);
+      addFloatText(b.x, b.y - 14, `+${pts} ${th.bonusEmoji} ${th.bonusLabel}!`, "#6ee7b7");
       playSound("bonus");
     }
   });
 
-  // Penalty Toxin Orbs (-25 score, no heart loss)
+  // Penalty Hazard Orbs (-25 score, no heart loss)
   state.toxinOrbs.forEach((tx) => {
     if (!tx.taken && overlap(player, { x: tx.x - 15, y: tx.y - 15, w: 30, h: 30 })) {
       tx.taken = true;
       state.score = Math.max(0, state.score - 25);
       state.shake = Math.max(state.shake, 0.2);
-      spawnBurst(tx.x, tx.y, "#a3e635", 16);
-      addFloatText(tx.x, tx.y - 14, "-25 ☠️ สารพิษ!", "#bef264");
-      showFeedback("☠️ เก็บโดนสารพิษ! หัก -25 คะแนน");
+      spawnBurst(tx.x, tx.y, th.hazardColor, 16);
+      addFloatText(tx.x, tx.y - 14, `-25 ${th.hazardEmoji} ${th.hazardLabel}!`, "#fca5a5");
+      showFeedback(`${th.hazardEmoji} โดน${th.hazardLabel}! หัก -25 คะแนน`);
       playSound("toxin");
     }
   });
@@ -1744,7 +1817,7 @@ function update(dt) {
       showFeedback(
         bossAlive
           ? "👑 เหยียบหัวปราบบอสเชื้อโรคยักษ์ก่อนเข้า Portal!"
-          : `🧬 เก็บ Bio-Orb คำถามให้ครบก่อน! (เหลือ ${remaining} ลูก)`
+          : `${getTheme().orbEmoji} เก็บ ${getTheme().orbName} คำถามให้ครบก่อน! (เหลือ ${remaining} ลูก)`
       );
     }
   }
@@ -2115,7 +2188,149 @@ function drawBiomeBackground(now) {
   const l = currentLevel;
   const t = state.worldTime;
   const cam = state.camera.x;
+  const th = getTheme();
   ctx.save();
+
+  if (th.id !== "anatomy") {
+    // Theme-specific 3-layer parallax 2D gameplay background for each subject!
+    const sky = ctx.createLinearGradient(0, 0, 0, H);
+    sky.addColorStop(0, l.sky[0]);
+    sky.addColorStop(1, l.sky[1]);
+    ctx.fillStyle = sky;
+    ctx.fillRect(0, 0, W, H);
+
+    // Layer 1 (Far): Subtle coordinate grid or planetary horizon glow
+    ctx.save();
+    ctx.strokeStyle = "rgba(255,255,255,0.14)";
+    ctx.lineWidth = 1;
+    const gridOff = -(cam * 0.12) % 60;
+    for (let x = gridOff; x < W; x += 60) {
+      ctx.beginPath();
+      ctx.moveTo(x, 0);
+      ctx.lineTo(x, H);
+      ctx.stroke();
+    }
+    ctx.restore();
+
+    // Layer 2 (Mid): Subject-authentic silhouettes & waves
+    ctx.save();
+    if (th.id === "trigonometry") {
+      // Glowing sine/cosine curves & unit-circle rings
+      for (let k = 0; k < 2; k++) {
+        ctx.strokeStyle = k === 0 ? "rgba(255,255,255,0.38)" : "rgba(253,224,71,0.3)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        for (let x = 0; x <= W; x += 18) {
+          const y = H * (0.42 + k * 0.16) + Math.sin((x + cam * 0.25) * 0.015 + t * 1.4 + k * 1.5) * 44;
+          if (x === 0) ctx.moveTo(x, y);
+          else ctx.lineTo(x, y);
+        }
+        ctx.stroke();
+      }
+      for (let i = 0; i < 6; i++) {
+        const cx = ((i * 260 - cam * 0.18) % (W + 260) + (W + 260)) % (W + 260) - 80;
+        ctx.strokeStyle = "rgba(255,255,255,0.22)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.arc(cx, 150 + (i % 2) * 70, 44, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+    } else if (th.id === "logic") {
+      // Glowing circuit traces & truth-table tiles
+      for (let i = 0; i < 7; i++) {
+        const bx = ((i * 210 - cam * 0.2) % (W + 210) + (W + 210)) % (W + 210) - 60;
+        const by = 110 + (i % 3) * 85;
+        ctx.fillStyle = "rgba(255,255,255,0.14)";
+        ctx.strokeStyle = "rgba(255,255,255,0.28)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(bx, by, 76, 46, 12);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(255,255,255,0.65)";
+        ctx.font = '800 18px "Space Grotesk", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(["p → q", "p ∧ q", "p ∨ q", "¬p", "T ↔ T", "∀x", "∃x"][i % 7], bx + 38, by + 29);
+      }
+    } else if (th.id === "cell") {
+      // Translucent cell membranes & floating organelles
+      for (let i = 0; i < 8; i++) {
+        const cx = ((i * 190 - cam * 0.22) % (W + 200) + (W + 200)) % (W + 200) - 60;
+        const cy = 120 + (i % 3) * 95 + Math.sin(t + i) * 10;
+        ctx.fillStyle = "rgba(255,255,255,0.15)";
+        ctx.strokeStyle = "rgba(255,255,255,0.34)";
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.arc(cx, cy, 34 + (i % 3) * 10, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(16, 185, 129, 0.28)";
+        ctx.beginPath();
+        ctx.arc(cx + 6, cy - 4, 12, 0, Math.PI * 2);
+        ctx.fill();
+      }
+    } else if (th.id === "earth") {
+      // Layered mountain strata, ringed planets & seismic waves
+      for (let i = 0; i < 5; i++) {
+        const px = ((i * 290 - cam * 0.14) % (W + 290) + (W + 290)) % (W + 290) - 80;
+        const py = 120 + (i % 2) * 65;
+        ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+        ctx.beginPath();
+        ctx.arc(px, py, 26 + (i % 3) * 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.strokeStyle = "rgba(253, 224, 71, 0.35)";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        ctx.ellipse(px, py, 48, 12, -0.2, 0, Math.PI * 2);
+        ctx.stroke();
+      }
+      // Rolling geological strata silhouettes
+      ctx.fillStyle = "rgba(15, 23, 42, 0.16)";
+      ctx.beginPath();
+      ctx.moveTo(0, H);
+      for (let x = 0; x <= W; x += 40) {
+        const y = H - 120 - Math.sin((x + cam * 0.28) * 0.008) * 55;
+        ctx.lineTo(x, y);
+      }
+      ctx.lineTo(W, H);
+      ctx.closePath();
+      ctx.fill();
+    } else if (th.id === "foodlabel") {
+      // Bright supermarket awnings & floating nutrition cards
+      for (let i = 0; i < 6; i++) {
+        const ax = ((i * 240 - cam * 0.2) % (W + 240) + (W + 240)) % (W + 240) - 60;
+        const ay = 105 + (i % 2) * 85 + Math.sin(t * 1.2 + i) * 8;
+        ctx.fillStyle = "rgba(255,255,255,0.22)";
+        ctx.strokeStyle = "rgba(255,255,255,0.4)";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(ax, ay, 82, 50, 14);
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "rgba(15,23,42,0.55)";
+        ctx.font = '800 13px "Prompt", sans-serif';
+        ctx.textAlign = "center";
+        ctx.fillText(["kcal", "Sugar", "Sodium", "%DV", "BBF", "EXP"][i % 6], ax + 41, ay + 30);
+      }
+    }
+    ctx.restore();
+
+    // Layer 3 (Near): Floating thematic symbols
+    const syms = th.symbols || [th.orbEmoji, th.coinEmoji];
+    ctx.save();
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    for (let i = 0; i < 12; i++) {
+      const fx = ((i * 175 - cam * 0.35 + t * 14) % (W + 120) + (W + 120)) % (W + 120) - 60;
+      const fy = 80 + ((i * 73) % (H - 180)) + Math.sin(t * 1.4 + i) * 12;
+      ctx.globalAlpha = 0.26;
+      ctx.font = "22px serif";
+      ctx.fillText(syms[i % syms.length], fx, fy);
+    }
+    ctx.restore();
+    ctx.restore();
+    return;
+  }
 
   if (l.biome === "bone") {
     // --- LEVEL 1: BONE BRIDGE (Skeletal Cathedral & Sunlit Cavern) ---
@@ -2596,7 +2811,7 @@ function drawHUD(now) {
 
   // Level Bio-Orbs
   ctx.fillStyle = "#5eead4";
-  ctx.fillText(`🧬 ${collected}/${state.bioOrbs.length}`, 196, 40);
+  ctx.fillText(`${getTheme().orbEmoji} ${collected}/${state.bioOrbs.length}`, 196, 40);
 
   // Streak
   ctx.fillStyle = state.streak >= 3 ? "#fb923c" : "#e2e8f0";
@@ -2760,79 +2975,80 @@ function draw(now) {
     ctx.restore();
   });
 
-  // ATP Energy Orbs (+15)
+  // Small Theme Orbs (+15)
+  const th = getTheme();
   state.atps.forEach((a) => {
     if (a.taken) return;
     const bob = Math.sin(now / 220 + a.phase) * 4;
     ctx.save();
     ctx.translate(a.x, a.y + bob);
-    ctx.fillStyle = "rgba(250, 204, 21, 0.28)";
+    ctx.fillStyle = th.coinColor + "48";
     ctx.beginPath();
-    ctx.arc(0, 0, 14, 0, Math.PI * 2);
+    ctx.arc(0, 0, 15, 0, Math.PI * 2);
     ctx.fill();
-    ctx.fillStyle = "#facc15";
+    ctx.fillStyle = th.coinColor;
     ctx.beginPath();
-    ctx.arc(0, 0, 8, 0, Math.PI * 2);
+    ctx.arc(0, 0, 9.5, 0, Math.PI * 2);
     ctx.fill();
     ctx.fillStyle = "#ffffff";
-    ctx.font = "bold 10px Prompt";
+    ctx.font = "bold 12px serif";
     ctx.textAlign = "center";
-    ctx.fillText("⚡", 0, 3.5);
+    ctx.fillText(th.coinEmoji, 0, 4.5);
     ctx.restore();
   });
 
-  // Bonus Bio-Crystals (+40)
+  // Bonus Theme Crystals (+40)
   state.bonusCrystals.forEach((b) => {
     if (b.taken) return;
     const bob = Math.sin(now / 200 + b.phase) * 5;
     ctx.save();
     ctx.translate(b.x, b.y + bob);
     ctx.globalAlpha = 0.28 + 0.16 * Math.sin(now / 150 + b.phase);
-    ctx.fillStyle = "#34d399";
+    ctx.fillStyle = th.bonusColor;
     ctx.beginPath();
     ctx.arc(0, 0, 20, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
     ctx.font = "24px serif";
     ctx.textAlign = "center";
-    ctx.fillText("💎", 0, 8);
+    ctx.fillText(th.bonusEmoji, 0, 8);
     ctx.fillStyle = "#6ee7b7";
     ctx.font = 'bold 10px "Prompt", sans-serif';
     ctx.fillText("+40", 0, -14);
     ctx.restore();
   });
 
-  // Penalty Toxin Orbs (-25)
+  // Penalty Theme Hazard Orbs (-25)
   state.toxinOrbs.forEach((tx) => {
     if (tx.taken) return;
     const bob = Math.sin(now / 240 + tx.phase) * 3.5;
     ctx.save();
     ctx.translate(tx.x, tx.y + bob);
     ctx.globalAlpha = 0.26 + 0.18 * Math.sin(now / 140 + tx.phase);
-    ctx.fillStyle = "#84cc16";
+    ctx.fillStyle = th.hazardColor;
     ctx.beginPath();
     ctx.arc(0, 0, 18, 0, Math.PI * 2);
     ctx.fill();
     ctx.globalAlpha = 1;
-    ctx.strokeStyle = "#bef264";
+    ctx.strokeStyle = "#fca5a5";
     ctx.lineWidth = 2;
     ctx.beginPath();
     ctx.arc(0, 0, 14, 0, Math.PI * 2);
     ctx.stroke();
-    ctx.fillStyle = "#1a2e05";
+    ctx.fillStyle = "#450a0a";
     ctx.beginPath();
     ctx.arc(0, 0, 13, 0, Math.PI * 2);
     ctx.fill();
     ctx.font = "18px serif";
     ctx.textAlign = "center";
-    ctx.fillText("☠️", 0, 6);
+    ctx.fillText(th.hazardEmoji, 0, 6);
     ctx.fillStyle = "#fca5a5";
     ctx.font = 'bold 10px "Prompt", sans-serif';
     ctx.fillText("-25", 0, -16);
     ctx.restore();
   });
 
-  // Bio-Orbs (Quiz Triggers)
+  // Question Orbs (Quiz Triggers)
   state.bioOrbs.forEach((orb, idx) => {
     if (orb.taken) return;
     const bob = Math.sin(now / 250 + idx) * 5;
@@ -2841,7 +3057,7 @@ function draw(now) {
 
     // Outer pulsing halo
     ctx.globalAlpha = 0.25 + 0.15 * Math.sin(now / 180 + idx);
-    ctx.fillStyle = "#2dd4bf";
+    ctx.fillStyle = th.orbColor;
     ctx.beginPath();
     ctx.arc(0, 0, 26, 0, Math.PI * 2);
     ctx.fill();
@@ -2850,8 +3066,8 @@ function draw(now) {
     ctx.globalAlpha = 1;
     const orbGrad = ctx.createRadialGradient(-4, -4, 3, 0, 0, 18);
     orbGrad.addColorStop(0, "#ffffff");
-    orbGrad.addColorStop(0.4, "#2dd4bf");
-    orbGrad.addColorStop(1, "#0f766e");
+    orbGrad.addColorStop(0.45, th.orbColor);
+    orbGrad.addColorStop(1, th.orbDark || "#0f766e");
     ctx.fillStyle = orbGrad;
     ctx.beginPath();
     ctx.arc(0, 0, 18, 0, Math.PI * 2);

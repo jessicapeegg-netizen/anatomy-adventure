@@ -1,5 +1,45 @@
 // Gracias: โครงสร้างโลก 3.0 — 50 Verified M.4 Earth & Space Science Questions (incl. all 20 original Gracias questions), 5 Levels, SVG Diagrams, Codex & Achievements
 
+const GAME_THEME = {
+  "id": "earth",
+  "startColors": [
+    "#082f49",
+    "#1e1b4b",
+    "#431407",
+    "#450a0a"
+  ],
+  "symbols": [
+    "🌍",
+    "🌋",
+    "📡",
+    "🧲",
+    "☄️",
+    "💎"
+  ],
+  "orbEmoji": "🌍",
+  "orbName": "Geo-Orb",
+  "orbColor": "#38bdf8",
+  "orbDark": "#0369a1",
+  "orbHex": 8246268,
+  "orbEmissive": 165063,
+  "orbBadgeBg": "rgba(3, 105, 161, 0.92)",
+  "coinEmoji": "☄️",
+  "coinLabel": "แร่ธาตุ",
+  "coinColor": "#fbbf24",
+  "coinHex": 16498468,
+  "bonusEmoji": "💎",
+  "bonusLabel": "เพชรธรณี",
+  "bonusColor": "#34d399",
+  "bonusHex": 3462041,
+  "bonusBadgeBg": "rgba(5, 150, 105, 0.92)",
+  "hazardEmoji": "🌋",
+  "hazardLabel": "ลาวาพิษ",
+  "hazardColor": "#f97316",
+  "hazardHex": 15357964,
+  "hazardBadgeBg": "rgba(154, 52, 18, 0.92)",
+  "enemyLabel": "หินหลอม"
+};
+
 const QUESTIONS_PER_LEVEL = 5;
 const TOTAL_RUN_QUESTIONS = 25;
 

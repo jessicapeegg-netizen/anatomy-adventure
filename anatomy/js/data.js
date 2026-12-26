@@ -1,5 +1,45 @@
 // Anatomy Adventure 2.0: 50 Verified M.4 Biology & Anatomy Questions, 4 Biomes, Characters
 
+const GAME_THEME = {
+  "id": "anatomy",
+  "startColors": [
+    "#0b2239",
+    "#1c1934",
+    "#0b2b3c",
+    "#2a0b1d"
+  ],
+  "symbols": [
+    "🧬",
+    "🦴",
+    "💪",
+    "🫁",
+    "🧠",
+    "❤️"
+  ],
+  "orbEmoji": "🧬",
+  "orbName": "Bio-Orb",
+  "orbColor": "#2dd4bf",
+  "orbDark": "#0f766e",
+  "orbHex": 6220500,
+  "orbEmissive": 889992,
+  "orbBadgeBg": "rgba(13, 148, 136, 0.92)",
+  "coinEmoji": "⚡",
+  "coinLabel": "ATP",
+  "coinColor": "#facc15",
+  "coinHex": 16436245,
+  "bonusEmoji": "💎",
+  "bonusLabel": "คริสตัล",
+  "bonusColor": "#34d399",
+  "bonusHex": 3462041,
+  "bonusBadgeBg": "rgba(5, 150, 105, 0.92)",
+  "hazardEmoji": "☠️",
+  "hazardLabel": "สารพิษ",
+  "hazardColor": "#84cc16",
+  "hazardHex": 8702998,
+  "hazardBadgeBg": "rgba(153, 27, 27, 0.92)",
+  "enemyLabel": "เชื้อโรค"
+};
+
 const QUESTIONS_PER_LEVEL = 5;
 const TOTAL_RUN_QUESTIONS = 25;
 

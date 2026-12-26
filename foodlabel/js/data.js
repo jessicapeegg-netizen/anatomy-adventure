@@ -1,5 +1,45 @@
 // ตัวกลมผจญภัย: Food Label Quest 3.0 — 50 Verified English Food Label Questions (incl. all 20 original questions), 5 Levels, SVG Diagrams, Codex & Achievements
 
+const GAME_THEME = {
+  "id": "foodlabel",
+  "startColors": [
+    "#134e4a",
+    "#0f766e",
+    "#7c2d12",
+    "#881337"
+  ],
+  "symbols": [
+    "🏷️",
+    "🥗",
+    "🍎",
+    "🥛",
+    "%DV",
+    "kcal"
+  ],
+  "orbEmoji": "🏷️",
+  "orbName": "Label-Orb",
+  "orbColor": "#fb7185",
+  "orbDark": "#be123c",
+  "orbHex": 16622767,
+  "orbEmissive": 14753096,
+  "orbBadgeBg": "rgba(190, 18, 60, 0.92)",
+  "coinEmoji": "🍎",
+  "coinLabel": "วิตามิน",
+  "coinColor": "#facc15",
+  "coinHex": 16436245,
+  "bonusEmoji": "🥗",
+  "bonusLabel": "โภชนาการดี",
+  "bonusColor": "#4ade80",
+  "bonusHex": 4906624,
+  "bonusBadgeBg": "rgba(21, 128, 61, 0.92)",
+  "hazardEmoji": "🍬",
+  "hazardLabel": "น้ำตาลเกิน",
+  "hazardColor": "#f43f5e",
+  "hazardHex": 16007006,
+  "hazardBadgeBg": "rgba(159, 18, 57, 0.92)",
+  "enemyLabel": "ไขมันทรานส์"
+};
+
 const QUESTIONS_PER_LEVEL = 5;
 const TOTAL_RUN_QUESTIONS = 25;
 

@@ -1,5 +1,45 @@
 // Cell Quest: ภารกิจพิชิตเซลล์ 3.0 — 50 Verified M.4 Cell Biology Questions (incl. all 20 original Cell Quest questions), 5 Levels, SVG Diagrams, Codex & Achievements
 
+const GAME_THEME = {
+  "id": "cell",
+  "startColors": [
+    "#052e16",
+    "#064e3b",
+    "#0c4a6e",
+    "#1e1b4b"
+  ],
+  "symbols": [
+    "🔬",
+    "🧬",
+    "🧫",
+    "💧",
+    "🌿",
+    "⚡"
+  ],
+  "orbEmoji": "🔬",
+  "orbName": "Cell-Orb",
+  "orbColor": "#34d399",
+  "orbDark": "#047857",
+  "orbHex": 7268279,
+  "orbEmissive": 366185,
+  "orbBadgeBg": "rgba(4, 120, 87, 0.92)",
+  "coinEmoji": "⚡",
+  "coinLabel": "ATP",
+  "coinColor": "#facc15",
+  "coinHex": 16436245,
+  "bonusEmoji": "💎",
+  "bonusLabel": "คลอโรฟิลล์",
+  "bonusColor": "#4ade80",
+  "bonusHex": 4906624,
+  "bonusBadgeBg": "rgba(21, 128, 61, 0.92)",
+  "hazardEmoji": "🦠",
+  "hazardLabel": "ไวรัสพิษ",
+  "hazardColor": "#a3e635",
+  "hazardHex": 8702998,
+  "hazardBadgeBg": "rgba(153, 27, 27, 0.92)",
+  "enemyLabel": "ไวรัส"
+};
+
 const QUESTIONS_PER_LEVEL = 5;
 const TOTAL_RUN_QUESTIONS = 25;
 

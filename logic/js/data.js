@@ -1,5 +1,47 @@
 // ตรรกศาสตร์น่ารู้: Logic Quest 3.0 — 50 Verified M.4 Logic Questions, 5 Levels, SVG Diagrams, Codex & Achievements
 
+const GAME_THEME = {
+  "id": "logic",
+  "startColors": [
+    "#1e1b4b",
+    "#3b0764",
+    "#172554",
+    "#4a044e"
+  ],
+  "symbols": [
+    "∧",
+    "∨",
+    "→",
+    "↔",
+    "¬",
+    "∀x",
+    "∃x",
+    "🧩"
+  ],
+  "orbEmoji": "🧩",
+  "orbName": "Logic-Orb",
+  "orbColor": "#c084fc",
+  "orbDark": "#6d28d9",
+  "orbHex": 14202110,
+  "orbEmissive": 8141549,
+  "orbBadgeBg": "rgba(109, 40, 217, 0.92)",
+  "coinEmoji": "💡",
+  "coinLabel": "ค่าความจริง",
+  "coinColor": "#fde047",
+  "coinHex": 16638023,
+  "bonusEmoji": "💎",
+  "bonusLabel": "สัจนิรันดร์",
+  "bonusColor": "#22d3ee",
+  "bonusHex": 2282478,
+  "bonusBadgeBg": "rgba(8, 145, 178, 0.92)",
+  "hazardEmoji": "❌",
+  "hazardLabel": "ข้อขัดแย้ง",
+  "hazardColor": "#fb7185",
+  "hazardHex": 14753096,
+  "hazardBadgeBg": "rgba(159, 18, 57, 0.92)",
+  "enemyLabel": "บั๊กตรรกะ"
+};
+
 const QUESTIONS_PER_LEVEL = 5;
 const TOTAL_RUN_QUESTIONS = 25;
 

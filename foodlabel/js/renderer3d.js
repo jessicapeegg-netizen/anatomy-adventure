@@ -640,8 +640,64 @@ const Renderer3D = (() => {
     particlePoints = new THREE.Points(pGeo, pMat);
     bgGroup.add(particlePoints);
 
-    // Grand Architectural 3D Landmarks per Biome
+    const th = typeof GAME_THEME !== "undefined" ? GAME_THEME : { id: "anatomy" };
+    // Grand Architectural 3D Landmarks per Game Theme & Biome
     for (let i = 0; i < 20; i++) {
+      if (th.id && th.id !== "anatomy") {
+        const syms = th.symbols || ["✨", "⭐"];
+        const symSprite = makeEmojiSprite(syms[i % syms.length], 1.15);
+        symSprite.position.set(i * 4.4 - 1, 3.6 + (i % 3) * 1.4, -7.2 - (i % 3) * 2.2);
+        bgGroup.add(symSprite);
+        bgObjects.push({ mesh: symSprite, baseY: symSprite.position.y, phase: i * 0.7, kind: "bubble" });
+
+        if (th.id === "trigonometry") {
+          // 3D Geometric Cones / Pyramids & Unit Circle Rings
+          const ring = new THREE.Mesh(
+            new THREE.TorusGeometry(2.1 + (i % 2) * 0.7, 0.08, 10, 28),
+            new THREE.MeshStandardMaterial({ color: 0xfde047, emissive: 0xd97706, emissiveIntensity: 0.45, metalness: 0.5, roughness: 0.2 })
+          );
+          ring.position.set(i * 4.6, 2.2 + (i % 2) * 1.4, -9.5 - (i % 2) * 2.5);
+          bgGroup.add(ring);
+          bgObjects.push({ mesh: ring, baseY: ring.position.y, phase: i * 0.6, kind: "rbc" });
+        } else if (th.id === "logic") {
+          // 3D Neon Logic Cubes & Glowing Rings
+          const gate = new THREE.Mesh(
+            new THREE.OctahedronGeometry(1.15, 0),
+            new THREE.MeshStandardMaterial({ color: 0xa855f7, emissive: 0x6d28d9, emissiveIntensity: 0.55, metalness: 0.4, roughness: 0.25 })
+          );
+          gate.position.set(i * 4.5, 2.5 + (i % 3) * 1.1, -9.0 - (i % 2) * 2.5);
+          bgGroup.add(gate);
+          bgObjects.push({ mesh: gate, baseY: gate.position.y, phase: i * 0.8, kind: "rbc" });
+        } else if (th.id === "cell") {
+          // Translucent 3D Cell Membrane Spheres & Organelles
+          const cell = new THREE.Mesh(
+            new THREE.SphereGeometry(1.4 + (i % 3) * 0.4, 18, 18),
+            new THREE.MeshStandardMaterial({ color: 0x34d399, emissive: 0x059669, emissiveIntensity: 0.25, transparent: true, opacity: 0.36, roughness: 0.1 })
+          );
+          cell.position.set(i * 4.4, 2.2 + (i % 3) * 1.2, -8.5 - (i % 2) * 2.5);
+          bgGroup.add(cell);
+          bgObjects.push({ mesh: cell, baseY: cell.position.y, phase: i * 0.5, kind: "bubble" });
+        } else if (th.id === "earth") {
+          // 3D Ringed Planets & Volcanic Cones
+          const planet = new THREE.Mesh(
+            new THREE.SphereGeometry(1.25 + (i % 2) * 0.45, 18, 18),
+            new THREE.MeshStandardMaterial({ color: i % 2 ? 0x38bdf8 : 0xf97316, emissive: i % 2 ? 0x0284c7 : 0x9a3412, emissiveIntensity: 0.3, roughness: 0.45 })
+          );
+          planet.position.set(i * 4.8, 3.0 + (i % 3) * 1.1, -10.0 - (i % 2) * 2.5);
+          bgGroup.add(planet);
+          bgObjects.push({ mesh: planet, baseY: planet.position.y, phase: i * 0.6, kind: "rbc" });
+        } else if (th.id === "foodlabel") {
+          // Colorful 3D Nutrition Pillars & Fresh Market Orbs
+          const pillar = new THREE.Mesh(
+            new THREE.CylinderGeometry(0.45, 0.5, 6.2, 14),
+            new THREE.MeshStandardMaterial({ color: i % 2 ? 0xfb7185 : 0x34d399, roughness: 0.4, metalness: 0.15 })
+          );
+          pillar.position.set(i * 4.8, 2.0, -9.2 - (i % 2) * 2);
+          bgGroup.add(pillar);
+          bgObjects.push({ mesh: pillar, baseY: pillar.position.y, phase: i * 0.4, kind: "static" });
+        }
+        continue;
+      }
       if (biome === "bone") {
         // Monumental Ribcage Cathedral Arches + Vertebrae Pillars
         const arch = new THREE.Mesh(
@@ -842,14 +898,28 @@ const Renderer3D = (() => {
       return grp;
     });
 
-    // Bio-Orbs (Double-Ring Glowing Energy Core + matching "?" badge)
+    const th = typeof GAME_THEME !== "undefined" ? GAME_THEME : {};
+    const orbEmoji = th.orbEmoji || "🧬";
+    const orbHex = th.orbHex || 0x5eead4;
+    const orbEmissive = th.orbEmissive || 0x0d9488;
+    const orbBadgeBg = th.orbBadgeBg || "rgba(13, 148, 136, 0.92)";
+    const coinEmoji = th.coinEmoji || "⚡";
+    const coinHex = th.coinHex || 0xfacc15;
+    const bonusEmoji = th.bonusEmoji || "💎";
+    const bonusHex = th.bonusHex || 0x34d399;
+    const bonusBadgeBg = th.bonusBadgeBg || "rgba(5, 150, 105, 0.92)";
+    const hazardEmoji = th.hazardEmoji || "☠️";
+    const hazardHex = th.hazardHex || 0x84cc16;
+    const hazardBadgeBg = th.hazardBadgeBg || "rgba(153, 27, 27, 0.92)";
+
+    // Question Orbs (Double-Ring Glowing Energy Core + matching thematic badge)
     orbMeshes = state.bioOrbs.map(() => {
       const g = new THREE.Group();
       const core = new THREE.Mesh(
         new THREE.IcosahedronGeometry(0.32, 1),
         new THREE.MeshStandardMaterial({
-          color: 0x5eead4,
-          emissive: 0x0d9488,
+          color: orbHex,
+          emissive: orbEmissive,
           emissiveIntensity: 1.0,
           roughness: 0.1,
           metalness: 0.35
@@ -864,40 +934,40 @@ const Renderer3D = (() => {
         new THREE.MeshBasicMaterial({ color: 0xfde047 })
       );
       r2.rotation.x = Math.PI / 2;
-      const tag = makeBadgeSprite("🧬 ?", "rgba(13, 148, 136, 0.92)", "#ffffff", 0.72, 0.36);
+      const tag = makeBadgeSprite(`${orbEmoji} ?`, orbBadgeBg, "#ffffff", 0.72, 0.36);
       tag.position.set(0, 0.74, 0.1);
       g.add(core, r1, r2, tag);
       levelGroup.add(g);
       return g;
     });
 
-    // ATP Orbs (+15) with matching ⚡ icon
+    // Small Collectibles (+15) with matching thematic icon
     atpMeshes = state.atps.map(() => {
       const g = new THREE.Group();
       const m = new THREE.Mesh(
         new THREE.DodecahedronGeometry(0.18, 0),
         new THREE.MeshStandardMaterial({
-          color: 0xfacc15,
+          color: coinHex,
           emissive: 0xd97706,
           emissiveIntensity: 0.75,
           metalness: 0.55,
           roughness: 0.18
         })
       );
-      const icon = makeEmojiSprite("⚡", 0.36);
-      icon.position.set(0, 0.34, 0.1);
+      const icon = makeEmojiSprite(coinEmoji, 0.38);
+      icon.position.set(0, 0.36, 0.1);
       g.add(m, icon);
       levelGroup.add(g);
       return g;
     });
 
-    // Bonus Crystals (+40) with matching 💎 +40 badge
+    // Bonus Crystals (+40) with matching thematic badge
     crystalMeshes = state.bonusCrystals.map(() => {
       const g = new THREE.Group();
       const main = new THREE.Mesh(
         new THREE.OctahedronGeometry(0.32, 0),
         new THREE.MeshStandardMaterial({
-          color: 0x34d399,
+          color: bonusHex,
           emissive: 0x059669,
           emissiveIntensity: 0.95,
           metalness: 0.6,
@@ -908,22 +978,22 @@ const Renderer3D = (() => {
         new THREE.TorusGeometry(0.42, 0.025, 8, 22),
         new THREE.MeshBasicMaterial({ color: 0xa7f3d0 })
       );
-      const tag = makeBadgeSprite("💎 +40", "rgba(5, 150, 105, 0.92)", "#ecfdf5", 0.86, 0.38);
+      const tag = makeBadgeSprite(`${bonusEmoji} +40`, bonusBadgeBg, "#ecfdf5", 0.86, 0.38);
       tag.position.set(0, 0.66, 0.1);
       g.add(main, ring, tag);
       levelGroup.add(g);
       return g;
     });
 
-    // Toxin Orbs (-25) with matching ☠️ -25 warning badge
+    // Penalty Hazard Orbs (-25) with matching thematic warning badge
     toxinMeshes = state.toxinOrbs.map(() => {
       const g = new THREE.Group();
       const s = new THREE.Mesh(
         new THREE.SphereGeometry(0.25, 16, 16),
         new THREE.MeshStandardMaterial({
-          color: 0x84cc16,
-          emissive: 0x365314,
-          emissiveIntensity: 0.85,
+          color: hazardHex,
+          emissive: 0x7f1d1d,
+          emissiveIntensity: 0.75,
           roughness: 0.25
         })
       );
@@ -931,7 +1001,7 @@ const Renderer3D = (() => {
         new THREE.TorusGeometry(0.36, 0.04, 8, 22),
         new THREE.MeshBasicMaterial({ color: 0xf87171 })
       );
-      const tag = makeBadgeSprite("☠️ -25", "rgba(153, 27, 27, 0.92)", "#fef08a", 0.86, 0.38);
+      const tag = makeBadgeSprite(`${hazardEmoji} -25`, hazardBadgeBg, "#fef08a", 0.86, 0.38);
       tag.position.set(0, 0.6, 0.1);
       g.add(s, ring, tag);
       levelGroup.add(g);
