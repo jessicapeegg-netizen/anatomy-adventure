@@ -1264,7 +1264,7 @@ function initLevel() {
   frame.classList.add("level-pulse");
 
   if (charDef.startShield > 0) {
-    showFeedback("🔬 สกิลนักวิทย์: เริ่มด่านพร้อมโล่ป้องกัน 🛡️");
+    showFeedback(`${charDef.mark} สกิล${charDef.name}: เริ่มด่านพร้อมโล่ป้องกัน 🛡️`);
   }
 
   loopStart();
