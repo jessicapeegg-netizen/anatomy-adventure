@@ -27,7 +27,7 @@ const HEADERS = [
 ];
 
 function getSheet_(name) {
-  const safeName = ["Scores", "TrigScores", "LogicScores", "CellScores"].includes(name) ? name : DEFAULT_SHEET;
+  const safeName = ["Scores", "TrigScores", "LogicScores", "CellScores", "EarthScores"].includes(name) ? name : DEFAULT_SHEET;
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sheet = ss.getSheetByName(safeName);
   if (!sheet) {
@@ -58,7 +58,9 @@ function doGet(e) {
             ? "LogicQuestions"
             : sheetName === "CellScores"
               ? "CellQuestions"
-              : "Questions");
+              : sheetName === "EarthScores"
+                ? "EarthQuestions"
+                : "Questions");
       const ss = SpreadsheetApp.getActiveSpreadsheet();
       const qSheet = ss.getSheetByName(qTab);
       if (!qSheet) return jsonResponse_({ ok: true, questions: [] });

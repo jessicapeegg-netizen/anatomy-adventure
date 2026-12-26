@@ -1,0 +1,16 @@
+{
+  "name": "Gracias: โครงสร้างโลก 3.0",
+  "short_name": "Gracias โครงสร้างโลก",
+  "description": "เกมผจญภัยวิทยาศาสตร์โลกและอวกาศ ม.4 เรื่องโครงสร้างโลก 5 ด่าน 3D / 2D พร้อมคลังโจทย์ 50 ข้อและแผนภาพ SVG",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#061522",
+  "theme_color": "#0284c7",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
