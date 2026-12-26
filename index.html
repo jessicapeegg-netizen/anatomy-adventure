@@ -161,6 +161,15 @@
       border-color: #0284c7;
       box-shadow: 0 18px 40px rgba(2, 132, 199, 0.22);
     }
+    .card-food {
+      border: 2px solid #fecdd3;
+      box-shadow: 0 10px 28px rgba(225, 29, 72, 0.1);
+    }
+    .card-food::before { background: linear-gradient(90deg, #f43f5e, #fb923c); }
+    .card-food:hover {
+      border-color: #e11d48;
+      box-shadow: 0 18px 40px rgba(225, 29, 72, 0.22);
+    }
     .play-cta {
       display: inline-flex;
       align-items: center;
@@ -179,6 +188,7 @@
     .cta-logic { background: linear-gradient(135deg, #8b5cf6, #6366f1); box-shadow: 0 4px 0 #4c1d95; }
     .cta-cell { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 0 #065f46; }
     .cta-earth { background: linear-gradient(135deg, #0284c7, #ea580c); box-shadow: 0 4px 0 #075985; }
+    .cta-food { background: linear-gradient(135deg, #e11d48, #f97316); box-shadow: 0 4px 0 #9f1239; }
     .tag {
       display: inline-flex;
       align-items: center;
@@ -196,6 +206,7 @@
     .subject-pill-logic { background: #f3e8ff; color: #6d28d9; border-color: #e9d5ff; }
     .subject-pill-cell { background: #d1fae5; color: #047857; border-color: #a7f3d0; }
     .subject-pill-earth { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
+    .subject-pill-food { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
   </style>
 </head>
 <body>
@@ -211,7 +222,7 @@
               🎓 STEM LEARNING ARCADE • ม.4–5
             </span>
             <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800 border border-sky-200">
-              🌐 3D / 2D Interactive • 250+ ข้อสอบ
+              🌐 3D / 2D Interactive • 300+ ข้อสอบ
             </span>
           </div>
           <h1 class="brand hub-title mt-2 font-extrabold">Game Hub — ศูนย์รวมเกมการเรียนรู้</h1>
@@ -236,9 +247,9 @@
       <section class="mt-4 grid gap-3 lg:grid-cols-[1fr_auto] items-center rounded-2xl border border-slate-200 bg-slate-50/90 p-3.5">
         <div>
           <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
-            🎭 20 บทบาทนักผจญภัยเฉพาะวิชา (4 คลาสไม่ซ้ำกันในแต่ละเกม + คละสกิล 8 แบบ)
+            🎭 24 บทบาทนักผจญภัยเฉพาะวิชา (4 คลาสไม่ซ้ำกันในแต่ละเกม + คละสกิล 8 แบบ)
           </p>
-          <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-5">
+          <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
             <div class="role-chip">
               <span class="text-xl">🧬</span>
               <div>
@@ -274,18 +285,26 @@
                 <p class="text-[10px] font-semibold text-sky-700">เปลือกโลก • แผ่นดินไหว • ธรณีภาค • แก่นโลก</p>
               </div>
             </div>
+            <div class="role-chip">
+              <span class="text-xl">🏷️</span>
+              <div>
+                <p class="text-xs font-extrabold text-slate-900">ตัวกลมฉลาก</p>
+                <p class="text-[10px] font-semibold text-rose-700">นักสืบฉลาก • โภชนาการ • สุขภาพ • เชฟ</p>
+              </div>
+            </div>
           </div>
         </div>
 
         <div class="flex flex-wrap items-center gap-2 lg:flex-col lg:items-end">
           <div id="hubStatsBadge" class="rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-slate-700 border border-slate-200 shadow-xs">
-            📚 พร้อมเรียนรู้ครบ 5 เกม • 250 ข้อสอบ
+            📚 พร้อมเรียนรู้ครบ 6 เกม • 300 ข้อสอบ
           </div>
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="กรองรายวิชา">
-            <button type="button" class="filter-btn active" data-filter="all">ทั้งหมด (5)</button>
+            <button type="button" class="filter-btn active" data-filter="all">ทั้งหมด (6)</button>
             <button type="button" class="filter-btn" data-filter="bio">🧬 ชีววิทยา (2)</button>
             <button type="button" class="filter-btn" data-filter="math">📐 คณิตศาสตร์ (2)</button>
             <button type="button" class="filter-btn" data-filter="earth">🌍 โลกและอวกาศ (1)</button>
+            <button type="button" class="filter-btn" data-filter="eng">🇬🇧 ภาษาอังกฤษ (1)</button>
           </div>
         </div>
       </section>
@@ -471,6 +490,42 @@
             <span class="play-cta cta-earth">เข้าเรียน &amp; เล่น Gracias โครงสร้างโลก 🌍</span>
           </div>
         </a>
+
+        <!-- Game 6: ตัวกลมผจญภัย Food Label Quest 3.0 -->
+        <a href="./foodlabel/index.html" class="game-card card-food" data-subject="eng">
+          <div>
+            <div class="flex items-center justify-between gap-2">
+              <span class="tag subject-pill-food">🇬🇧 ภาษาอังกฤษ • อ่านฉลากอาหาร</span>
+              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
+            </div>
+
+            <div class="mt-3.5 flex items-center gap-3.5">
+              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-rose-50 border border-rose-200 text-3xl">
+                🏷️
+              </div>
+              <div>
+                <h2 class="brand text-2xl font-extrabold text-slate-900">ตัวกลมผจญภัย • Food Label</h2>
+                <p class="text-xs font-bold text-rose-700">อ่านฉลากอาหารภาษาอังกฤษ • คลัง 50 ข้อ</p>
+              </div>
+            </div>
+
+            <p class="mt-3 text-sm leading-relaxed text-slate-600">
+              ฝึกอ่าน Nutrition Facts, Ingredients, Allergen Warning, Best Before vs EXP และการคำนวณหน่วยบริโภคทั้งซอง ปราบบอส Sugar Monster พร้อมแผนภาพ SVG
+            </p>
+
+            <div class="mt-3.5 flex flex-wrap gap-1.5">
+              <span class="tag">🏷️ คำศัพท์ฉลาก</span>
+              <span class="tag">🥗 Nutrition Facts</span>
+              <span class="tag">⚠️ Allergens</span>
+              <span class="tag">📅 BBF / EXP</span>
+              <span class="tag">👑 บอส Sugar Monster</span>
+            </div>
+          </div>
+
+          <div class="mt-5">
+            <span class="play-cta cta-food">เข้าเรียน &amp; เล่น ตัวกลมผจญภัย 🏷️</span>
+          </div>
+        </a>
       </div>
 
       <!-- Classroom Benefits Footer -->
@@ -503,7 +558,8 @@
         "trig_quest_leaderboard_v1",
         "logic_quest_leaderboard_v1",
         "cell_quest_leaderboard_v1",
-        "earth_quest_leaderboard_v1"
+        "earth_quest_leaderboard_v1",
+        "foodlabel_quest_leaderboard_v1"
       ];
       let totalRuns = 0;
       let bestScore = 0;

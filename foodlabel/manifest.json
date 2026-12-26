@@ -1,0 +1,16 @@
+{
+  "name": "ตัวกลมผจญภัย: Food Label Quest 3.0",
+  "short_name": "Food Label Quest",
+  "description": "เกมภาษาอังกฤษอ่านฉลากอาหาร 5 ด่าน 3D / 2D พร้อมคลังโจทย์ 50 ข้อและแผนภาพ SVG",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#061522",
+  "theme_color": "#e11d48",
+  "icons": [
+    {
+      "src": "icons/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
+}
