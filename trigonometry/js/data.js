@@ -70,9 +70,9 @@ const QUESTION_BANK = [
 
 const CHARACTERS = {
   "explorer": {
-    "name": "นักสำรวจความรู้",
-    "roleTag": "KNOWLEDGE EXPLORER",
-    "mark": "🧭",
+    "name": "นักไต่สามเหลี่ยม",
+    "roleTag": "TRIG CLIMBER",
+    "mark": "📐",
     "color": "#059669",
     "accent": "#34d399",
     "glow": "#10b981",
@@ -111,9 +111,9 @@ const CHARACTERS = {
     "startShield": 0
   },
   "scientist": {
-    "name": "นักวิทยาศาสตร์",
-    "roleTag": "LAB SCIENTIST",
-    "mark": "🔬",
+    "name": "ปราชญ์วงกลม",
+    "roleTag": "UNIT CIRCLE SAGE",
+    "mark": "⭕",
     "color": "#0284c7",
     "accent": "#38bdf8",
     "glow": "#22d3ee",
@@ -153,8 +153,8 @@ const CHARACTERS = {
     "speedBonusSec": 14
   },
   "hero": {
-    "name": "อัศวินวิชาการ",
-    "roleTag": "ACADEMIC KNIGHT",
+    "name": "อัศวินไซน์คอส",
+    "roleTag": "SINE STRIKER",
     "mark": "⚡",
     "color": "#2563eb",
     "accent": "#facc15",
@@ -194,9 +194,9 @@ const CHARACTERS = {
     "startShield": 0
   },
   "wizard": {
-    "name": "ปราชญ์จอมเวท",
-    "roleTag": "GRAND SCHOLAR",
-    "mark": "🧙‍♂️",
+    "name": "จอมเวทเรเดียน",
+    "roleTag": "RADIAN WIZARD",
+    "mark": "🌀",
     "color": "#6d28d9",
     "accent": "#fbbf24",
     "glow": "#c084fc",

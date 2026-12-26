@@ -105,9 +105,9 @@ function buildRandomRunQuestions(extraQuestions = []) {
 // 4 Cell Biology Adventurer Classes with Matching Hats (including classic Cell Quest animal hats!)
 const CHARACTERS = {
   "explorer": {
-    "name": "นักสำรวจความรู้",
-    "roleTag": "KNOWLEDGE EXPLORER",
-    "mark": "🧭",
+    "name": "นักท่องออสโมซิส",
+    "roleTag": "OSMOSIS RUNNER",
+    "mark": "💧",
     "color": "#059669",
     "accent": "#34d399",
     "glow": "#10b981",
@@ -146,9 +146,9 @@ const CHARACTERS = {
     "startShield": 0
   },
   "scientist": {
-    "name": "นักวิทยาศาสตร์",
-    "roleTag": "LAB SCIENTIST",
-    "mark": "🔬",
+    "name": "นักวิจัยออร์แกเนลล์",
+    "roleTag": "ORGANELLE MEDIC",
+    "mark": "🧬",
     "color": "#0284c7",
     "accent": "#38bdf8",
     "glow": "#22d3ee",
@@ -188,9 +188,9 @@ const CHARACTERS = {
     "extraHeart": 0.5
   },
   "hero": {
-    "name": "อัศวินวิชาการ",
-    "roleTag": "ACADEMIC KNIGHT",
-    "mark": "⚡",
+    "name": "อัศวินเมมเบรน",
+    "roleTag": "MEMBRANE KNIGHT",
+    "mark": "🧫",
     "color": "#2563eb",
     "accent": "#facc15",
     "glow": "#60a5fa",
@@ -229,9 +229,9 @@ const CHARACTERS = {
     "startShield": 0
   },
   "wizard": {
-    "name": "ปราชญ์จอมเวท",
-    "roleTag": "GRAND SCHOLAR",
-    "mark": "🧙‍♂️",
+    "name": "จอมเวทไมโทคอนเดรีย",
+    "roleTag": "ATP WIZARD",
+    "mark": "⚡",
     "color": "#6d28d9",
     "accent": "#fbbf24",
     "glow": "#c084fc",

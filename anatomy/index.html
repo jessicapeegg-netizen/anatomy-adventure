@@ -56,11 +56,11 @@
           <!-- Col 1: Live Animated Adventurer Pedestal -->
           <aside class="adventurer-card flex flex-row lg:flex-col items-center justify-between gap-3 rounded-2xl p-3.5 text-left lg:text-center text-white">
             <div class="flex flex-col items-center">
-              <span id="previewRoleTag" class="role-tag-pill">KNOWLEDGE EXPLORER</span>
+              <span id="previewRoleTag" class="role-tag-pill">ANATOMY SCOUT</span>
               <div class="preview-stage-wrap preview-stage-compact mt-2">
                 <canvas id="previewCanvas" width="210" height="210" aria-label="ตัวอย่างตัวละครนักผจญภัย"></canvas>
               </div>
-              <p id="previewName" class="brand mt-1.5 text-lg font-bold text-white">นักสำรวจความรู้</p>
+              <p id="previewName" class="brand mt-1.5 text-lg font-bold text-white">นักสำรวจโครงร่าง</p>
               <p id="previewPlayerTag" class="text-[11px] font-medium text-teal-300">พร้อมออกผจญภัย!</p>
             </div>
 
@@ -115,23 +115,23 @@
               <p class="text-xs font-bold text-teal-200">เลือกบทบาทนักผจญภัย</p>
               <div id="characterChoices" class="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="เลือกตัวละคร">
                 <button class="choice-card selected" type="button" data-character="explorer" aria-pressed="true">
-                  <span class="block text-xl">🧭</span>
-                  <span class="mt-0.5 block text-xs font-extrabold text-white">นักสำรวจความรู้</span>
+                  <span class="block text-xl">🦴</span>
+                  <span class="mt-0.5 block text-xs font-extrabold text-white">นักสำรวจโครงร่าง</span>
                   <span class="perk-pill mt-1">วิ่งไว +10%</span>
                 </button>
                 <button class="choice-card" type="button" data-character="scientist" aria-pressed="false">
-                  <span class="block text-xl">🔬</span>
-                  <span class="mt-0.5 block text-xs font-extrabold text-white">นักวิทยาศาสตร์</span>
+                  <span class="block text-xl">🩺</span>
+                  <span class="mt-0.5 block text-xs font-extrabold text-white">แพทย์ภูมิคุ้มกัน</span>
                   <span class="perk-pill mt-1">เริ่มพร้อมโล่ 🛡️</span>
                 </button>
                 <button class="choice-card" type="button" data-character="hero" aria-pressed="false">
-                  <span class="block text-xl">⚡</span>
-                  <span class="mt-0.5 block text-xs font-extrabold text-white">อัศวินวิชาการ</span>
+                  <span class="block text-xl">💪</span>
+                  <span class="mt-0.5 block text-xs font-extrabold text-white">อัศวินกล้ามเนื้อ</span>
                   <span class="perk-pill mt-1">โดดสูง +7%</span>
                 </button>
                 <button class="choice-card" type="button" data-character="wizard" aria-pressed="false">
-                  <span class="block text-xl">🧙‍♂️</span>
-                  <span class="mt-0.5 block text-xs font-extrabold text-white">ปราชญ์จอมเวท</span>
+                  <span class="block text-xl">🧠</span>
+                  <span class="mt-0.5 block text-xs font-extrabold text-white">จอมเวทนิวรอน</span>
                   <span class="perk-pill mt-1">Dash ไว +35%</span>
                 </button>
               </div>
@@ -140,7 +140,7 @@
             <div class="mt-3">
               <div class="flex items-center justify-between gap-2">
                 <p class="text-xs font-bold text-teal-200">เลือก Emoji Hat ของคุณ</p>
-                <span id="hatMatchHint" class="text-[11px] font-semibold text-amber-300">คัดพิเศษสำหรับ นักสำรวจความรู้</span>
+                <span id="hatMatchHint" class="text-[11px] font-semibold text-amber-300">คัดพิเศษสำหรับ นักสำรวจโครงร่าง</span>
               </div>
               <div id="hatChoices" class="mt-1.5 flex flex-wrap gap-2" aria-label="เลือกหมวก Emoji"></div>
             </div>
@@ -548,7 +548,7 @@
               <li>• <strong>🏆 ปกติ:</strong> 3 หัวใจ แข่งเก็บคะแนนขึ้นลีก</li>
               <li>• <strong>📘 ฝึกซ้อม:</strong> หัวใจไม่ลด เหมาะอ่านทบทวนก่อนสอบ</li>
               <li>• <strong>⏱️ จับเวลา:</strong> แข่งทำเวลาผ่าน 5 ด่านให้เร็วที่สุด</li>
-              <li>• <strong>คลาส:</strong> 🧭 วิ่งไว +10% • 🔬 เริ่มพร้อมโล่ 🛡️ • ⚡ โดดสูง +7% • 🧙‍♂️ Dash ไว +35%</li>
+              <li>• <strong>คลาส:</strong> 🦴 นักสำรวจโครงร่าง (วิ่งไว +10%) • 🩺 แพทย์ภูมิคุ้มกัน (เริ่มพร้อมโล่ 🛡️) • 💪 อัศวินกล้ามเนื้อ (โดดสูง +7%) • 🧠 จอมเวทนิวรอน (Dash ไว +35%)</li>
               <li>• คำถามสุ่ม <strong>25 ข้อไม่ซ้ำ</strong> จากคลังชีววิทยา ม.4 กว่า 50+ ข้อทุกครั้งที่เริ่มใหม่!</li>
             </ul>
           </div>

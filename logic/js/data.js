@@ -68,9 +68,9 @@ const QUESTION_BANK = [
 
 const CHARACTERS = {
   "explorer": {
-    "name": "นักสำรวจความรู้",
-    "roleTag": "KNOWLEDGE EXPLORER",
-    "mark": "🧭",
+    "name": "นักสืบประพจน์",
+    "roleTag": "LOGIC DETECTIVE",
+    "mark": "🔍",
     "color": "#059669",
     "accent": "#34d399",
     "glow": "#10b981",
@@ -110,9 +110,9 @@ const CHARACTERS = {
     "crystalBonus": 1.5
   },
   "scientist": {
-    "name": "นักวิทยาศาสตร์",
-    "roleTag": "LAB SCIENTIST",
-    "mark": "🔬",
+    "name": "ตุลาการสมมูล",
+    "roleTag": "TRUTH ARBITER",
+    "mark": "⚖️",
     "color": "#0284c7",
     "accent": "#38bdf8",
     "glow": "#22d3ee",
@@ -152,9 +152,9 @@ const CHARACTERS = {
     "scoreBonusMul": 1.15
   },
   "hero": {
-    "name": "อัศวินวิชาการ",
-    "roleTag": "ACADEMIC KNIGHT",
-    "mark": "⚡",
+    "name": "อัศวินเหตุผล",
+    "roleTag": "REASON KNIGHT",
+    "mark": "🛡️",
     "color": "#2563eb",
     "accent": "#facc15",
     "glow": "#60a5fa",
@@ -193,9 +193,9 @@ const CHARACTERS = {
     "startShield": 1
   },
   "wizard": {
-    "name": "ปราชญ์จอมเวท",
-    "roleTag": "GRAND SCHOLAR",
-    "mark": "🧙‍♂️",
+    "name": "จอมเวทสัจนิรันดร์",
+    "roleTag": "TAUTOLOGY MAGE",
+    "mark": "✨",
     "color": "#6d28d9",
     "accent": "#fbbf24",
     "glow": "#c084fc",
