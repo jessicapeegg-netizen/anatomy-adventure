@@ -243,61 +243,16 @@
         </div>
       </header>
 
-      <!-- Unified 4 Scholar-Hero Roles Banner + Live Student Stats -->
-      <section class="mt-4 grid gap-3 lg:grid-cols-[1fr_auto] items-center rounded-2xl border border-slate-200 bg-slate-50/90 p-3.5">
-        <div>
-          <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
-            🎭 24 บทบาทนักผจญภัยเฉพาะวิชา (4 คลาสไม่ซ้ำกันในแต่ละเกม + คละสกิล 8 แบบ)
-          </p>
-          <div class="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-6">
-            <div class="role-chip">
-              <span class="text-xl">🧬</span>
-              <div>
-                <p class="text-xs font-extrabold text-slate-900">Anatomy</p>
-                <p class="text-[10px] font-semibold text-teal-700">โครงร่าง • แพทย์ • กล้ามเนื้อ • นิวรอน</p>
-              </div>
-            </div>
-            <div class="role-chip">
-              <span class="text-xl">📐</span>
-              <div>
-                <p class="text-xs font-extrabold text-slate-900">เทพนิกะ</p>
-                <p class="text-[10px] font-semibold text-amber-700">สามเหลี่ยม • วงกลม • ไซน์คอส • เรเดียน</p>
-              </div>
-            </div>
-            <div class="role-chip">
-              <span class="text-xl">🧩</span>
-              <div>
-                <p class="text-xs font-extrabold text-slate-900">ตรรกศาสตร์</p>
-                <p class="text-[10px] font-semibold text-violet-700">นักสืบ • ตุลาการ • อัศวิน • สัจนิรันดร์</p>
-              </div>
-            </div>
-            <div class="role-chip">
-              <span class="text-xl">🔬</span>
-              <div>
-                <p class="text-xs font-extrabold text-slate-900">Cell Quest</p>
-                <p class="text-[10px] font-semibold text-emerald-700">ออสโมซิส • ออร์แกเนลล์ • เมมเบรน • ATP</p>
-              </div>
-            </div>
-            <div class="role-chip">
-              <span class="text-xl">🌍</span>
-              <div>
-                <p class="text-xs font-extrabold text-slate-900">Gracias โลก</p>
-                <p class="text-[10px] font-semibold text-sky-700">เปลือกโลก • แผ่นดินไหว • ธรณีภาค • แก่นโลก</p>
-              </div>
-            </div>
-            <div class="role-chip">
-              <span class="text-xl">🏷️</span>
-              <div>
-                <p class="text-xs font-extrabold text-slate-900">ตัวกลมฉลาก</p>
-                <p class="text-[10px] font-semibold text-rose-700">นักสืบฉลาก • โภชนาการ • สุขภาพ • เชฟ</p>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <div class="flex flex-wrap items-center gap-2 lg:flex-col lg:items-end">
-          <div id="hubStatsBadge" class="rounded-xl bg-white px-3.5 py-2 text-xs font-bold text-slate-700 border border-slate-200 shadow-xs">
-            📚 พร้อมเรียนรู้ครบ 6 เกม • 300 ข้อสอบ
+      <!-- Unified 24 Subject-Specific Roles Banner + Subject Filters -->
+      <section class="mt-4 space-y-3 rounded-2xl border border-slate-200 bg-slate-50/90 p-3.5">
+        <div class="flex flex-wrap items-center justify-between gap-2">
+          <div class="flex flex-wrap items-center gap-2">
+            <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
+              🎭 24 บทบาทนักผจญภัยเฉพาะวิชา (4 คลาสไม่ซ้ำกันในแต่ละเกม + คละสกิล 8 แบบ)
+            </p>
+            <span id="hubStatsBadge" class="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-slate-700 border border-slate-200 shadow-xs">
+              📚 พร้อมเรียนรู้ครบ 6 เกม • 300 ข้อสอบ
+            </span>
           </div>
           <div class="flex flex-wrap gap-1.5" role="group" aria-label="กรองรายวิชา">
             <button type="button" class="filter-btn active" data-filter="all">ทั้งหมด (6)</button>
@@ -305,6 +260,51 @@
             <button type="button" class="filter-btn" data-filter="math">📐 คณิตศาสตร์ (2)</button>
             <button type="button" class="filter-btn" data-filter="earth">🌍 โลกและอวกาศ (1)</button>
             <button type="button" class="filter-btn" data-filter="eng">🇬🇧 ภาษาอังกฤษ (1)</button>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
+          <div class="role-chip">
+            <span class="text-xl">🧬</span>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">Anatomy Adventure</p>
+              <p class="text-[10px] font-semibold text-teal-700">โครงร่าง • แพทย์ • กล้ามเนื้อ • นิวรอน</p>
+            </div>
+          </div>
+          <div class="role-chip">
+            <span class="text-xl">📐</span>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">เทพนิกะ Trigonometry</p>
+              <p class="text-[10px] font-semibold text-amber-700">สามเหลี่ยม • วงกลม • ไซน์คอส • เรเดียน</p>
+            </div>
+          </div>
+          <div class="role-chip">
+            <span class="text-xl">🧩</span>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">ตรรกศาสตร์น่ารู้</p>
+              <p class="text-[10px] font-semibold text-violet-700">นักสืบ • ตุลาการ • อัศวิน • สัจนิรันดร์</p>
+            </div>
+          </div>
+          <div class="role-chip">
+            <span class="text-xl">🔬</span>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">Cell Quest</p>
+              <p class="text-[10px] font-semibold text-emerald-700">ออสโมซิส • ออร์แกเนลล์ • เมมเบรน • ATP</p>
+            </div>
+          </div>
+          <div class="role-chip">
+            <span class="text-xl">🌍</span>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">Gracias โครงสร้างโลก</p>
+              <p class="text-[10px] font-semibold text-sky-700">เปลือกโลก • แผ่นดินไหว • ธรณีภาค • แก่นโลก</p>
+            </div>
+          </div>
+          <div class="role-chip">
+            <span class="text-xl">🏷️</span>
+            <div>
+              <p class="text-xs font-extrabold text-slate-900">ตัวกลมผจญภัย Food Label</p>
+              <p class="text-[10px] font-semibold text-rose-700">นักสืบฉลาก • โภชนาการ • สุขภาพ • เชฟ</p>
+            </div>
           </div>
         </div>
       </section>
