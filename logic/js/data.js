@@ -269,7 +269,7 @@ const CHARACTERS = {
       }
     ],
     "perkTitle": "สมาธิเหนือเวลา",
-    "perkDesc": "ขยายเวลาโบนัสตอบไวจาก 10 วิ เป็น 14 วินาที",
+    "perkDesc": "ขยายเวลาโบนัสตอบไวจาก 15 วิ เป็น 20 วินาที",
     "speedMul": 1,
     "jumpMul": 1,
     "dashCooldown": 1.4,

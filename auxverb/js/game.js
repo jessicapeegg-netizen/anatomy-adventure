@@ -1827,7 +1827,7 @@ function update(dt) {
 
 function updateQuizTimerBar() {
   if (state.mode !== "question" || state.questionAnswered) return;
-  const speedLimit = (CHARACTERS[state.character] && CHARACTERS[state.character].speedBonusSec) || 10;
+  const speedLimit = (CHARACTERS[state.character] && CHARACTERS[state.character].speedBonusSec) || 15;
   const elapsed = (performance.now() - state.quizStartMs) / 1000;
   const remain = Math.max(0, speedLimit - elapsed);
   const pct = (remain / speedLimit) * 100;
@@ -1954,7 +1954,7 @@ function answer(choice) {
       GameFeatures.unlockAchievement("streak_master", state.muted);
     }
     const charDef = CHARACTERS[state.character] || CHARACTERS.explorer;
-    const speedLimit = charDef.speedBonusSec || 10;
+    const speedLimit = charDef.speedBonusSec || 15;
     const basePts = Math.round(100 * (charDef.scoreBonusMul || 1));
     const streakBonus = state.streak >= 3 ? 30 : 0;
     const speedBonus = elapsedSec <= speedLimit ? 25 : 0;
