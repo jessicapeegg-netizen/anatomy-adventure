@@ -49,6 +49,7 @@ const state = {
   bonusCrystals: [],
   toxinOrbs: [],
   runQuestions: [],
+  answerSlotPlan: [],
   heartPickup: null,
   shieldPickup: null,
   camera: { x: 0 },
@@ -898,6 +899,26 @@ function shuffleArray(arr) {
 }
 
 // Randomly pick 20 unique questions (5 per level) from the 50-question bank every new run
+function buildBalancedAnswerSlots(total) {
+  const slots = [];
+  const base = Math.floor(total / 4);
+  for (let s = 0; s < 4; s++) {
+    for (let k = 0; k < base; k++) slots.push(s);
+  }
+  const rem = total - slots.length;
+  const extras = [0, 1, 2, 3];
+  for (let i = extras.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [extras[i], extras[j]] = [extras[j], extras[i]];
+  }
+  for (let k = 0; k < rem; k++) slots.push(extras[k]);
+  for (let i = slots.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [slots[i], slots[j]] = [slots[j], slots[i]];
+  }
+  return slots;
+}
+
 function buildRunQuestions() {
   const used = new Set();
   const allIndices = shuffleArray(QUESTION_BANK.map((_, idx) => idx));
@@ -989,6 +1010,7 @@ function resetGame() {
     bonusCrystals: [],
     toxinOrbs: [],
     runQuestions: buildRunQuestions(),
+    answerSlotPlan: buildBalancedAnswerSlots(TOTAL_RUN_QUESTIONS),
     heartPickup: null,
     shieldPickup: null,
     camera: { x: 0 },
@@ -1852,13 +1874,25 @@ function collectBioOrb(orb) {
   spawnBurst(orb.x, orb.y, "#2dd4bf", 18);
 
   const rawQ = QUESTION_BANK[orb.questionIndex];
-  const choiceEntries = [0, 1, 2, 3].map((idx) => ({
-    text: rawQ[idx + 2],
-    isCorrect: idx === rawQ[6]
-  }));
-  for (let i = choiceEntries.length - 1; i > 0; i--) {
+  const correctEntry = { text: rawQ[rawQ[6] + 2], isCorrect: true };
+  const wrongEntries = [0, 1, 2, 3]
+    .filter((idx) => idx !== rawQ[6])
+    .map((idx) => ({ text: rawQ[idx + 2], isCorrect: false }));
+  for (let i = wrongEntries.length - 1; i > 0; i--) {
     const j = Math.floor(Math.random() * (i + 1));
-    [choiceEntries[i], choiceEntries[j]] = [choiceEntries[j], choiceEntries[i]];
+    [wrongEntries[i], wrongEntries[j]] = [wrongEntries[j], wrongEntries[i]];
+  }
+  if (!state.answerSlotPlan || state.answerSlotPlan.length < TOTAL_RUN_QUESTIONS) {
+    state.answerSlotPlan = buildBalancedAnswerSlots(TOTAL_RUN_QUESTIONS);
+  }
+  const targetSlot =
+    state.answerSlotPlan[state.answered] !== undefined
+      ? state.answerSlotPlan[state.answered]
+      : Math.floor(Math.random() * 4);
+  const choiceEntries = [];
+  let wIdx = 0;
+  for (let s = 0; s < 4; s++) {
+    choiceEntries.push(s === targetSlot ? correctEntry : wrongEntries[wIdx++]);
   }
 
   state.question = {
