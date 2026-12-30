@@ -265,7 +265,7 @@ const CHARACTERS = {
     "jumpMul": 1,
     "dashCooldown": 1.4,
     "startShield": 0,
-    "speedBonusSec": 14
+    "speedBonusSec": 20
   }
 };
 
