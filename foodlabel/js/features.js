@@ -11,7 +11,7 @@ const GameFeatures = (() => {
   function showAchievementToast(badge) {
     const el = document.getElementById("achievementToast");
     if (!el || !badge) return;
-    el.innerHTML = `<span class="text-2xl">${badge.icon}</span><div><p class="text-[11px] font-bold uppercase tracking-wider text-amber-300">ปลดล็อกเหรียญตราใหม่!</p><p class="text-sm font-extrabold text-white">${esc(badge.title)}</p></div>`;
+    el.innerHTML = `<span class="text-2xl">${badge.icon}</span><div><p class="text-xs font-medium text-amber-300">ปลดล็อกเหรียญตราใหม่</p><p class="text-sm font-semibold text-white">${esc(badge.title)}</p></div>`;
     el.classList.add("show");
     clearTimeout(showAchievementToast.timer);
     showAchievementToast.timer = setTimeout(() => el.classList.remove("show"), 3200);
@@ -85,7 +85,7 @@ const GameFeatures = (() => {
             ? `<p class="mt-2 text-xs leading-relaxed text-slate-600">${esc(card.summary)}</p>${
                 diag ? `<div class="mt-2">${diag.svg}</div>` : ""
               }`
-            : `<p class="mt-2 text-xs text-slate-400">ตอบคำถามหมวด "${esc(card.id)}" ในเกมให้ถูกต้องเพื่อปลดล็อกสรุปความรู้</p>`
+            : `<p class="mt-2 text-xs text-slate-600">ตอบคำถามหมวด "${esc(card.id)}" ในเกมให้ถูกต้องเพื่อปลดล็อกสรุปความรู้</p>`
         }
       </div>`;
     }).join("");
@@ -123,7 +123,7 @@ const GameFeatures = (() => {
     if (!list) return;
     if (!wrongQuestions || !wrongQuestions.length) {
       list.innerHTML =
-        '<p class="rounded-2xl bg-emerald-50 p-6 text-center font-bold text-emerald-800">🎉 ยอดเยี่ยม! รอบนี้คุณไม่มีข้อที่ตอบผิดเลย</p>';
+        '<p class="rounded-xl bg-emerald-50 p-6 text-center font-medium text-emerald-800">รอบนี้คุณไม่มีข้อที่ตอบผิด</p>';
       return;
     }
     list.innerHTML = wrongQuestions
@@ -232,11 +232,11 @@ const GameFeatures = (() => {
                 <td class="px-3 py-2">${esc(r.game_mode || "challenge")}</td>
                 <td class="px-3 py-2 font-extrabold text-teal-700">${Number(r.score) || 0}</td>
                 <td class="px-3 py-2">${Number(r.accuracy_percent) || 0}%</td>
-                <td class="px-3 py-2">${r.passed ? "✅ ผ่าน" : "❌ ไม่ผ่าน"}</td>
+                <td class="px-3 py-2 font-medium ${r.passed ? "text-emerald-700" : "text-rose-700"}">${r.passed ? "ผ่าน" : "ไม่ผ่าน"}</td>
               </tr>`
             )
             .join("")
-        : '<tr><td colspan="7" class="p-6 text-center text-slate-400">ยังไม่มีข้อมูลคะแนน</td></tr>';
+        : '<tr><td colspan="7" class="p-6 text-center text-slate-600">ยังไม่มีข้อมูลคะแนน</td></tr>';
     }
   }
 

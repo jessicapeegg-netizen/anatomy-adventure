@@ -4,639 +4,896 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
   <meta name="theme-color" content="#0f766e">
-  <title>Game Hub — ศูนย์รวมเกมการเรียนรู้ 3D / 2D</title>
+  <title>Game Hub — ศูนย์รวมเกมการเรียนรู้</title>
   <link rel="icon" type="image/svg+xml" href="anatomy/icons/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700;800&family=Prompt:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <style>
+    :root {
+      --bg: #f5f7fa;
+      --surface: #ffffff;
+      --raised: #edf1f5;
+      --hairline: rgba(15, 23, 42, 0.08);
+      --hairline-strong: rgba(15, 23, 42, 0.16);
+      --ink: #111827;
+      --ink-secondary: #475569;
+      --ink-muted: #5b6574;
+      --accent: #0f766e;
+      --accent-hover: #115e59;
+      --ease: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
     * { box-sizing: border-box; }
+
     body {
       margin: 0;
       min-height: 100dvh;
-      font-family: "Prompt", "Kanit", sans-serif;
-      color: #0f172a;
-      background:
-        radial-gradient(circle at 12% 14%, rgba(45, 212, 191, 0.24), transparent 34%),
-        radial-gradient(circle at 88% 12%, rgba(96, 165, 250, 0.22), transparent 36%),
-        radial-gradient(circle at 80% 88%, rgba(251, 191, 36, 0.2), transparent 34%),
-        linear-gradient(155deg, #f0fdfa 0%, #eff6ff 52%, #fefce8 100%);
+      font-family: "IBM Plex Sans Thai", sans-serif;
+      color: var(--ink);
+      background-color: var(--bg);
+      -webkit-font-smoothing: antialiased;
       overflow-x: hidden;
     }
-    .brand {
-      font-family: "Space Grotesk", "Kanit", sans-serif;
-      letter-spacing: -0.02em;
+
+    .mono {
+      font-family: "IBM Plex Mono", "IBM Plex Sans Thai", monospace;
+      font-variant-numeric: tabular-nums;
     }
-    #hubBg {
-      position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
-      z-index: 0;
-      pointer-events: none;
-    }
+
     .hub-wrap {
-      position: relative;
-      z-index: 1;
       min-height: 100dvh;
-      padding: clamp(14px, 2.6vw, 32px);
+      padding: 24px 20px;
+      display: flex;
+      justify-content: center;
+      align-items: flex-start;
+    }
+
+    .hub-shell {
+      width: min(100%, 1240px);
+      background-color: var(--surface);
+      border: 1px solid var(--hairline);
+      border-radius: 16px;
+      padding: 28px 32px;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.04), 0 8px 24px rgba(0, 0, 0, 0.03);
+    }
+
+    .hub-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 16px;
+      padding-bottom: 20px;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .hub-kicker {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 13px;
+      font-weight: 500;
+      color: var(--ink-secondary);
+    }
+
+    .hub-kicker-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background-color: var(--accent);
+      flex-shrink: 0;
+    }
+
+    .hub-title {
+      margin: 8px 0 0;
+      font-size: clamp(28px, 3.2vw, 36px);
+      line-height: 1.2;
+      font-weight: 600;
+      letter-spacing: -0.02em;
+      color: var(--ink);
+    }
+
+    .hub-subtitle {
+      margin: 6px 0 0;
+      font-size: 14px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
+      max-width: 62ch;
+    }
+
+    .hub-metrics {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+      padding: 12px 16px;
+      border-radius: 10px;
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+    }
+
+    .metric-item {
       display: flex;
       flex-direction: column;
-      align-items: center;
-      justify-content: center;
+      gap: 2px;
     }
-    .hub-shell {
-      width: min(100%, 1260px);
-      border-radius: 30px;
-      padding: clamp(18px, 3vw, 34px);
-      background: rgba(255, 255, 255, 0.88);
-      border: 2px solid rgba(15, 118, 110, 0.14);
-      backdrop-filter: blur(18px);
-      box-shadow: 0 24px 60px rgba(15, 23, 42, 0.1);
-    }
-    .hub-title {
-      font-size: clamp(30px, 4.5vw, 48px);
-      line-height: 1.08;
-      background: linear-gradient(135deg, #0f766e 0%, #0284c7 52%, #6d28d9 100%);
-      -webkit-background-clip: text;
-      background-clip: text;
-      color: transparent;
-    }
-    .filter-btn {
-      padding: 7px 14px;
-      border-radius: 999px;
+
+    .metric-label {
       font-size: 12px;
-      font-weight: 700;
-      border: 1.5px solid #cbd5e1;
-      background: #ffffff;
-      color: #334155;
-      cursor: pointer;
-      transition: all 0.16s ease;
+      line-height: 16px;
+      color: var(--ink-muted);
     }
-    .filter-btn:hover {
-      border-color: #0d9488;
-      color: #0f766e;
+
+    .metric-value {
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 500;
+      color: var(--ink);
     }
-    .filter-btn.active {
-      background: linear-gradient(135deg, #0d9488, #0284c7);
-      border-color: transparent;
-      color: #ffffff;
-      box-shadow: 0 4px 12px rgba(13, 148, 136, 0.28);
+
+    .metric-divider {
+      width: 1px;
+      height: 28px;
+      background-color: var(--hairline-strong);
     }
-    .role-chip {
+
+    /* Filter toolbar */
+    .filter-bar {
+      margin-top: 20px;
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      gap: 9px;
-      padding: 8px 12px;
-      border-radius: 14px;
-      background: #ffffff;
-      border: 1.5px solid #e2e8f0;
-      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+      justify-content: space-between;
+      gap: 12px;
     }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .filter-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      height: 36px;
+      padding: 0 12px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface);
+      color: var(--ink-secondary);
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), color 150ms var(--ease), transform 120ms var(--ease);
+    }
+
+    .filter-btn:hover {
+      background-color: var(--raised);
+      border-color: var(--hairline-strong);
+      color: var(--ink);
+    }
+
+    .filter-btn:active {
+      transform: scale(0.98);
+    }
+
+    .filter-btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .filter-btn.active {
+      background-color: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .filter-btn.active .dot {
+      box-shadow: 0 0 0 2px rgba(255, 255, 255, 0.35);
+    }
+
+    .filter-btn.active .filter-count {
+      color: rgba(255, 255, 255, 0.85);
+    }
+
+    .filter-count {
+      font-size: 12px;
+      color: var(--ink-muted);
+    }
+
+    .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .dot-bio { background-color: #0f766e; }
+    .dot-trig { background-color: #b45309; }
+    .dot-logic { background-color: #6d28d9; }
+    .dot-cell { background-color: #047857; }
+    .dot-earth { background-color: #0369a1; }
+    .dot-health { background-color: #be123c; }
+    .dot-eng { background-color: #1d4ed8; }
+    .dot-social { background-color: #334155; }
+
+    /* Role summary strip */
+    .role-section {
+      margin-top: 24px;
+      padding-top: 20px;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 14px;
+      line-height: 20px;
+      font-weight: 600;
+      color: var(--ink);
+    }
+
+    .section-meta {
+      margin: 0;
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+    }
+
+    .role-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .role-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background-color: var(--bg);
+      border: 1px solid var(--hairline);
+    }
+
+    .role-icon {
+      width: 16px;
+      height: 16px;
+      margin-top: 2px;
+      color: var(--ink-muted);
+      flex-shrink: 0;
+    }
+
+    .role-name {
+      margin: 0;
+      font-size: 13px;
+      line-height: 18px;
+      font-weight: 500;
+      color: var(--ink);
+    }
+
+    .role-desc {
+      margin: 2px 0 0;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ink-secondary);
+    }
+
+    /* Game cards grid */
+    .game-grid {
+      margin-top: 20px;
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 16px;
+    }
+
     .game-card {
-      position: relative;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      border-radius: 24px;
-      padding: 22px;
+      padding: 20px;
+      border-radius: 14px;
+      border: 1px solid var(--hairline);
+      background-color: var(--surface);
+      color: var(--ink);
       text-decoration: none;
-      color: #0f172a;
-      background: #ffffff;
-      overflow: hidden;
-      transition: transform 0.22s ease, box-shadow 0.22s ease, border-color 0.22s ease;
+      transition: background-color 150ms var(--ease), border-color 150ms var(--ease), box-shadow 150ms var(--ease), transform 120ms var(--ease);
     }
-    .game-card::before {
-      content: "";
-      position: absolute;
-      inset: 0 0 auto 0;
-      height: 6px;
-    }
+
     .game-card:hover {
-      transform: translateY(-5px);
+      background-color: #f8fafc;
+      border-color: var(--hairline-strong);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.05);
     }
-    .card-bio {
-      border: 2px solid #99f6e4;
-      box-shadow: 0 10px 28px rgba(13, 148, 136, 0.1);
+
+    .game-card:active {
+      transform: scale(0.99);
     }
-    .card-bio::before { background: linear-gradient(90deg, #14b8a6, #0284c7); }
-    .card-bio:hover {
-      border-color: #0d9488;
-      box-shadow: 0 18px 40px rgba(13, 148, 136, 0.2);
+
+    .game-card:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
     }
-    .card-trig {
-      border: 2px solid #fde68a;
-      box-shadow: 0 10px 28px rgba(245, 158, 11, 0.1);
+
+    .card-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .card-trig::before { background: linear-gradient(90deg, #f59e0b, #ea580c); }
-    .card-trig:hover {
-      border-color: #d97706;
-      box-shadow: 0 18px 40px rgba(245, 158, 11, 0.22);
+
+    .subject-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      font-size: 12px;
+      line-height: 16px;
+      font-weight: 500;
+      color: var(--ink-secondary);
     }
-    .card-logic {
-      border: 2px solid #e9d5ff;
-      box-shadow: 0 10px 28px rgba(124, 58, 237, 0.1);
+
+    .card-meta {
+      font-size: 12px;
+      line-height: 16px;
+      color: var(--ink-muted);
+      white-space: nowrap;
     }
-    .card-logic::before { background: linear-gradient(90deg, #a855f7, #6366f1); }
-    .card-logic:hover {
-      border-color: #7c3aed;
-      box-shadow: 0 18px 40px rgba(124, 58, 237, 0.2);
+
+    .card-body {
+      margin-top: 12px;
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
     }
-    .card-cell {
-      border: 2px solid #a7f3d0;
-      box-shadow: 0 10px 28px rgba(16, 185, 129, 0.1);
+
+    .card-emblem {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      border: 1px solid var(--hairline);
+      background-color: var(--bg);
+      color: var(--ink-secondary);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
     }
-    .card-cell::before { background: linear-gradient(90deg, #10b981, #059669); }
-    .card-cell:hover {
-      border-color: #059669;
-      box-shadow: 0 18px 40px rgba(16, 185, 129, 0.22);
+
+    .card-title {
+      margin: 0;
+      font-size: 18px;
+      line-height: 24px;
+      font-weight: 600;
+      color: var(--ink);
     }
-    .card-earth {
-      border: 2px solid #bae6fd;
-      box-shadow: 0 10px 28px rgba(2, 132, 199, 0.1);
+
+    .card-sub {
+      margin: 2px 0 0;
+      font-size: 13px;
+      line-height: 18px;
+      color: var(--ink-secondary);
     }
-    .card-earth::before { background: linear-gradient(90deg, #0284c7, #f97316); }
-    .card-earth:hover {
-      border-color: #0284c7;
-      box-shadow: 0 18px 40px rgba(2, 132, 199, 0.22);
+
+    .card-desc {
+      margin: 12px 0 0;
+      font-size: 13px;
+      line-height: 1.6;
+      color: var(--ink-secondary);
     }
-    .card-food {
-      border: 2px solid #fecdd3;
-      box-shadow: 0 10px 28px rgba(225, 29, 72, 0.1);
+
+    .card-foot {
+      margin-top: 16px;
+      padding-top: 12px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
     }
-    .card-food::before { background: linear-gradient(90deg, #f43f5e, #fb923c); }
-    .card-food:hover {
-      border-color: #e11d48;
-      box-shadow: 0 18px 40px rgba(225, 29, 72, 0.22);
+
+    .card-topics {
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ink-muted);
+      min-width: 0;
     }
-    .card-aux {
-      border: 2px solid #bfdbfe;
-      box-shadow: 0 10px 28px rgba(37, 99, 235, 0.1);
+
+    .card-action {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 32px;
+      padding: 0 12px;
+      border-radius: 8px;
+      background-color: var(--ink);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 500;
+      white-space: nowrap;
+      flex-shrink: 0;
+      transition: background-color 150ms var(--ease);
     }
-    .card-aux::before { background: linear-gradient(90deg, #2563eb, #f59e0b); }
-    .card-aux:hover {
-      border-color: #2563eb;
-      box-shadow: 0 18px 40px rgba(37, 99, 235, 0.22);
+
+    .game-card:hover .card-action {
+      background-color: var(--accent);
     }
-    .card-politics {
-      border: 2px solid #cbd5e1;
-      box-shadow: 0 10px 28px rgba(18, 49, 91, 0.12);
+
+    .game-card.featured {
+      background-color: #f4fafa;
+      border-color: rgba(15, 118, 110, 0.24);
     }
-    .card-politics::before { background: linear-gradient(90deg, #12315b, #f59e0b); }
-    .card-politics:hover {
-      border-color: #12315b;
-      box-shadow: 0 18px 40px rgba(18, 49, 91, 0.22);
+
+    /* Footer with signature keycap detail */
+    .hub-footer {
+      margin-top: 24px;
+      padding-top: 16px;
+      border-top: 1px solid var(--hairline);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      line-height: 18px;
+      color: var(--ink-muted);
     }
-    .play-cta {
+
+    .keycap-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+    }
+
+    kbd {
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      gap: 8px;
-      width: 100%;
-      padding: 12px 18px;
-      border-radius: 14px;
-      font-weight: 800;
-      font-size: 14.5px;
-      color: #ffffff;
-      transition: filter 0.15s, transform 0.15s;
-    }
-    .cta-bio { background: linear-gradient(135deg, #0d9488, #0284c7); box-shadow: 0 4px 0 #0f5f6e; }
-    .cta-trig { background: linear-gradient(135deg, #f59e0b, #ea580c); box-shadow: 0 4px 0 #9a3412; }
-    .cta-logic { background: linear-gradient(135deg, #8b5cf6, #6366f1); box-shadow: 0 4px 0 #4c1d95; }
-    .cta-cell { background: linear-gradient(135deg, #10b981, #059669); box-shadow: 0 4px 0 #065f46; }
-    .cta-earth { background: linear-gradient(135deg, #0284c7, #ea580c); box-shadow: 0 4px 0 #075985; }
-    .cta-food { background: linear-gradient(135deg, #e11d48, #f97316); box-shadow: 0 4px 0 #9f1239; }
-    .cta-aux { background: linear-gradient(135deg, #2563eb, #4f46e5); box-shadow: 0 4px 0 #1e3a8a; }
-    .cta-politics { background: linear-gradient(135deg, #12315b, #d97706); box-shadow: 0 4px 0 #071a37; }
-    .tag {
-      display: inline-flex;
-      align-items: center;
-      gap: 4px;
-      padding: 4px 10px;
-      border-radius: 999px;
+      min-width: 22px;
+      height: 22px;
+      padding: 0 6px;
+      border-radius: 4px;
+      background-color: var(--bg);
+      border: 1px solid var(--hairline-strong);
+      color: var(--ink-secondary);
+      font-family: "IBM Plex Mono", monospace;
       font-size: 11px;
-      font-weight: 700;
-      background: #f1f5f9;
-      color: #334155;
-      border: 1px solid #e2e8f0;
+      font-weight: 500;
     }
-    .subject-pill-bio { background: #ccfbf1; color: #0f766e; border-color: #99f6e4; }
-    .subject-pill-math { background: #fef3c7; color: #b45309; border-color: #fde68a; }
-    .subject-pill-logic { background: #f3e8ff; color: #6d28d9; border-color: #e9d5ff; }
-    .subject-pill-cell { background: #d1fae5; color: #047857; border-color: #a7f3d0; }
-    .subject-pill-earth { background: #e0f2fe; color: #0369a1; border-color: #bae6fd; }
-    .subject-pill-food { background: #ffe4e6; color: #be123c; border-color: #fecdd3; }
-    .subject-pill-aux { background: #dbeafe; color: #1d4ed8; border-color: #bfdbfe; }
-    .subject-pill-politics { background: #fef3c7; color: #12315b; border-color: #fcd34d; }
+
+    @keyframes enterUp {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hub-shell {
+      animation: enterUp 360ms var(--ease) both;
+    }
+
+    @media (max-width: 1024px) {
+      .role-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+
+    @media (max-width: 760px) {
+      .hub-wrap { padding: 12px; }
+      .hub-shell { padding: 20px 16px; border-radius: 14px; }
+      .game-grid { grid-template-columns: 1fr; }
+      .role-grid { grid-template-columns: 1fr; }
+      .hub-metrics { width: 100%; justify-content: space-between; gap: 12px; }
+      .card-foot { flex-direction: column; align-items: flex-start; }
+      .card-action { width: 100%; justify-content: center; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+      }
+    }
   </style>
 </head>
 <body>
-  <canvas id="hubBg" aria-hidden="true"></canvas>
-
   <main class="hub-wrap">
     <section class="hub-shell" aria-label="ศูนย์รวมเกมการเรียนรู้ Game Hub">
-      <!-- Academic Portal Header -->
-      <header class="border-b border-slate-200 pb-5">
+      <header class="hub-header">
         <div>
-          <div class="flex flex-wrap items-center gap-2">
-            <span class="inline-flex items-center gap-1.5 rounded-full bg-teal-50 px-3 py-1 text-xs font-extrabold text-teal-800 border border-teal-200">
-              🎓 STEM LEARNING ARCADE • ม.4–5
-            </span>
-            <span class="inline-flex items-center gap-1 rounded-full bg-sky-50 px-3 py-1 text-xs font-bold text-sky-800 border border-sky-200">
-              🌐 3D / 2D Interactive • 400+ ข้อสอบ
-            </span>
-          </div>
-          <h1 class="brand hub-title mt-2 font-extrabold">Game Hub — ศูนย์รวมเกมการเรียนรู้</h1>
-          <p class="mt-1 text-sm text-slate-600 sm:text-base">
-            สนุกกับการเรียนรู้ผ่านการผจญภัยหลายวิชา เลือกเกมที่ใช่ แล้วออกลุยด่านทบทวนความรู้ไปด้วยกัน
+          <p class="hub-kicker">
+            <span class="hub-kicker-dot" aria-hidden="true"></span>
+            <span>สื่อการเรียนรู้มัธยมปลาย ม.4–5 · โหมดภาพ 3D และ 2D</span>
           </p>
+          <h1 class="hub-title">Game Hub</h1>
+          <p class="hub-subtitle">
+            ทบทวนบทเรียน 6 กลุ่มสาระผ่านเกมผจญภัยตอบคำถาม 5 ด่าน พร้อมแผนภาพประกอบ ระบบติวข้อที่ตอบผิด และบันทึกคะแนนรายห้องเรียน
+          </p>
+        </div>
+
+        <div class="hub-metrics" aria-label="สรุปข้อมูลคลังเกม">
+          <div class="metric-item">
+            <span class="metric-label">เกมทั้งหมด</span>
+            <span class="metric-value mono">8</span>
+          </div>
+          <div class="metric-divider" aria-hidden="true"></div>
+          <div class="metric-item">
+            <span class="metric-label">คลังคำถาม</span>
+            <span class="metric-value mono">400</span>
+          </div>
+          <div class="metric-divider" aria-hidden="true"></div>
+          <div class="metric-item">
+            <span class="metric-label" id="hubStatsLabel">บทบาทเฉพาะวิชา</span>
+            <span class="metric-value mono" id="hubStatsValue">32</span>
+          </div>
         </div>
       </header>
 
-      <!-- Unified 24 Subject-Specific Roles Banner + Subject Filters -->
-      <section class="mt-4 space-y-3 rounded-2xl border border-slate-200 bg-slate-50/90 p-3.5">
-        <div class="flex flex-wrap items-center justify-between gap-2">
-          <div class="flex flex-wrap items-center gap-2">
-            <p class="text-[11px] font-extrabold uppercase tracking-wider text-teal-700">
-              🎭 32 บทบาทนักผจญภัยเฉพาะวิชา (4 คลาสไม่ซ้ำกันในแต่ละเกม + คละสกิล 8 แบบ)
-            </p>
-            <span id="hubStatsBadge" class="rounded-full bg-white px-3 py-1 text-[11px] font-bold text-slate-700 border border-slate-200 shadow-xs">
-              📚 พร้อมเรียนรู้ครบ 8 เกม • 400 ข้อสอบ
-            </span>
-          </div>
-          <div class="flex flex-wrap gap-1.5" role="group" aria-label="กรองรายวิชา">
-            <button type="button" class="filter-btn active" data-filter="all">ทั้งหมด (8)</button>
-            <button type="button" class="filter-btn" data-filter="bio">🧬 ชีววิทยา (2)</button>
-            <button type="button" class="filter-btn" data-filter="math">📐 คณิตศาสตร์ (2)</button>
-            <button type="button" class="filter-btn" data-filter="earth">🌍 โลกและอวกาศ (1)</button>
-            <button type="button" class="filter-btn" data-filter="health">🥗 สุขศึกษา (1)</button>
-            <button type="button" class="filter-btn" data-filter="eng">🇬🇧 ภาษาอังกฤษ (1)</button>
-            <button type="button" class="filter-btn" data-filter="social">🏛️ สังคมศึกษา (1)</button>
-          </div>
+      <!-- Subject Filter Toolbar -->
+      <div class="filter-bar">
+        <div class="filter-group" role="group" aria-label="กรองรายวิชา">
+          <button type="button" class="filter-btn active" data-filter="all">
+            <span>ทั้งหมด</span>
+            <span class="filter-count mono">8</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="bio">
+            <span class="dot dot-bio" aria-hidden="true"></span>
+            <span>ชีววิทยา</span>
+            <span class="filter-count mono">2</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="math">
+            <span class="dot dot-trig" aria-hidden="true"></span>
+            <span>คณิตศาสตร์</span>
+            <span class="filter-count mono">2</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="earth">
+            <span class="dot dot-earth" aria-hidden="true"></span>
+            <span>โลกและอวกาศ</span>
+            <span class="filter-count mono">1</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="health">
+            <span class="dot dot-health" aria-hidden="true"></span>
+            <span>สุขศึกษา</span>
+            <span class="filter-count mono">1</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="eng">
+            <span class="dot dot-eng" aria-hidden="true"></span>
+            <span>ภาษาอังกฤษ</span>
+            <span class="filter-count mono">1</span>
+          </button>
+          <button type="button" class="filter-btn" data-filter="social">
+            <span class="dot dot-social" aria-hidden="true"></span>
+            <span>สังคมศึกษา</span>
+            <span class="filter-count mono">1</span>
+          </button>
         </div>
 
-        <div class="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-4">
-          <div class="role-chip">
-            <span class="text-xl">🧬</span>
+        <p id="hubLocalSummary" class="section-meta mono">สุ่ม 25 ข้อต่อรอบ · เวลาโบนัส 15 วิ</p>
+      </div>
+
+      <!-- 8 Educational Game Cards -->
+      <div id="gameGrid" class="game-grid">
+        <!-- Game 1: Anatomy Adventure -->
+        <a href="./anatomy/index.html" class="game-card featured" data-subject="bio">
+          <div>
+            <div class="card-top">
+              <span class="subject-label"><span class="dot dot-bio" aria-hidden="true"></span>ชีววิทยา ม.4 · กายวิภาคศาสตร์</span>
+              <span class="card-meta mono">5 ด่าน · 50 ข้อ</span>
+            </div>
+            <div class="card-body">
+              <div class="card-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M2 15c6.667-6 13.333 0 20-6"/><path d="M9 22c1.798-1.998 2.518-3.995 2.807-5.993"/><path d="M15 2c-1.798 1.998-2.518 3.995-2.807 5.993"/><path d="m17 6-2.5-2.5"/><path d="m14 8-1-1"/><path d="m7 18 2.5 2.5"/><path d="m3.5 14.5.5.5"/><path d="m20 9 .5.5"/></svg>
+              </div>
+              <div>
+                <h2 class="card-title">Anatomy Adventure</h2>
+                <p class="card-sub">ผจญภัย 5 ระบบร่างกายมนุษย์</p>
+              </div>
+            </div>
+            <p class="card-desc">
+              ทบทวนระบบโครงกระดูก กล้ามเนื้อ หายใจ ประสาท และไหลเวียนเลือด พร้อมแผนภาพ SVG ปราบบอสเชื้อโรค และติวข้อที่ตอบผิด
+            </p>
+          </div>
+          <div class="card-foot">
+            <span class="card-topics">โครงกระดูก · กล้ามเนื้อ · หายใจ · ประสาท · เลือด</span>
+            <span class="card-action">
+              <span>เริ่มเล่น</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- Game 2: เทพนิกะ Trigonometry -->
+        <a href="./trigonometry/index.html" class="game-card" data-subject="math">
+          <div>
+            <div class="card-top">
+              <span class="subject-label"><span class="dot dot-trig" aria-hidden="true"></span>คณิตศาสตร์ ม.4–5 · ตรีโกณมิติ</span>
+              <span class="card-meta mono">5 ด่าน · 50 ข้อ</span>
+            </div>
+            <div class="card-body">
+              <div class="card-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21.3 15.3a2.4 2.4 0 0 1 0 3.4l-2.6 2.6a2.4 2.4 0 0 1-3.4 0L2.7 8.7a2.41 2.41 0 0 1 0-3.4l2.6-2.6a2.41 2.41 0 0 1 3.4 0Z"/><path d="m14.5 12.5 2-2"/><path d="m11.5 9.5 2-2"/><path d="m8.5 6.5 2-2"/><path d="m17.5 15.5 2-2"/></svg>
+              </div>
+              <div>
+                <h2 class="card-title">เทพนิกะ · Trigonometry</h2>
+                <p class="card-sub">พิชิตอาณาจักรตรีโกณมิติ</p>
+              </div>
+            </div>
+            <p class="card-desc">
+              ฝึกอัตราส่วนตรีโกณมิติ วงกลมหนึ่งหน่วย มุมเรเดียน เอกลักษณ์สำคัญ และโจทย์ประยุกต์พร้อมแผนภาพเรขาคณิต SVG และบอส Lord Tangent
+            </p>
+          </div>
+          <div class="card-foot">
+            <span class="card-topics">sin/cos/tan · วงกลม 1 หน่วย · เรเดียน · เอกลักษณ์</span>
+            <span class="card-action">
+              <span>เริ่มเล่น</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- Game 3: ตรรกศาสตร์น่ารู้ Logic Quest -->
+        <a href="./logic/index.html" class="game-card" data-subject="math">
+          <div>
+            <div class="card-top">
+              <span class="subject-label"><span class="dot dot-logic" aria-hidden="true"></span>คณิตศาสตร์ ม.4 · ตรรกศาสตร์</span>
+              <span class="card-meta mono">5 ด่าน · 50 ข้อ</span>
+            </div>
+            <div class="card-body">
+              <div class="card-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="18" r="3"/><circle cx="6" cy="6" r="3"/><path d="M6 21V9a9 9 0 0 0 9 9"/></svg>
+              </div>
+              <div>
+                <h2 class="card-title">ตรรกศาสตร์น่ารู้</h2>
+                <p class="card-sub">Logic Quest</p>
+              </div>
+            </div>
+            <p class="card-desc">
+              ฝึกแยกประพจน์ ตัวเชื่อม กฎสมมูลและดีมอร์แกน สัจนิรันดร์ การอ้างเหตุผล และตัวบ่งปริมาณ พร้อมตารางค่าความจริง SVG
+            </p>
+          </div>
+          <div class="card-foot">
+            <span class="card-topics">ประพจน์ · ∧ ∨ → ↔ · ดีมอร์แกน · สัจนิรันดร์</span>
+            <span class="card-action">
+              <span>เริ่มเล่น</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- Game 4: Cell Quest -->
+        <a href="./cell/index.html" class="game-card" data-subject="bio">
+          <div>
+            <div class="card-top">
+              <span class="subject-label"><span class="dot dot-cell" aria-hidden="true"></span>ชีววิทยา ม.4 · เซลล์ของสิ่งมีชีวิต</span>
+              <span class="card-meta mono">5 ด่าน · 50 ข้อ</span>
+            </div>
+            <div class="card-body">
+              <div class="card-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M6 18h8"/><path d="M3 22h18"/><path d="M14 22a7 7 0 1 0 0-14h-1"/><path d="M9 14h2"/><path d="M9 12a2 2 0 0 1-2-2V6h6v4a2 2 0 0 1-2 2Z"/><path d="M12 6V3a1 1 0 0 0-1-1H9a1 1 0 0 0-1 1v3"/></svg>
+              </div>
+              <div>
+                <h2 class="card-title">Cell Quest</h2>
+                <p class="card-sub">ภารกิจพิชิตเซลล์</p>
+              </div>
+            </div>
+            <p class="card-desc">
+              เจาะลึกทฤษฎีเซลล์ ออร์แกเนลล์ การลำเลียงสารผ่านเยื่อหุ้มเซลล์ ออสโมซิส การแบ่งเซลล์ไมโทซิส/ไมโอซิส และการหายใจระดับเซลล์
+            </p>
+          </div>
+          <div class="card-foot">
+            <span class="card-topics">ทฤษฎีเซลล์ · ออร์แกเนลล์ · ออสโมซิส · ไมโทซิส</span>
+            <span class="card-action">
+              <span>เริ่มเล่น</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- Game 5: Gracias โครงสร้างโลก -->
+        <a href="./earth/index.html" class="game-card" data-subject="earth">
+          <div>
+            <div class="card-top">
+              <span class="subject-label"><span class="dot dot-earth" aria-hidden="true"></span>โลกและอวกาศ ม.4 · โครงสร้างโลก</span>
+              <span class="card-meta mono">5 ด่าน · 50 ข้อ</span>
+            </div>
+            <div class="card-body">
+              <div class="card-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>
+              </div>
+              <div>
+                <h2 class="card-title">Gracias · โครงสร้างโลก</h2>
+                <p class="card-sub">เจาะลึก 5 ชั้นโลกและคลื่นไหวสะเทือน</p>
+              </div>
+            </div>
+            <p class="card-desc">
+              ผจญภัยตั้งแต่เปลือกโลก เนื้อโลก คลื่นไหวสะเทือน P และ S แก่นโลกชั้นนอก จนถึงแก่นโลกชั้นใน ปราบบอส Magma Titan พร้อมแผนภาพ SVG
+            </p>
+          </div>
+          <div class="card-foot">
+            <span class="card-topics">เปลือกโลก · เนื้อโลก · คลื่น P/S · แก่นโลก</span>
+            <span class="card-action">
+              <span>เริ่มเล่น</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- Game 6: ตัวกลมผจญภัย Food Label -->
+        <a href="./foodlabel/index.html" class="game-card" data-subject="health">
+          <div>
+            <div class="card-top">
+              <span class="subject-label"><span class="dot dot-health" aria-hidden="true"></span>สุขศึกษา · โภชนาการและฉลากอาหาร</span>
+              <span class="card-meta mono">5 ด่าน · 50 ข้อ</span>
+            </div>
+            <div class="card-body">
+              <div class="card-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12.586 2.586A2 2 0 0 0 11.172 2H4a2 2 0 0 0-2 2v7.172a2 2 0 0 0 .586 1.414l8.704 8.704a2.426 2.426 0 0 0 3.42 0l6.58-6.58a2.426 2.426 0 0 0 0-3.42z"/><circle cx="7.5" cy="7.5" r=".5" fill="currentColor"/></svg>
+              </div>
+              <div>
+                <h2 class="card-title">ตัวกลมผจญภัย · Food Label</h2>
+                <p class="card-sub">โภชนาการและการอ่านฉลากอาหาร</p>
+              </div>
+            </div>
+            <p class="card-desc">
+              ฝึกอ่าน Nutrition Facts ส่วนประกอบ สารก่อภูมิแพ้ Best Before กับ EXP และการคำนวณหน่วยบริโภคทั้งซอง พร้อมแผนภาพ SVG
+            </p>
+          </div>
+          <div class="card-foot">
+            <span class="card-topics">คำศัพท์ฉลาก · โภชนาการ · Allergens · BBF/EXP</span>
+            <span class="card-action">
+              <span>เริ่มเล่น</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- Game 7: Auxiliary Verb Quest -->
+        <a href="./auxverb/index.html" class="game-card" data-subject="eng">
+          <div>
+            <div class="card-top">
+              <span class="subject-label"><span class="dot dot-eng" aria-hidden="true"></span>ภาษาอังกฤษ · กริยาช่วย</span>
+              <span class="card-meta mono">5 ด่าน · 50 ข้อ</span>
+            </div>
+            <div class="card-body">
+              <div class="card-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+              </div>
+              <div>
+                <h2 class="card-title">Auxiliary Verb Quest</h2>
+                <p class="card-sub">Just Choose One Answer</p>
+              </div>
+            </div>
+            <p class="card-desc">
+              ตะลุย 5 ด่านกริยาช่วยภาษาอังกฤษ ได้แก่ Be, Do, Have, Modal Verbs, Passive Voice และ Question Tags พร้อมแผนภาพสูตร SVG
+            </p>
+          </div>
+          <div class="card-foot">
+            <span class="card-topics">Be + V-ing · Do/Does/Did · Have + V3 · Modals</span>
+            <span class="card-action">
+              <span>เริ่มเล่น</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- Game 8: นักเลง!! เกมการเมือง ม.4 -->
+        <a href="./politics/index.html" class="game-card" data-subject="social">
+          <div>
+            <div class="card-top">
+              <span class="subject-label"><span class="dot dot-social" aria-hidden="true"></span>สังคมศึกษา ม.4 · การเมืองและพลเมือง</span>
+              <span class="card-meta mono">5 ด่าน · 50 ข้อ</span>
+            </div>
+            <div class="card-body">
+              <div class="card-emblem" aria-hidden="true">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><line x1="3" x2="21" y1="22" y2="22"/><line x1="6" x2="6" y1="18" y2="11"/><line x1="10" x2="10" y1="18" y2="11"/><line x1="14" x2="14" y1="18" y2="11"/><line x1="18" x2="18" y1="18" y2="11"/><polygon points="12 2 20 7 4 7"/></svg>
+              </div>
+              <div>
+                <h2 class="card-title">นักเลง!! เกมการเมือง ม.4</h2>
+                <p class="card-sub">ประชาธิปไตยและพลเมืองเข้มแข็ง</p>
+              </div>
+            </div>
+            <p class="card-desc">
+              ทบทวนรัฐธรรมนูญ การถ่วงดุลอำนาจ 3 ฝ่าย นิติธรรมและสิทธิเสรีภาพ การเลือกตั้ง และการรู้เท่าทันสื่อ ปราบบอส Tyrant Baron พร้อมแผนภาพ SVG
+            </p>
+          </div>
+          <div class="card-foot">
+            <span class="card-topics">รัฐธรรมนูญ · ถ่วงดุลอำนาจ · นิติธรรม · เลือกตั้ง</span>
+            <span class="card-action">
+              <span>เริ่มเล่น</span>
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Subject-Specific Roles Directory -->
+      <section class="role-section" aria-label="บทบาทนักผจญภัยเฉพาะวิชา">
+        <div class="section-head">
+          <h2 class="section-title">บทบาทนักผจญภัยเฉพาะวิชา</h2>
+          <p class="section-meta mono">32 บทบาท · 4 คลาสต่อเกม · คละสกิล 8 แบบ</p>
+        </div>
+
+        <div class="role-grid">
+          <div class="role-item">
+            <span class="dot dot-bio" style="margin-top:6px;" aria-hidden="true"></span>
             <div>
-              <p class="text-xs font-extrabold text-slate-900">Anatomy Adventure</p>
-              <p class="text-[10px] font-semibold text-teal-700">โครงร่าง • แพทย์ • กล้ามเนื้อ • นิวรอน</p>
+              <p class="role-name">Anatomy Adventure</p>
+              <p class="role-desc">โครงร่าง · แพทย์ · กล้ามเนื้อ · นิวรอน</p>
             </div>
           </div>
-          <div class="role-chip">
-            <span class="text-xl">📐</span>
+          <div class="role-item">
+            <span class="dot dot-trig" style="margin-top:6px;" aria-hidden="true"></span>
             <div>
-              <p class="text-xs font-extrabold text-slate-900">เทพนิกะ Trigonometry</p>
-              <p class="text-[10px] font-semibold text-amber-700">สามเหลี่ยม • วงกลม • ไซน์คอส • เรเดียน</p>
+              <p class="role-name">เทพนิกะ Trigonometry</p>
+              <p class="role-desc">สามเหลี่ยม · วงกลม · ไซน์คอส · เรเดียน</p>
             </div>
           </div>
-          <div class="role-chip">
-            <span class="text-xl">🧩</span>
+          <div class="role-item">
+            <span class="dot dot-logic" style="margin-top:6px;" aria-hidden="true"></span>
             <div>
-              <p class="text-xs font-extrabold text-slate-900">ตรรกศาสตร์น่ารู้</p>
-              <p class="text-[10px] font-semibold text-violet-700">นักสืบ • ตุลาการ • อัศวิน • สัจนิรันดร์</p>
+              <p class="role-name">ตรรกศาสตร์น่ารู้</p>
+              <p class="role-desc">นักสืบ · ตุลาการ · อัศวิน · สัจนิรันดร์</p>
             </div>
           </div>
-          <div class="role-chip">
-            <span class="text-xl">🔬</span>
+          <div class="role-item">
+            <span class="dot dot-cell" style="margin-top:6px;" aria-hidden="true"></span>
             <div>
-              <p class="text-xs font-extrabold text-slate-900">Cell Quest</p>
-              <p class="text-[10px] font-semibold text-emerald-700">ออสโมซิส • ออร์แกเนลล์ • เมมเบรน • ATP</p>
+              <p class="role-name">Cell Quest</p>
+              <p class="role-desc">ออสโมซิส · ออร์แกเนลล์ · เมมเบรน · ATP</p>
             </div>
           </div>
-          <div class="role-chip">
-            <span class="text-xl">🌍</span>
+          <div class="role-item">
+            <span class="dot dot-earth" style="margin-top:6px;" aria-hidden="true"></span>
             <div>
-              <p class="text-xs font-extrabold text-slate-900">Gracias โครงสร้างโลก</p>
-              <p class="text-[10px] font-semibold text-sky-700">เปลือกโลก • แผ่นดินไหว • ธรณีภาค • แก่นโลก</p>
+              <p class="role-name">Gracias โครงสร้างโลก</p>
+              <p class="role-desc">เปลือกโลก · แผ่นดินไหว · ธรณีภาค · แก่นโลก</p>
             </div>
           </div>
-          <div class="role-chip">
-            <span class="text-xl">🏷️</span>
+          <div class="role-item">
+            <span class="dot dot-health" style="margin-top:6px;" aria-hidden="true"></span>
             <div>
-              <p class="text-xs font-extrabold text-slate-900">ตัวกลมผจญภัย Food Label</p>
-              <p class="text-[10px] font-semibold text-rose-700">นักสืบฉลาก • โภชนาการ • สุขภาพ • เชฟ</p>
+              <p class="role-name">ตัวกลมผจญภัย Food Label</p>
+              <p class="role-desc">นักสืบฉลาก · โภชนาการ · สุขภาพ · เชฟ</p>
             </div>
           </div>
-          <div class="role-chip">
-            <span class="text-xl">✍️</span>
+          <div class="role-item">
+            <span class="dot dot-eng" style="margin-top:6px;" aria-hidden="true"></span>
             <div>
-              <p class="text-xs font-extrabold text-slate-900">Auxiliary Verb Quest</p>
-              <p class="text-[10px] font-semibold text-blue-700">ไวยากรณ์ • กริยาช่วย • Modal • ประโยค</p>
+              <p class="role-name">Auxiliary Verb Quest</p>
+              <p class="role-desc">ไวยากรณ์ · กริยาช่วย · Modal · ประโยค</p>
             </div>
           </div>
-          <div class="role-chip">
-            <span class="text-xl">🏛️</span>
+          <div class="role-item">
+            <span class="dot dot-social" style="margin-top:6px;" aria-hidden="true"></span>
             <div>
-              <p class="text-xs font-extrabold text-slate-900">นักเลง!! การเมือง ม.4</p>
-              <p class="text-[10px] font-semibold text-slate-700">พลเมือง • รัฐศาสตร์ • นิติธรรม • รัฐสภา</p>
+              <p class="role-name">นักเลง!! การเมือง ม.4</p>
+              <p class="role-desc">พลเมือง · รัฐศาสตร์ · นิติธรรม · รัฐสภา</p>
             </div>
           </div>
         </div>
       </section>
 
-      <!-- 4 Educational Game Cards (2x2 Grid) -->
-      <div id="gameGrid" class="mt-5 grid gap-5 md:grid-cols-2">
-        <!-- Game 1: Anatomy Adventure 3.0 -->
-        <a href="./anatomy/index.html" class="game-card card-bio" data-subject="bio">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="tag subject-pill-bio">🧬 ชีววิทยา ม.4 • กายวิภาคศาสตร์</span>
-              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
-            </div>
-
-            <div class="mt-3.5 flex items-center gap-3.5">
-              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-teal-50 border border-teal-200 text-3xl">
-                🧬
-              </div>
-              <div>
-                <h2 class="brand text-2xl font-extrabold text-slate-900">Anatomy Adventure</h2>
-                <p class="text-xs font-bold text-teal-700">ผจญภัย 5 ระบบร่างกายมนุษย์ • คลัง 50+ ข้อ</p>
-              </div>
-            </div>
-
-            <p class="mt-3 text-sm leading-relaxed text-slate-600">
-              เรียนรู้ระบบโครงกระดูก กล้ามเนื้อ หายใจ ประสาท และไหลเวียนเลือด ผ่านด่านผจญภัยพร้อมแผนภาพ SVG ปราบบอสเชื้อโรค และติวข้อที่ตอบผิด
-            </p>
-
-            <div class="mt-3.5 flex flex-wrap gap-1.5">
-              <span class="tag">🦴 โครงกระดูก</span>
-              <span class="tag">💪 กล้ามเนื้อ</span>
-              <span class="tag">🫁 หายใจ</span>
-              <span class="tag">🧠 ประสาท</span>
-              <span class="tag">❤️ เลือด + บอส</span>
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <span class="play-cta cta-bio">เข้าเรียน &amp; เล่น Anatomy Adventure 🚀</span>
-          </div>
-        </a>
-
-        <!-- Game 2: เทพนิกะ Trigonometry Quest 3.0 -->
-        <a href="./trigonometry/index.html" class="game-card card-trig" data-subject="math">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="tag subject-pill-math">📐 คณิตศาสตร์ ม.4–5 • ตรีโกณมิติ</span>
-              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
-            </div>
-
-            <div class="mt-3.5 flex items-center gap-3.5">
-              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-amber-50 border border-amber-200 text-3xl">
-                📐
-              </div>
-              <div>
-                <h2 class="brand text-2xl font-extrabold text-slate-900">เทพนิกะ • Trigonometry</h2>
-                <p class="text-xs font-bold text-amber-700">พิชิตอาณาจักรตรีโกณมิติ • คลัง 50 ข้อ</p>
-              </div>
-            </div>
-
-            <p class="mt-3 text-sm leading-relaxed text-slate-600">
-              ฝึกอัตราส่วนตรีโกณมิติ วงกลมหนึ่งหน่วย มุมเรเดียน เอกลักษณ์สำคัญ และโจทย์ประยุกต์พร้อมแผนภาพเรขาคณิต SVG และบอส Lord Tangent
-            </p>
-
-            <div class="mt-3.5 flex flex-wrap gap-1.5">
-              <span class="tag">📐 sin/cos/tan</span>
-              <span class="tag">⭕ วงกลม 1 หน่วย</span>
-              <span class="tag">🌀 เรเดียน</span>
-              <span class="tag">🏛️ เอกลักษณ์</span>
-              <span class="tag">👑 บอสตรีโกณ</span>
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <span class="play-cta cta-trig">เข้าเรียน &amp; เล่น เทพนิกะ ตรีโกณมิติ ⚡</span>
-          </div>
-        </a>
-
-        <!-- Game 3: ตรรกศาสตร์น่ารู้ Logic Quest 3.0 -->
-        <a href="./logic/index.html" class="game-card card-logic" data-subject="math">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="tag subject-pill-logic">🧩 คณิตศาสตร์ ม.4 • ตรรกศาสตร์</span>
-              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
-            </div>
-
-            <div class="mt-3.5 flex items-center gap-3.5">
-              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-violet-50 border border-violet-200 text-3xl">
-                🧩
-              </div>
-              <div>
-                <h2 class="brand text-2xl font-extrabold text-slate-900">ตรรกศาสตร์น่ารู้</h2>
-                <p class="text-xs font-bold text-violet-700">Logic Quest 3.0 • คลัง 50 ข้อ</p>
-              </div>
-            </div>
-
-            <p class="mt-3 text-sm leading-relaxed text-slate-600">
-              ฝึกแยกประพจน์ ตัวเชื่อม ∧ ∨ → ↔ กฎสมมูลและดีมอร์แกน สัจนิรันดร์ การอ้างเหตุผล และตัวบ่งปริมาณ ∀x ∃x พร้อมตารางค่าความจริง SVG
-            </p>
-
-            <div class="mt-3.5 flex flex-wrap gap-1.5">
-              <span class="tag">💡 ประพจน์</span>
-              <span class="tag">🔗 ∧ ∨ → ↔</span>
-              <span class="tag">⚖️ ดีมอร์แกน</span>
-              <span class="tag">✨ สัจนิรันดร์</span>
-              <span class="tag">👑 บอสตรรกะ</span>
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <span class="play-cta cta-logic">เข้าเรียน &amp; เล่น ตรรกศาสตร์น่ารู้ 🧩</span>
-          </div>
-        </a>
-
-        <!-- Game 4: Cell Quest 3.0 -->
-        <a href="./cell/index.html" class="game-card card-cell" data-subject="bio">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="tag subject-pill-cell">🔬 ชีววิทยา ม.4 • เซลล์ของสิ่งมีชีวิต</span>
-              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
-            </div>
-
-            <div class="mt-3.5 flex items-center gap-3.5">
-              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-emerald-50 border border-emerald-200 text-3xl">
-                🔬
-              </div>
-              <div>
-                <h2 class="brand text-2xl font-extrabold text-slate-900">Cell Quest</h2>
-                <p class="text-xs font-bold text-emerald-700">ภารกิจพิชิตเซลล์ 3.0 • คลัง 50 ข้อ</p>
-              </div>
-            </div>
-
-            <p class="mt-3 text-sm leading-relaxed text-slate-600">
-              เจาะลึกทฤษฎีเซลล์ ออร์แกเนลล์ การลำเลียงสารผ่านเยื่อหุ้มเซลล์ ออสโมซิส การแบ่งเซลล์ไมโทซิส/ไมโอซิส และการหายใจระดับเซลล์ (ATP)
-            </p>
-
-            <div class="mt-3.5 flex flex-wrap gap-1.5">
-              <span class="tag">🔬 ทฤษฎีเซลล์</span>
-              <span class="tag">🧬 ออร์แกเนลล์</span>
-              <span class="tag">💧 ออสโมซิส</span>
-              <span class="tag">🧫 ไมโทซิส</span>
-              <span class="tag">👑 บอส Virus Core</span>
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <span class="play-cta cta-cell">เข้าเรียน &amp; เล่น Cell Quest ภารกิจพิชิตเซลล์ 🔬</span>
-          </div>
-        </a>
-
-        <!-- Game 5: Gracias โครงสร้างโลก 3.0 -->
-        <a href="./earth/index.html" class="game-card card-earth" data-subject="earth">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="tag subject-pill-earth">🌍 โลกและอวกาศ ม.4 • โครงสร้างโลก</span>
-              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
-            </div>
-
-            <div class="mt-3.5 flex items-center gap-3.5">
-              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-sky-50 border border-sky-200 text-3xl">
-                🌍
-              </div>
-              <div>
-                <h2 class="brand text-2xl font-extrabold text-slate-900">Gracias • โครงสร้างโลก</h2>
-                <p class="text-xs font-bold text-sky-700">เจาะลึก 5 ชั้นโลก &amp; คลื่นไหวสะเทือน • คลัง 50 ข้อ</p>
-              </div>
-            </div>
-
-            <p class="mt-3 text-sm leading-relaxed text-slate-600">
-              ผจญภัยตั้งแต่เปลือกโลก เนื้อโลก คลื่นไหวสะเทือน P &amp; S แก่นโลกชั้นนอกไดนาโม ไปจนถึงแก่นโลกชั้นใน ปราบบอส Magma Titan พร้อมแผนภาพ SVG
-            </p>
-
-            <div class="mt-3.5 flex flex-wrap gap-1.5">
-              <span class="tag">🏔️ เปลือกโลก</span>
-              <span class="tag">🌋 เนื้อโลก</span>
-              <span class="tag">📡 คลื่น P/S</span>
-              <span class="tag">🧲 แก่นโลก</span>
-              <span class="tag">👑 บอส Magma Titan</span>
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <span class="play-cta cta-earth">เข้าเรียน &amp; เล่น Gracias โครงสร้างโลก 🌍</span>
-          </div>
-        </a>
-
-        <!-- Game 6: ตัวกลมผจญภัย Food Label Quest 3.0 -->
-        <a href="./foodlabel/index.html" class="game-card card-food" data-subject="health">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="tag subject-pill-food">🥗 สุขศึกษา • โภชนาการและฉลากอาหาร</span>
-              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
-            </div>
-
-            <div class="mt-3.5 flex items-center gap-3.5">
-              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-rose-50 border border-rose-200 text-3xl">
-                🏷️
-              </div>
-              <div>
-                <h2 class="brand text-2xl font-extrabold text-slate-900">ตัวกลมผจญภัย • Food Label</h2>
-                <p class="text-xs font-bold text-rose-700">โภชนาการและการอ่านฉลากอาหาร • คลัง 50 ข้อ</p>
-              </div>
-            </div>
-
-            <p class="mt-3 text-sm leading-relaxed text-slate-600">
-              ฝึกอ่าน Nutrition Facts, Ingredients, Allergen Warning, Best Before vs EXP และการคำนวณหน่วยบริโภคทั้งซอง ปราบบอส Sugar Monster พร้อมแผนภาพ SVG
-            </p>
-
-            <div class="mt-3.5 flex flex-wrap gap-1.5">
-              <span class="tag">🏷️ คำศัพท์ฉลาก</span>
-              <span class="tag">🥗 Nutrition Facts</span>
-              <span class="tag">⚠️ Allergens</span>
-              <span class="tag">📅 BBF / EXP</span>
-              <span class="tag">👑 บอส Sugar Monster</span>
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <span class="play-cta cta-food">เข้าเรียน &amp; เล่น ตัวกลมผจญภัย 🏷️</span>
-          </div>
-        </a>
-
-        <!-- Game 7: Auxiliary Verb Quest 3.0 -->
-        <a href="./auxverb/index.html" class="game-card card-aux" data-subject="eng">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="tag subject-pill-aux">🇬🇧 ภาษาอังกฤษ • กริยาช่วย Auxiliary Verbs</span>
-              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
-            </div>
-
-            <div class="mt-3.5 flex items-center gap-3.5">
-              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-blue-50 border border-blue-200 text-3xl">
-                ✍️
-              </div>
-              <div>
-                <h2 class="brand text-2xl font-extrabold text-slate-900">Auxiliary Verb Quest</h2>
-                <p class="text-xs font-bold text-blue-700">Just Choose One Answer 3.0 • คลัง 50 ข้อ</p>
-              </div>
-            </div>
-
-            <p class="mt-3 text-sm leading-relaxed text-slate-600">
-              ตะลุย 5 ด่านกริยาช่วยภาษาอังกฤษ (Verb to Be, Do, Have, Modal Verbs, Passive Voice &amp; Question Tags) ปราบบอส Syntax Dragon พร้อมแผนภาพสูตร SVG
-            </p>
-
-            <div class="mt-3.5 flex flex-wrap gap-1.5">
-              <span class="tag">📘 Be + V-ing</span>
-              <span class="tag">❓ Do/Does/Did</span>
-              <span class="tag">✅ Have + V3</span>
-              <span class="tag">⚡ Modals</span>
-              <span class="tag">👑 บอส Syntax Dragon</span>
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <span class="play-cta cta-aux">เข้าเรียน &amp; เล่น Auxiliary Verb Quest ✍️</span>
-          </div>
-        </a>
-
-        <!-- Game 8: นักเลง!! เกมการเมือง ม.4 3.0 -->
-        <a href="./politics/index.html" class="game-card card-politics" data-subject="social">
-          <div>
-            <div class="flex items-center justify-between gap-2">
-              <span class="tag subject-pill-politics">🏛️ สังคมศึกษา ม.4 • การเมืองและพลเมือง</span>
-              <span class="tag">🌐 3D / 2D • 5 ด่าน</span>
-            </div>
-
-            <div class="mt-3.5 flex items-center gap-3.5">
-              <div class="grid h-14 w-14 shrink-0 place-items-center rounded-2xl bg-amber-50 border border-amber-200 text-3xl">
-                🏛️
-              </div>
-              <div>
-                <h2 class="brand text-2xl font-extrabold text-slate-900">นักเลง!! เกมการเมือง ม.4</h2>
-                <p class="text-xs font-bold text-slate-700">ประชาธิปไตย &amp; พลเมืองเข้มแข็ง • คลัง 50 ข้อ</p>
-              </div>
-            </div>
-
-            <p class="mt-3 text-sm leading-relaxed text-slate-600">
-              ตะลุย 5 ด่านการเมืองการปกครอง (รัฐธรรมนูญ, การถ่วงดุลอำนาจ 3 ฝ่าย, นิติธรรมและสิทธิเสรีภาพ, การเลือกตั้ง, การรู้เท่าทันสื่อ) ปราบบอส Tyrant Baron พร้อมแผนภาพ SVG
-            </p>
-
-            <div class="mt-3.5 flex flex-wrap gap-1.5">
-              <span class="tag">🏛️ รัฐธรรมนูญ</span>
-              <span class="tag">⚖️ ถ่วงดุลอำนาจ</span>
-              <span class="tag">📜 นิติธรรม</span>
-              <span class="tag">🗳️ เลือกตั้ง</span>
-              <span class="tag">👑 บอส Tyrant Baron</span>
-            </div>
-          </div>
-
-          <div class="mt-5">
-            <span class="play-cta cta-politics">เข้าเรียน &amp; เล่น นักเลง!! การเมือง ม.4 🏛️</span>
-          </div>
-        </a>
-      </div>
-
-      <!-- Classroom Benefits Footer -->
-      <footer class="mt-5 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-4 text-xs font-medium text-slate-500">
-        <span>✨ รองรับโหมดฝึกซ้อม (ไม่เสียหัวใจ), โหมดแข่งขัน, ปุ่ม A/W/S/D (ไทย-อังกฤษ), มือถือ และ Teacher Dashboard</span>
-        <span class="font-bold text-teal-700">STEM Game Hub • Interactive Classroom</span>
+      <footer class="hub-footer">
+        <div class="keycap-row">
+          <span>รองรับแป้นพิมพ์ไทยและอังกฤษ</span>
+          <kbd>A</kbd><kbd>D</kbd><span>เดิน</span>
+          <kbd>W</kbd><span>กระโดด</span>
+          <kbd>S</kbd><span>ลงไว</span>
+          <kbd>Shift</kbd><span>พุ่ง</span>
+          <kbd>Esc</kbd><span>พักเกม</span>
+        </div>
+        <span>โหมดฝึกซ้อม · โหมดจับเวลา · ตารางคะแนนครู</span>
       </footer>
     </section>
   </main>
 
   <script>
-    // Subject Filter
     const filterBtns = document.querySelectorAll(".filter-btn");
     const cards = document.querySelectorAll("#gameGrid .game-card");
     filterBtns.forEach((btn) => {
@@ -650,7 +907,7 @@
       });
     });
 
-    // Live local progress summary across all 4 games
+    // Live local progress summary across all 8 games
     try {
       const keys = [
         "anatomy_adventure_leaderboard_v2",
@@ -675,63 +932,10 @@
         }
       });
       if (totalRuns > 0) {
-        document.getElementById("hubStatsBadge").textContent =
-          `🏆 บันทึกการเล่นในเครื่อง: ${totalRuns} รอบ • คะแนนสูงสุด ${bestScore.toLocaleString()}`;
+        document.getElementById("hubLocalSummary").textContent =
+          `บันทึกในเครื่อง ${totalRuns} รอบ · สูงสุด ${bestScore.toLocaleString()} คะแนน`;
       }
     } catch (e) {}
-
-    // Subtle floating STEM educational icons background
-    const c = document.getElementById("hubBg");
-    const g = c.getContext("2d");
-    const symbols = ["🧬", "π", "∑", "🔬", "📐", "∧", "∨", "⚛️", "📚", "∀x"];
-    const floaters = Array.from({ length: 18 }, (_, i) => ({
-      x: (i * 197) % 1400,
-      y: (i * 113) % 800,
-      vx: 8 + (i % 4) * 3,
-      phase: i * 0.9,
-      size: 18 + (i % 3) * 7,
-      sym: symbols[i % symbols.length]
-    }));
-
-    function resize() {
-      c.width = window.innerWidth;
-      c.height = window.innerHeight;
-    }
-    resize();
-    window.addEventListener("resize", resize);
-
-    function draw(now) {
-      const t = now / 1000;
-      const w = c.width, h = c.height;
-      g.clearRect(0, 0, w, h);
-
-      // Soft academic graph-paper dots
-      g.fillStyle = "rgba(15, 118, 110, 0.08)";
-      for (let x = 24; x < w; x += 48) {
-        for (let y = 24; y < h; y += 48) {
-          g.beginPath();
-          g.arc(x, y, 1.3, 0, Math.PI * 2);
-          g.fill();
-        }
-      }
-
-      // Floating subtle STEM symbols
-      g.textAlign = "center";
-      g.textBaseline = "middle";
-      floaters.forEach((f) => {
-        const px = ((f.x + t * f.vx) % (w + 80)) - 40;
-        const py = (f.y % h) + Math.sin(t * 1.1 + f.phase) * 14;
-        g.save();
-        g.globalAlpha = 0.16;
-        g.font = `700 ${f.size}px "Space Grotesk", "Prompt", sans-serif`;
-        g.fillStyle = "#0f766e";
-        g.fillText(f.sym, px, py);
-        g.restore();
-      });
-
-      requestAnimationFrame(draw);
-    }
-    requestAnimationFrame(draw);
   </script>
 </body>
 </html>

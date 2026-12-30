@@ -465,7 +465,7 @@ function updatePreview() {
   document.getElementById("previewName").textContent = c.name;
   const playerTagEl = document.getElementById("previewPlayerTag");
   if (playerTagEl) {
-    playerTagEl.textContent = typedName ? `นักผจญภัย: ${typedName}` : "พร้อมออกผจญภัย!";
+    playerTagEl.textContent = typedName ? `นักผจญภัย: ${typedName}` : "พร้อมออกผจญภัย";
   }
   document.getElementById("previewPerkTitle").textContent = c.perkTitle;
   document.getElementById("previewPerkDesc").textContent = c.perkDesc;
@@ -3313,7 +3313,7 @@ function results() {
   const accuracy = state.answered ? Math.round((state.correct / state.answered) * 100) : 0;
   const review = state.review.size
     ? [...state.review].join(" • ")
-    : "ทำได้ดีมาก! คุณตอบถูกครบทุกหัวข้อเลย 🎉";
+    : "ตอบถูกครบทุกหัวข้อ";
 
   document.getElementById("reviewTopics").textContent = review;
   document.getElementById("resultStats").innerHTML = [
@@ -3341,7 +3341,7 @@ function renderLeaderboard() {
   empty.classList.toggle("hidden", rows.length > 0);
 
   if (!rows.length) {
-    empty.textContent = "ยังไม่มีผลการแข่งขัน เริ่มเป็นคนแรกบนตารางอันดับเลย!";
+    empty.textContent = "ยังไม่มีผลการแข่งขัน";
     return;
   }
 

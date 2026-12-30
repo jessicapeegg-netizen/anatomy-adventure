@@ -3,13 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <meta name="theme-color" content="#087e8b">
-  <title>ตัวกลมผจญภัย 3.0 | Food Label Quest (3D / 2D)</title>
+  <meta name="theme-color" content="#0f766e">
+  <title>ตัวกลมผจญภัย | Food Label Quest</title>
   <link rel="manifest" href="manifest.json">
   <link rel="icon" type="image/svg+xml" href="icons/icon.svg">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Kanit:wght@600;700;800&family=Prompt:wght@400;500;600;700;800&family=Space+Grotesk:wght@700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans+Thai:wght@400;500;600&display=swap" rel="stylesheet">
   <script src="https://cdn.tailwindcss.com/3.4.17"></script>
   <script src="https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.min.js"></script>
   <link rel="stylesheet" href="css/styles.css">
@@ -19,200 +19,240 @@
   <div id="achievementToast" class="achievement-toast" role="status" aria-live="polite"></div>
 
   <main class="app-shell">
-    <section class="game-shell" aria-label="เกม ตัวกลมผจญภัย Food Label Quest 3.0">
-      <!-- Start Screen (Widescreen Horizontal Console Frame) -->
-      <section id="startScreen" class="screen start-hero start-landscape panel">
+    <section class="game-shell" aria-label="เกม ตัวกลมผจญภัย Food Label Quest">
+      <!-- Start Screen -->
+      <section id="startScreen" class="screen start-hero panel">
         <canvas id="startBgCanvas" class="start-bg-canvas" aria-hidden="true"></canvas>
-        <div class="hero-vignette" aria-hidden="true"></div>
-        <div class="hero-grid-overlay" aria-hidden="true"></div>
 
-        <!-- Compact Horizontal Header Bar -->
-        <header class="hero-topbar flex flex-col gap-3 lg:flex-row lg:items-center lg:justify-between">
-          <div class="text-center lg:text-left">
-            <div class="flex flex-wrap items-center justify-center gap-2 lg:justify-start">
-              <div class="hero-badge">
-                <span class="badge-dot"></span>
-                <span>สุขศึกษา • โภชนาการ &amp; อ่านฉลากอาหาร • 5 ด่าน • 3D / 2D EDITION</span>
-              </div>
-            </div>
-            <h1 class="brand hero-title hero-title-landscape mt-1.5 font-extrabold">ตัวกลมผจญภัย • FOOD LABEL QUEST</h1>
-            <p class="mt-0.5 text-xs text-slate-300 sm:text-sm">
-              เรียนรู้โภชนาการและการอ่านฉลากอาหาร 5 ด่าน ปราบบอส Sugar Monster เก็บโบนัส 🥗 หลบน้ำตาลเกิน 🍬 สุ่มโจทย์ 25 ข้อจากคลัง 50 ข้อ
+        <!-- Compact Header -->
+        <header class="hero-topbar">
+          <div>
+            <p class="hero-kicker">
+              <span class="kicker-dot" aria-hidden="true"></span>
+              <span>สุขศึกษา · โภชนาการและฉลากอาหาร · 5 ด่าน · โหมด 3D / 2D</span>
+            </p>
+            <h1 class="brand hero-title">ตัวกลมผจญภัย · Food Label Quest</h1>
+            <p class="hero-subtitle">
+              ฝึกอ่านฉลากโภชนาการ 5 ด่าน เก็บคะแนนโบนัส หลบน้ำตาลเกิน ปราบบอส Sugar Monster และสุ่ม 25 ข้อจากคลัง 50 ข้อ
             </p>
           </div>
 
-          <div class="flex flex-wrap items-center justify-center gap-2 lg:justify-end">
-            <a href="../index.html" class="tool-pill tool-pill-hub">🏠 ← กลับ Game Hub</a>
-            <button id="openGuideBtn" type="button" class="tool-pill tool-pill-gold">📖 คู่มือเล่น</button>
-            <button id="openCodexBtn" type="button" class="tool-pill">📚 Codex</button>
-            <button id="openAchievementsBtn" type="button" class="tool-pill">🎖️ เหรียญตรา</button>
-            <button id="openTeacherBtn" type="button" class="tool-pill">📊 ครู/สถิติ</button>
-            <button id="openLeaderboardBtn" type="button" class="tool-pill">🏅 ตารางอันดับ</button>
-          </div>
+          <nav class="hero-nav" aria-label="เมนูหลัก">
+            <a href="../index.html" class="tool-pill tool-pill-hub">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m12 19-7-7 7-7"/><path d="M19 12H5"/></svg>
+              <span>Game Hub</span>
+            </a>
+            <button id="openGuideBtn" type="button" class="tool-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 7v14"/><path d="M3 18a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h5a4 4 0 0 1 4 4 4 4 0 0 1 4-4h5a1 1 0 0 1 1 1v13a1 1 0 0 1-1 1h-6a3 3 0 0 0-3 3 3 3 0 0 0-3-3z"/></svg>
+              <span>คู่มือ</span>
+            </button>
+            <button id="openCodexBtn" type="button" class="tool-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"/></svg>
+              <span>Codex</span>
+            </button>
+            <button id="openAchievementsBtn" type="button" class="tool-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="8" r="6"/><path d="M15.477 12.89 17 22l-5-3-5 3 1.523-9.11"/></svg>
+              <span>เหรียญตรา</span>
+            </button>
+            <button id="openTeacherBtn" type="button" class="tool-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 3v16a2 2 0 0 0 2 2h16"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+              <span>สถิติครู</span>
+            </button>
+            <button id="openLeaderboardBtn" type="button" class="tool-pill">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/><path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+              <span>อันดับ</span>
+            </button>
+          </nav>
         </header>
 
-        <!-- Wide 3-Column Horizontal Console -->
-        <form id="startForm" class="mt-4 grid items-stretch gap-4 lg:grid-cols-[240px_1fr_255px] text-left" novalidate>
-          <!-- Col 1: Live Animated Adventurer Pedestal -->
-          <aside class="adventurer-card flex flex-row lg:flex-col items-center justify-between gap-3 rounded-2xl p-3.5 text-left lg:text-center text-white">
+        <!-- 3-Column Horizontal Launcher Console -->
+        <form id="startForm" class="start-console-grid" novalidate>
+          <!-- Col 1: Live Animated Character Pedestal -->
+          <aside class="adventurer-card">
             <div class="flex flex-col items-center">
-              <span id="previewRoleTag" class="role-tag-pill">LABEL DETECTIVE</span>
-              <div class="preview-stage-wrap preview-stage-compact mt-2">
+              <span id="previewRoleTag" class="role-tag-pill">Label detective</span>
+              <div class="preview-stage-wrap">
                 <canvas id="previewCanvas" width="210" height="210" aria-label="ตัวอย่างตัวละครนักผจญภัย"></canvas>
               </div>
-              <p id="previewName" class="brand mt-1.5 text-lg font-bold text-white">นักสืบฉลากอาหาร</p>
-              <p id="previewPlayerTag" class="text-[11px] font-medium text-teal-300">พร้อมออกผจญภัย!</p>
+              <p id="previewName" class="preview-name">นักสืบฉลากอาหาร</p>
+              <p id="previewPlayerTag" class="preview-player">พร้อมออกผจญภัย</p>
             </div>
 
-            <div class="perk-showcase w-full rounded-xl p-3 text-left">
-              <p class="text-[10px] font-bold uppercase tracking-wider text-teal-300">สกิลติดตัว</p>
-              <p id="previewPerkTitle" class="mt-0.5 text-xs font-extrabold text-amber-300">สมาธิเหนือเวลา</p>
-              <p id="previewPerkDesc" class="mt-0.5 text-[11px] leading-snug text-slate-200">ขยายเวลาโบนัสตอบไวจาก 15 วิ เป็น 20 วินาที</p>
+            <div class="perk-showcase">
+              <p class="perk-label">สกิลติดตัว</p>
+              <p id="previewPerkTitle" class="perk-title">สมาธิเหนือเวลา</p>
+              <p id="previewPerkDesc" class="perk-desc">ขยายเวลาโบนัสตอบไวจาก 15 วิ เป็น 20 วินาที</p>
             </div>
           </aside>
 
-          <!-- Col 2: Identity + Character + Matching Hats -->
-          <div class="setup-console flex flex-col justify-between rounded-2xl p-4">
-            <div class="grid gap-2.5 sm:grid-cols-[1fr_108px_78px]">
-              <div>
-                <label class="block text-xs font-bold text-teal-200" for="playerName">ชื่อนักผจญภัย *</label>
-                <input
-                  id="playerName"
-                  type="text"
-                  maxlength="30"
-                  autocomplete="name"
-                  placeholder="กรอกชื่อของคุณ..."
-                  class="console-input mt-1 w-full rounded-xl px-3 py-2 text-sm outline-none transition"
-                  aria-describedby="nameError"
-                >
+          <!-- Col 2: Identity, Role & Emoji Hat Picker -->
+          <div class="setup-console">
+            <div>
+              <div class="identity-row">
+                <div>
+                  <label class="field-label" for="playerName">ชื่อผู้เล่น</label>
+                  <input
+                    id="playerName"
+                    type="text"
+                    maxlength="30"
+                    autocomplete="name"
+                    placeholder="ชื่อผู้เล่น"
+                    class="console-input"
+                    aria-describedby="nameError"
+                  >
+                </div>
+                <div>
+                  <label class="field-label" for="classroomSelect">ห้องเรียน</label>
+                  <select id="classroomSelect" class="console-input">
+                    <option value="ม.4/1">ม.4/1</option>
+                    <option value="ม.4/2">ม.4/2</option>
+                    <option value="ม.4/3">ม.4/3</option>
+                    <option value="ม.4/4">ม.4/4</option>
+                    <option value="ม.4/5">ม.4/5</option>
+                    <option value="ม.4/6">ม.4/6</option>
+                    <option value="ทั่วไป">ทั่วไป</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="field-label" for="studentNo">เลขที่</label>
+                  <input
+                    id="studentNo"
+                    type="text"
+                    maxlength="4"
+                    placeholder="12"
+                    class="console-input mono"
+                  >
+                </div>
               </div>
-              <div>
-                <label class="block text-xs font-bold text-teal-200" for="classroomSelect">ห้องเรียน</label>
-                <select id="classroomSelect" class="console-input mt-1 w-full rounded-xl px-2 py-2 text-sm outline-none">
-                  <option value="ม.4/1">ม.4/1</option>
-                  <option value="ม.4/2">ม.4/2</option>
-                  <option value="ม.4/3">ม.4/3</option>
-                  <option value="ม.4/4">ม.4/4</option>
-                  <option value="ม.4/5">ม.4/5</option>
-                  <option value="ม.4/6">ม.4/6</option>
-                  <option value="ทั่วไป">ทั่วไป</option>
-                </select>
-              </div>
-              <div>
-                <label class="block text-xs font-bold text-teal-200" for="studentNo">เลขที่</label>
-                <input
-                  id="studentNo"
-                  type="text"
-                  maxlength="4"
-                  placeholder="เช่น 12"
-                  class="console-input mt-1 w-full rounded-xl px-2.5 py-2 text-sm outline-none transition"
-                >
-              </div>
+              <p id="nameError" class="error-line" aria-live="polite"></p>
             </div>
-            <p id="nameError" class="mt-1 min-h-4 text-xs font-bold text-rose-400" aria-live="polite"></p>
 
             <div>
-              <p class="text-xs font-bold text-teal-200">เลือกบทบาทนักผจญภัย</p>
-              <div id="characterChoices" class="mt-1.5 grid grid-cols-2 gap-2 sm:grid-cols-4" aria-label="เลือกตัวละคร">
+              <p class="field-label">บทบาทนักผจญภัย</p>
+              <div id="characterChoices" class="role-choices-grid" aria-label="เลือกตัวละคร">
                 <button class="choice-card selected" type="button" data-character="explorer" aria-pressed="true">
-                  <span class="block text-xl">🔍</span>
-                  <span class="mt-0.5 block text-xs font-extrabold text-white">นักสืบฉลากอาหาร</span>
-                  <span class="perk-pill mt-1">คิดนานขึ้น 20 วิ ⏱️</span>
+                  <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>
+                  <div>
+                    <span class="choice-name">นักสืบฉลากอาหาร</span>
+                    <span class="perk-pill mono">โบนัสเวลา 20 วิ</span>
+                  </div>
                 </button>
                 <button class="choice-card" type="button" data-character="scientist" aria-pressed="false">
-                  <span class="block text-xl">🥗</span>
-                  <span class="mt-0.5 block text-xs font-extrabold text-white">นักโภชนาการ</span>
-                  <span class="perk-pill mt-1">โดดสูง +7%</span>
+                  <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/></svg>
+                  <div>
+                    <span class="choice-name">นักโภชนาการ</span>
+                    <span class="perk-pill mono">โดดสูง +7%</span>
+                  </div>
                 </button>
                 <button class="choice-card" type="button" data-character="hero" aria-pressed="false">
-                  <span class="block text-xl">🛡️</span>
-                  <span class="mt-0.5 block text-xs font-extrabold text-white">ผู้พิทักษ์สุขภาพ</span>
-                  <span class="perk-pill mt-1">โบนัสไอเทม +50% 💎</span>
+                  <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M20 13c0 5-3.5 7.5-7.66 8.95a1 1 0 0 1-.67-.01C7.5 20.5 4 18 4 13V6a1 1 0 0 1 1-1c2 0 4.5-1.2 6.24-2.72a1.17 1.17 0 0 1 1.52 0C14.51 3.81 17 5 19 5a1 1 0 0 1 1 1z"/></svg>
+                  <div>
+                    <span class="choice-name">ผู้พิทักษ์สุขภาพ</span>
+                    <span class="perk-pill mono">โบนัสไอเทม +50%</span>
+                  </div>
                 </button>
                 <button class="choice-card" type="button" data-character="wizard" aria-pressed="false">
-                  <span class="block text-xl">👨‍🍳</span>
-                  <span class="mt-0.5 block text-xs font-extrabold text-white">เชฟจอมเวท</span>
-                  <span class="perk-pill mt-1">หัวใจ +0.5 ❤️</span>
+                  <svg class="choice-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 21a1 1 0 0 0 1-1v-5.35c0-.457.316-.844.727-1.041a4 4 0 0 0-2.134-7.589 5 5 0 0 0-9.186 0 4 4 0 0 0-2.134 7.588c.411.198.727.585.727 1.041V20a1 1 0 0 0 1 1Z"/><path d="M6 17h12"/></svg>
+                  <div>
+                    <span class="choice-name">เชฟจอมเวท</span>
+                    <span class="perk-pill mono">หัวใจ +0.5</span>
+                  </div>
                 </button>
               </div>
             </div>
 
-            <div class="mt-3">
-              <div class="flex items-center justify-between gap-2">
-                <p class="text-xs font-bold text-teal-200">เลือก Emoji Hat ของคุณ</p>
-                <span id="hatMatchHint" class="text-[11px] font-semibold text-amber-300">คัดพิเศษสำหรับ นักสืบฉลากอาหาร</span>
+            <div>
+              <div class="hat-head">
+                <p class="field-label" style="margin:0;">หมวก Emoji ประจำตัว</p>
+                <span id="hatMatchHint" class="hat-hint">คัดพิเศษสำหรับ นักสืบฉลากอาหาร</span>
               </div>
-              <div id="hatChoices" class="mt-1.5 flex flex-wrap gap-2" aria-label="เลือกหมวก Emoji"></div>
+              <div id="hatChoices" class="hat-row" aria-label="เลือกหมวก Emoji"></div>
             </div>
           </div>
 
-          <!-- Col 3: Mode, Graphics & Launch CTA -->
-          <div class="setup-console flex flex-col justify-between gap-3 rounded-2xl p-4">
-            <div class="space-y-3">
+          <!-- Col 3: Mode, Graphics & Start Button -->
+          <div class="setup-console launch-col">
+            <div class="space-y-4">
               <div>
-                <p class="text-xs font-bold text-teal-200">โหมดการเล่น</p>
-                <div id="gameModeChoices" class="mt-1.5 grid grid-cols-3 lg:grid-cols-1 gap-1.5">
-                  <button type="button" class="mode-pill selected" data-mode="challenge">🏆 โหมดปกติ (Challenge)</button>
-                  <button type="button" class="mode-pill" data-mode="practice">📘 ฝึกซ้อม (ไม่เสียหัวใจ)</button>
-                  <button type="button" class="mode-pill" data-mode="speedrun">⏱️ จับเวลา (Speedrun)</button>
+                <p class="field-label">โหมดการเล่น</p>
+                <div id="gameModeChoices" class="mode-stack">
+                  <button type="button" class="mode-pill selected" data-mode="challenge">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/><path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/><path d="M4 22h16"/><path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/></svg>
+                    <span>โหมดปกติ</span>
+                  </button>
+                  <button type="button" class="mode-pill" data-mode="practice">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/></svg>
+                    <span>ฝึกซ้อม (ไม่เสียหัวใจ)</span>
+                  </button>
+                  <button type="button" class="mode-pill" data-mode="speedrun">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>จับเวลา (Speedrun)</span>
+                  </button>
                 </div>
               </div>
 
               <div>
-                <p class="text-xs font-bold text-teal-200">โหมดภาพกราฟิก</p>
-                <div id="renderModeChoices" class="mt-1.5 grid grid-cols-2 gap-1.5">
-                  <button type="button" class="mode-pill selected" data-render="3d">🌐 3D สมจริง</button>
-                  <button type="button" class="mode-pill" data-render="2d">🎨 2D สมจริง</button>
+                <p class="field-label">โหมดภาพกราฟิก</p>
+                <div id="renderModeChoices" class="render-row">
+                  <button type="button" class="mode-pill selected" data-render="3d">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21 16-9 5-9-5V8l9-5 9 5v8z"/><path d="m3 8 9 5 9-5"/><path d="M12 13v8"/></svg>
+                    <span>3D</span>
+                  </button>
+                  <button type="button" class="mode-pill" data-render="2d">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 15h18"/><path d="M9 3v12"/></svg>
+                    <span>2D</span>
+                  </button>
                 </div>
               </div>
             </div>
 
-            <div class="pt-1">
-              <div class="mb-2.5 rounded-xl bg-white/5 px-3 py-2 text-[11px] text-slate-300 border border-white/10">
-                <span class="font-bold text-teal-300">ภารกิจ:</span> พิชิต 5 ด่าน • 25 คำถามสุ่ม • ปราบบอส 👑
+            <div class="space-y-3">
+              <div class="mission-note">
+                <strong>ภารกิจ:</strong> พิชิต 5 ด่าน · สุ่ม 25 ข้อ · ปราบบอส Sugar Monster
               </div>
-              <button class="primary cta-glow w-full rounded-xl px-4 py-3.5 text-base font-extrabold tracking-wide" type="submit">
-                เริ่มผจญภัย 🚀
+              <button class="primary cta-launch" type="submit">
+                <span>เริ่มผจญภัย</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
               </button>
             </div>
           </div>
         </form>
 
-        <!-- 5 Biome Horizontal Strip -->
-        <div class="mt-4 grid grid-cols-2 gap-2 text-left sm:grid-cols-3 lg:grid-cols-5">
+        <!-- 5-Stage Strip -->
+        <div class="biome-strip">
           <div class="biome-pill">
-            <span class="text-base">🏷️</span>
+            <span class="biome-num">01</span>
             <div>
-              <p class="text-[11px] font-bold text-white">ด่าน 1 • ศัพท์ฉลาก</p>
-              <p class="text-[10px] text-slate-300">Basic Labels</p>
+              <p class="biome-title">ศัพท์ฉลาก</p>
+              <p class="biome-sub">Basic labels</p>
             </div>
           </div>
           <div class="biome-pill">
-            <span class="text-base">🥗</span>
+            <span class="biome-num">02</span>
             <div>
-              <p class="text-[11px] font-bold text-white">ด่าน 2 • โภชนาการ</p>
-              <p class="text-[10px] text-slate-300">Nutrition Facts</p>
+              <p class="biome-title">โภชนาการ</p>
+              <p class="biome-sub">Nutrition facts</p>
             </div>
           </div>
           <div class="biome-pill">
-            <span class="text-base">⚠️</span>
+            <span class="biome-num">03</span>
             <div>
-              <p class="text-[11px] font-bold text-white">ด่าน 3 • สารก่อภูมิแพ้</p>
-              <p class="text-[10px] text-slate-300">Allergens</p>
+              <p class="biome-title">สารก่อภูมิแพ้</p>
+              <p class="biome-sub">Allergens</p>
             </div>
           </div>
           <div class="biome-pill">
-            <span class="text-base">📅</span>
+            <span class="biome-num">04</span>
             <div>
-              <p class="text-[11px] font-bold text-white">ด่าน 4 • วันหมดอายุ</p>
-              <p class="text-[10px] text-slate-300">BBF / EXP</p>
+              <p class="biome-title">วันหมดอายุ</p>
+              <p class="biome-sub">BBF / EXP</p>
             </div>
           </div>
           <div class="biome-pill">
-            <span class="text-base">👑</span>
+            <span class="biome-num">05</span>
             <div>
-              <p class="text-[11px] font-bold text-white">ด่าน 5 • คำนวณ + บอส</p>
-              <p class="text-[10px] text-slate-300">Sugar Monster 👑</p>
+              <p class="biome-title">คำนวณและบอส</p>
+              <p class="biome-sub">Sugar Monster</p>
             </div>
           </div>
         </div>
@@ -220,18 +260,18 @@
 
       <!-- Level Intro Screen -->
       <section id="levelScreen" class="screen panel hidden">
-        <div id="levelBiomeBadge" class="inline-flex rounded-full bg-teal-100 px-4 py-1.5 text-xs font-extrabold tracking-[0.18em] text-teal-800"></div>
-        <h2 id="levelTitle" class="brand mt-4 text-4xl font-extrabold text-slate-900"></h2>
-        <p id="levelDifficulty" class="mt-3 text-sm font-extrabold text-rose-700"></p>
-        <p id="levelFact" class="mx-auto mt-3 max-w-xl text-base leading-relaxed text-slate-600"></p>
-        <div class="mx-auto mt-6 flex max-w-lg flex-wrap justify-center gap-2 text-xs font-bold text-slate-600">
-          <span class="rounded-full bg-amber-100 px-3 py-1 text-amber-900">🏷️ เก็บ Label-Orb 5 ลูก</span>
-          <span class="rounded-full bg-emerald-100 px-3 py-1 text-emerald-900">💎 คริสตัล +40</span>
-          <span class="rounded-full bg-lime-100 px-3 py-1 text-lime-900">☠️ หลบสารพิษ -25</span>
-          <span class="rounded-full bg-sky-100 px-3 py-1 text-sky-900">⚡ Shift = Dash</span>
+        <div id="levelBiomeBadge" class="inline-flex rounded-md bg-teal-50 px-3 py-1 text-xs font-medium text-teal-800 border border-teal-200"></div>
+        <h2 id="levelTitle" class="brand mt-4 text-3xl font-semibold text-zinc-900"></h2>
+        <p id="levelDifficulty" class="mt-2 text-sm font-medium text-rose-700"></p>
+        <p id="levelFact" class="mx-auto mt-3 max-w-xl text-base leading-relaxed text-zinc-600"></p>
+        <div class="mx-auto mt-6 flex max-w-lg flex-wrap justify-center gap-2 text-xs font-medium text-zinc-700">
+          <span class="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-1">เก็บ Label-Orb 5 ลูก</span>
+          <span class="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-1">โบนัส +40</span>
+          <span class="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-1">หลบน้ำตาลเกิน -25</span>
+          <span class="rounded-md border border-zinc-200 bg-zinc-50 px-3 py-1"><span class="mono">Shift</span> Dash</span>
         </div>
-        <button id="startLevelBtn" class="primary mt-7 rounded-xl px-9 py-3.5 text-base font-extrabold" type="button">
-          ลุยด่านนี้เลย! (Enter)
+        <button id="startLevelBtn" class="primary mt-8 px-8" type="button">
+          เริ่มด่านนี้ (Enter)
         </button>
       </section>
 
@@ -239,14 +279,14 @@
       <section id="gameScreen" class="game-stage hidden">
         <div class="game-frame" id="gameFrame">
           <canvas id="gameCanvas3d" class="canvas-3d hidden" width="960" height="540" aria-hidden="true"></canvas>
-          <canvas id="gameCanvas" class="canvas-2d" width="960" height="540" aria-label="พื้นที่เล่นเกม ตัวกลมผจญภัย Food Label Quest 3.0"></canvas>
+          <canvas id="gameCanvas" class="canvas-2d" width="960" height="540" aria-label="พื้นที่เล่นเกม ตัวกลมผจญภัย Food Label Quest"></canvas>
           <div id="worldStatus" class="world-status" aria-live="polite">
-            🏷️ ด่าน 1 คำศัพท์ฉลากพื้นฐาน • 0%
+            ด่าน 1 คำศัพท์ฉลากพื้นฐาน · 0%
           </div>
           <div id="worldFeedback" class="world-feedback" aria-live="polite"></div>
 
           <div class="top-actions">
-            <button id="renderToggleBtn" class="icon-btn text-xs font-extrabold" type="button" title="สลับโหมด 3D / 2D">3D</button>
+            <button id="renderToggleBtn" class="icon-btn text-xs font-semibold mono" type="button" title="สลับโหมด 3D / 2D">3D</button>
             <button id="bgmBtn" class="icon-btn" type="button" aria-label="เปิดหรือปิดเพลง BGM" title="เปิด/ปิดเพลง BGM">🎵</button>
             <button id="touchToggleBtn" class="icon-btn" type="button" aria-label="เปิดหรือปิดปุ่มสัมผัส" title="เปิด/ปิดปุ่มสัมผัส">🎮</button>
             <button id="fullscreenBtn" class="icon-btn" type="button" aria-label="เต็มหน้าจอ" title="เต็มหน้าจอ">⛶</button>
@@ -265,39 +305,39 @@
             </div>
           </div>
 
-          <!-- Question Modal 2.0 (with SVG Diagram support) -->
+          <!-- Question Modal -->
           <div id="questionModal" class="modal-layer hidden" role="dialog" aria-modal="true" aria-labelledby="questionText">
             <div class="quiz-card">
               <div class="quiz-header flex items-center justify-between gap-2">
-                <span class="font-extrabold">🏷️ <span id="questionTopic"></span></span>
+                <span id="questionTopic" class="font-medium text-sm"></span>
                 <div class="flex items-center gap-2">
-                  <span id="questionStreakBadge" class="hidden rounded-full bg-amber-300 px-2.5 py-0.5 text-xs font-extrabold text-amber-950"></span>
-                  <span id="questionCount" class="rounded-full bg-white/20 px-3 py-1 text-xs font-bold"></span>
+                  <span id="questionStreakBadge" class="hidden rounded-md bg-amber-200 px-2 py-0.5 text-xs font-medium text-amber-950 mono"></span>
+                  <span id="questionCount" class="rounded-md bg-white/20 px-2.5 py-0.5 text-xs font-medium mono"></span>
                 </div>
               </div>
 
               <!-- Speed Bonus Timer Bar -->
-              <div class="mt-3">
-                <div class="flex items-center justify-between text-xs font-bold text-slate-500">
-                  <span id="speedBonusLabel">⚡ ตอบไวภายใน 15 วิ รับโบนัส +25 คะแนน</span>
-                  <span id="speedBonusTime">15.0s</span>
+              <div class="mt-4">
+                <div class="flex items-center justify-between text-xs font-medium text-zinc-600">
+                  <span id="speedBonusLabel">ตอบไวภายใน 15 วิ รับโบนัส +25 คะแนน</span>
+                  <span id="speedBonusTime" class="mono">15.0s</span>
                 </div>
-                <div class="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-200">
-                  <div id="speedBonusBar" class="h-full rounded-full bg-gradient-to-r from-amber-400 to-teal-500 transition-[width] duration-75" style="width: 100%"></div>
+                <div class="mt-2 h-2 w-full overflow-hidden rounded-full bg-zinc-200">
+                  <div id="speedBonusBar" class="h-full rounded-full bg-teal-700 transition-[width] duration-75" style="width: 100%"></div>
                 </div>
               </div>
 
-              <!-- Optional SVG Anatomical Diagram -->
-              <div id="questionDiagram" class="hidden mt-3"></div>
+              <!-- Optional SVG Diagram -->
+              <div id="questionDiagram" class="hidden mt-4"></div>
 
-              <h2 id="questionText" class="mt-3 text-left text-lg sm:text-xl font-extrabold leading-snug text-slate-900"></h2>
-              <div id="answers" class="mt-3.5 grid gap-2"></div>
-              <div id="feedback" class="hidden mt-3.5 rounded-xl p-3.5 text-left"></div>
-              <button id="continueQuestionBtn" class="primary hidden mt-3.5 w-full rounded-xl px-4 py-3 text-base font-extrabold" type="button">
-                ลุยต่อ! (Enter)
+              <h2 id="questionText" class="mt-4 text-left text-lg font-semibold leading-snug text-zinc-900"></h2>
+              <div id="answers" class="mt-4 grid gap-2"></div>
+              <div id="feedback" class="hidden mt-4 rounded-lg p-4 text-left"></div>
+              <button id="continueQuestionBtn" class="primary hidden mt-4 w-full" type="button">
+                ลุยต่อ (Enter)
               </button>
-              <p class="quiz-shortcut-hint mt-2.5 text-xs text-slate-600">
-                คีย์ลัด: กด 1-4 หรือ A-D เพื่อเลือกคำตอบ • กด Enter เพื่อลุยต่อ
+              <p class="quiz-shortcut-hint mt-3 text-xs text-zinc-600">
+                คีย์ลัด: กด <span class="mono">1–4</span> หรือ <span class="mono">A–D</span> เลือกคำตอบ · กด <span class="mono">Enter</span> เพื่อไปต่อ
               </p>
             </div>
           </div>
@@ -305,251 +345,230 @@
           <!-- Pause Modal -->
           <div id="pauseModal" class="modal-layer hidden" role="dialog" aria-modal="true" aria-labelledby="pauseHeading">
             <div class="quiz-card max-w-sm text-center">
-              <div class="text-4xl">⏸️</div>
-              <h2 id="pauseHeading" class="brand mt-2 font-extrabold text-slate-900" style="font-size: 30px;">พักหายใจแป๊บ!</h2>
-              <p class="mt-2 text-sm text-slate-600">เกมถูกหยุดไว้ชั่วคราว พร้อมเมื่อไรกลับมาพิชิตด่านต่อได้เลย</p>
-              <button id="resumeBtn" class="primary mt-6 w-full rounded-xl px-4 py-3 text-base font-bold" type="button">เล่นต่อ</button>
-              <button id="pauseGuideBtn" class="secondary mt-3 w-full rounded-xl px-4 py-3 text-sm font-bold" type="button">📖 ดูคู่มือ & ไอเทม</button>
-              <button id="restartBtn" class="danger-btn mt-3 w-full rounded-xl px-4 py-3 text-sm font-bold" type="button">กลับหน้าหลักเกมนี้</button>
-              <a id="pauseHubLink" href="../index.html" class="hub-back-btn mt-3 w-full rounded-xl px-4 py-3 text-sm font-extrabold">🏠 กลับหน้า Game Hub</a>
+              <h2 id="pauseHeading" class="brand text-2xl font-semibold text-zinc-900">พักเกมชั่วคราว</h2>
+              <p class="mt-2 text-sm text-zinc-600">เกมถูกหยุดไว้ชั่วคราว พร้อมเมื่อไรกลับมาเล่นต่อได้</p>
+              <div class="mt-6 grid gap-3">
+                <button id="resumeBtn" class="primary w-full" type="button">เล่นต่อ</button>
+                <button id="pauseGuideBtn" class="secondary w-full" type="button">คู่มือและไอเทม</button>
+                <button id="restartBtn" class="danger-btn w-full" type="button">กลับหน้าหลักเกมนี้</button>
+                <a id="pauseHubLink" href="../index.html" class="hub-back-btn w-full">← กลับหน้า Game Hub</a>
+              </div>
             </div>
           </div>
         </div>
 
         <div class="controls-hint" aria-label="คำแนะนำการควบคุม">
-          <span><kbd>A</kbd> <kbd>D</kbd> หรือ <kbd>←</kbd> <kbd>→</kbd> เดิน</span>
-          <span><kbd>W</kbd> / <kbd>↑</kbd> / <kbd>Space</kbd> กระโดด (2x)</span>
-          <span><kbd>S</kbd> / <kbd>↓</kbd> ลงพื้นไว</span>
-          <span><kbd>Shift</kbd> พุ่งตัว (Dash)</span>
+          <span><kbd>A</kbd> <kbd>D</kbd> เดิน</span>
+          <span><kbd>W</kbd> / <kbd>Space</kbd> กระโดด (2x)</span>
+          <span><kbd>S</kbd> ลงพื้นไว</span>
+          <span><kbd>Shift</kbd> พุ่งตัว</span>
           <span><kbd>Esc</kbd> พักเกม</span>
         </div>
         <div class="touch-hint" aria-label="คำแนะนำสำหรับจอสัมผัส">
-          แตะ ← → เพื่อเดิน • ↑ กระโดด (แตะซ้ำ 2 ครั้ง) • ⚡ พุ่งตัว Dash • แตะ 3D/2D สลับโหมดภาพ
+          แตะ ← → เดิน · ↑ กระโดด (2 ครั้ง) · ⚡ พุ่งตัว · แตะ 3D/2D สลับโหมดภาพ
         </div>
       </section>
 
       <!-- Game Over Screen -->
       <section id="gameOverScreen" class="screen panel hidden">
-        <div class="text-5xl">💥</div>
-        <h2 class="brand mt-3 font-extrabold text-slate-900" style="font-size: 34px;">GAME OVER</h2>
-        <p id="gameOverStats" class="mt-3 leading-relaxed text-slate-600"></p>
-        <div class="mx-auto mt-4 max-w-2xl rounded-2xl border-2 border-slate-100 bg-white p-4 text-left">
-          <h3 class="text-sm font-extrabold text-slate-800">📊 วิเคราะห์ความแม่นยำรายระบบ</h3>
-          <div id="gameOverAnalytics" class="mt-2.5"></div>
+        <h2 class="brand text-3xl font-semibold text-zinc-900">จบการผจญภัย</h2>
+        <p id="gameOverStats" class="mt-3 leading-relaxed text-zinc-600"></p>
+        <div class="mx-auto mt-4 max-w-2xl rounded-xl border border-zinc-200 bg-zinc-50 p-4 text-left">
+          <h3 class="text-sm font-semibold text-zinc-900">วิเคราะห์ความแม่นยำรายหัวข้อ</h3>
+          <div id="gameOverAnalytics" class="mt-3"></div>
         </div>
-        <p id="gameOverSaveStatus" class="mt-3 text-sm font-semibold" aria-live="polite"></p>
-        <div id="gameOverLeaderboard" class="mx-auto mt-4 max-w-2xl overflow-hidden rounded-2xl border-2 border-teal-100 bg-white text-left"></div>
-        <div class="mt-5 flex flex-wrap justify-center gap-3">
-          <button id="gameOverWrongBtn" class="secondary rounded-xl px-6 py-3 text-sm font-bold" type="button">📖 ติวเฉพาะข้อที่ตอบผิด</button>
-          <button id="tryAgainBtn" class="primary rounded-xl px-8 py-3 text-base font-extrabold" type="button">ลองใหม่อีกครั้ง 🔁</button>
-          <a id="gameOverHubLink" href="../index.html" class="hub-back-btn rounded-xl px-6 py-3 text-sm font-extrabold">🏠 กลับ Game Hub</a>
+        <p id="gameOverSaveStatus" class="mt-3 text-sm font-medium" aria-live="polite"></p>
+        <div id="gameOverLeaderboard" class="mx-auto mt-4 max-w-2xl overflow-hidden rounded-xl border border-zinc-200 bg-white text-left"></div>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button id="gameOverWrongBtn" class="secondary" type="button">ติวเฉพาะข้อที่ตอบผิด</button>
+          <button id="tryAgainBtn" class="primary px-8" type="button">ลองใหม่อีกครั้ง</button>
+          <a id="gameOverHubLink" href="../index.html" class="hub-back-btn">← กลับ Game Hub</a>
         </div>
       </section>
 
       <!-- Result Screen -->
       <section id="resultScreen" class="screen panel hidden">
-        <div class="text-5xl">🏆</div>
-        <h2 class="brand mt-3 font-extrabold text-slate-900" style="font-size: 34px;">ภารกิจสำเร็จ!</h2>
-        <p class="mx-auto mt-2 max-w-xl text-base text-slate-600">
-          สุดยอดมาก! คุณพิชิตครบทั้ง 5 ด่านโภชนาการและฉลากอาหาร พร้อมปราบบอส Sugar Monster สำเร็จแล้ว
+        <h2 class="brand text-3xl font-semibold text-zinc-900">ภารกิจสำเร็จ</h2>
+        <p class="mx-auto mt-2 max-w-xl text-base text-zinc-600">
+          พิชิตครบทั้ง 5 ด่านโภชนาการและฉลากอาหาร พร้อมปราบบอส Sugar Monster สำเร็จแล้ว
         </p>
-        <div id="resultStats" class="mx-auto mt-5 grid max-w-2xl grid-cols-2 gap-3 text-left sm:grid-cols-4"></div>
+        <div id="resultStats" class="mx-auto mt-6 grid max-w-2xl grid-cols-2 gap-3 text-left sm:grid-cols-4"></div>
         <div class="mx-auto mt-4 grid max-w-2xl gap-4 sm:grid-cols-2 text-left">
-          <div class="rounded-2xl border-2 border-slate-100 bg-white p-4">
-            <h3 class="text-sm font-extrabold text-slate-800">📊 วิเคราะห์ความแม่นยำรายระบบ</h3>
-            <div id="resultAnalytics" class="mt-2.5"></div>
+          <div class="rounded-xl border border-zinc-200 bg-white p-4">
+            <h3 class="text-sm font-semibold text-zinc-900">วิเคราะห์ความแม่นยำรายหัวข้อ</h3>
+            <div id="resultAnalytics" class="mt-3"></div>
           </div>
-          <div class="rounded-2xl p-4" style="background: #fff3d6;">
-            <h3 class="font-extrabold text-amber-900 text-sm">หัวข้อที่ควรทบทวน</h3>
+          <div class="rounded-xl border border-amber-200 bg-amber-50 p-4">
+            <h3 class="text-sm font-semibold text-amber-900">หัวข้อที่ควรทบทวน</h3>
             <p id="reviewTopics" class="mt-2 text-sm leading-relaxed text-amber-900"></p>
-            <button id="resultWrongBtn" class="secondary mt-4 w-full rounded-xl px-4 py-2.5 text-xs font-extrabold" type="button">
-              📖 ติวเฉพาะข้อที่ตอบผิด
+            <button id="resultWrongBtn" class="secondary mt-4 w-full text-sm" type="button">
+              ติวเฉพาะข้อที่ตอบผิด
             </button>
           </div>
         </div>
-        <p id="saveStatus" class="mx-auto mt-4 max-w-xl text-sm font-semibold" aria-live="polite"></p>
-        <div id="resultLeaderboard" class="mx-auto mt-4 max-w-2xl overflow-hidden rounded-2xl border-2 border-teal-100 bg-white text-left"></div>
-        <div class="mt-5 flex flex-wrap justify-center gap-3">
-          <button id="resultLeaderboardBtn" class="secondary rounded-xl px-6 py-3 text-base font-bold" type="button">ตารางอันดับ 🏅</button>
-          <button id="playAgainBtn" class="primary rounded-xl px-8 py-3 text-base font-extrabold" type="button">ผจญภัยอีกครั้ง 🚀</button>
-          <a id="resultHubLink" href="../index.html" class="hub-back-btn rounded-xl px-6 py-3 text-sm font-extrabold">🏠 กลับ Game Hub</a>
+        <p id="saveStatus" class="mx-auto mt-4 max-w-xl text-sm font-medium" aria-live="polite"></p>
+        <div id="resultLeaderboard" class="mx-auto mt-4 max-w-2xl overflow-hidden rounded-xl border border-zinc-200 bg-white text-left"></div>
+        <div class="mt-6 flex flex-wrap justify-center gap-3">
+          <button id="resultLeaderboardBtn" class="secondary" type="button">ตารางอันดับ</button>
+          <button id="playAgainBtn" class="primary px-8" type="button">เล่นอีกครั้ง</button>
+          <a id="resultHubLink" href="../index.html" class="hub-back-btn">← กลับ Game Hub</a>
         </div>
       </section>
 
       <!-- Leaderboard Screen -->
       <section id="leaderboardScreen" class="screen panel hidden">
-        <div class="text-5xl">🏅</div>
-        <h2 class="brand mt-3 font-extrabold text-slate-900" style="font-size: 32px;">CHALLENGE LEADERBOARD</h2>
-        <p class="mx-auto mt-2 max-w-xl text-base text-slate-600">
-          ตารางอันดับรวมจาก Google Sheets เรียงตามคะแนน ความแม่นยำ และ Streak สูงสุด
+        <h2 class="brand text-3xl font-semibold text-zinc-900">ตารางอันดับ</h2>
+        <p class="mx-auto mt-2 max-w-xl text-sm text-zinc-600">
+          ผลคะแนนรวมจาก Google Sheets เรียงตามคะแนน ความแม่นยำ และ Streak สูงสุด
         </p>
-        <div class="mx-auto mt-5 max-w-2xl overflow-hidden rounded-2xl border-2 border-teal-100 bg-white text-left">
-          <div class="grid grid-cols-[44px_minmax(0,1fr)_auto] gap-3 px-4 py-3 text-sm font-extrabold" style="background: #087e8b; color: #fff;">
+        <div class="mx-auto mt-6 max-w-2xl overflow-hidden rounded-xl border border-zinc-200 bg-white p-0 text-left">
+          <div class="grid grid-cols-[44px_minmax(0,1fr)_auto] gap-3 bg-teal-700 px-4 py-3 text-xs font-semibold text-white">
             <span>#</span>
             <span>ผู้เล่น</span>
             <span>คะแนน</span>
           </div>
           <div id="leaderboardList" aria-live="polite"></div>
-          <p id="leaderboardEmpty" class="hidden p-8 text-center text-slate-500"></p>
+          <p id="leaderboardEmpty" class="hidden p-8 text-center text-sm text-zinc-600"></p>
         </div>
-        <div id="clearConfirmBox" class="hidden mx-auto mt-4 max-w-md rounded-2xl border-2 border-red-200 bg-red-50 p-4 text-sm text-red-900">
-          <p class="font-bold">ต้องการล้างแคชอันดับในเครื่องนี้ใช่หรือไม่? (ข้อมูลใน Google Sheets จะยังอยู่)</p>
+        <div id="clearConfirmBox" class="hidden mx-auto mt-4 max-w-md rounded-xl border border-red-200 bg-red-50 p-4 text-sm text-red-900">
+          <p class="font-medium">ต้องการล้างแคชอันดับในเครื่องนี้ใช่หรือไม่ (ข้อมูลใน Google Sheets จะยังอยู่)</p>
           <div class="mt-3 flex justify-center gap-2">
-            <button id="confirmClearBtn" class="danger-btn rounded-xl px-4 py-2 text-sm font-bold" type="button">ยืนยันการล้าง</button>
-            <button id="cancelClearBtn" class="secondary rounded-xl px-4 py-2 text-sm font-bold" type="button">ยกเลิก</button>
+            <button id="confirmClearBtn" class="danger-btn" type="button">ยืนยันการล้าง</button>
+            <button id="cancelClearBtn" class="secondary" type="button">ยกเลิก</button>
           </div>
         </div>
         <div class="mt-6 flex flex-wrap justify-center gap-3">
-          <button id="exportCsvBtn" class="secondary rounded-xl px-5 py-3 text-sm font-bold" type="button">ส่งออก CSV 📄</button>
-          <button id="clearLeaderboardBtn" class="danger-btn rounded-xl px-5 py-3 text-sm font-bold" type="button">ล้างแคชเครื่อง 🗑️</button>
-          <button id="backHomeBtn" class="primary rounded-xl px-8 py-3 text-base font-bold" type="button">กลับหน้าเริ่มต้น</button>
-          <a id="leaderboardHubLink" href="../index.html" class="hub-back-btn rounded-xl px-6 py-3 text-sm font-extrabold">🏠 กลับ Game Hub</a>
+          <button id="exportCsvBtn" class="secondary" type="button">ส่งออก CSV</button>
+          <button id="clearLeaderboardBtn" class="danger-btn" type="button">ล้างแคชเครื่อง</button>
+          <button id="backHomeBtn" class="primary px-8" type="button">กลับหน้าเริ่มต้น</button>
+          <a id="leaderboardHubLink" href="../index.html" class="hub-back-btn">← กลับ Game Hub</a>
         </div>
       </section>
     </section>
   </main>
 
-  <!-- Game Guide / Handbook Modal -->
+  <!-- Game Guide Modal -->
   <div id="guideModal" class="modal-layer fixed-modal hidden" role="dialog" aria-modal="true" aria-label="คู่มือการเล่น ตัวกลมผจญภัย">
     <div class="quiz-card max-w-4xl">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="flex items-center justify-between gap-4 border-b border-zinc-200 pb-4">
         <div>
-          <h2 class="brand text-2xl font-extrabold text-slate-900">📖 คู่มือการเล่น &amp; สารานุกรมไอเทม</h2>
-          <p class="text-xs font-semibold text-teal-700">ทุกอย่างที่ต้องรู้ก่อนพิชิต ตัวกลมผจญภัย • Food Label Quest 3.0 (5 ด่าน • 25 คำถามสุ่ม)</p>
+          <h2 class="brand text-xl font-semibold text-zinc-900">คู่มือการเล่นและไอเทม</h2>
+          <p class="text-xs text-zinc-600">ตัวกลมผจญภัย · Food Label Quest · 5 ด่าน · 25 คำถามสุ่ม</p>
         </div>
-        <button id="closeGuideBtn" class="primary rounded-xl px-4 py-2 text-xs font-bold" type="button">เข้าใจแล้ว ✕</button>
+        <button id="closeGuideBtn" class="primary" type="button">ปิด</button>
       </div>
 
       <div class="mt-4 space-y-4 text-left text-sm">
         <!-- Controls -->
-        <div class="rounded-2xl border-2 border-teal-100 bg-teal-50/70 p-4">
-          <h3 class="font-extrabold text-teal-900">🎮 1. วิธีควบคุม (รองรับทั้งแป้นพิมพ์ไทยและอังกฤษ!)</h3>
-          <div class="mt-2 grid gap-2 sm:grid-cols-2 text-xs text-slate-700">
-            <p>• <strong>เดินซ้าย / ขวา:</strong> ปุ่ม <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">A</kbd> <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">D</kbd> หรือ <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">←</kbd> <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">→</kbd></p>
-            <p>• <strong>กระโดด / Double Jump:</strong> ปุ่ม <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">W</kbd> / <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">↑</kbd> / <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">Space</kbd> (กดกลางอากาศซ้ำได้)</p>
-            <p>• <strong>ลงพื้นไวกลางอากาศ:</strong> ปุ่ม <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">S</kbd> หรือ <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">↓</kbd> (ช่วยกะจังหวะเหยียบหัวศัตรู)</p>
-            <p>• <strong>พุ่งตัว (Dash):</strong> ปุ่ม <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">Shift</kbd> หรือปุ่ม ⚡ บนมือถือ</p>
-            <p>• <strong>ตอบคำถามด่วน:</strong> กด <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">1-4</kbd> หรือ <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">A-D</kbd> และกด <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">Enter</kbd> เพื่อลุยต่อ</p>
-            <p>• <strong>ปุ่มลัดมุมขวาบน:</strong> สลับภาพ <strong>3D / 2D</strong> • เพลง 🎵 • จอยสัมผัส 🎮 • เต็มจอ ⛶ • พักเกม <kbd class="rounded bg-white px-1.5 py-0.5 font-bold shadow-sm">Esc</kbd></p>
+        <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+          <h3 class="text-sm font-semibold text-zinc-900">1. วิธีควบคุม (รองรับแป้นพิมพ์ไทยและอังกฤษ)</h3>
+          <div class="mt-3 grid gap-2 sm:grid-cols-2 text-xs text-zinc-700">
+            <p>เดินซ้าย / ขวา: <kbd class="keycap-light">A</kbd> <kbd class="keycap-light">D</kbd> หรือ <kbd class="keycap-light">←</kbd> <kbd class="keycap-light">→</kbd></p>
+            <p>กระโดด / กระโดดซ้ำ: <kbd class="keycap-light">W</kbd> / <kbd class="keycap-light">↑</kbd> / <kbd class="keycap-light">Space</kbd></p>
+            <p>ลงพื้นไวกลางอากาศ: <kbd class="keycap-light">S</kbd> หรือ <kbd class="keycap-light">↓</kbd></p>
+            <p>พุ่งตัว (Dash): <kbd class="keycap-light">Shift</kbd> หรือปุ่มสัมผัส ⚡</p>
+            <p>ตอบคำถามด่วน: <kbd class="keycap-light">1–4</kbd> หรือ <kbd class="keycap-light">A–D</kbd> และ <kbd class="keycap-light">Enter</kbd></p>
+            <p>ปุ่มมุมขวาบน: สลับ 3D / 2D · เพลง · จอยสัมผัส · เต็มจอ · พักเกม <kbd class="keycap-light">Esc</kbd></p>
           </div>
         </div>
 
-        <!-- Items (2D vs 3D Visual Guide) -->
+        <!-- Items (2D vs 3D literal sprite reference) -->
         <div>
-          <h3 class="font-extrabold text-slate-900">✨ 2. แนะนำไอเทมและสิ่งกีดขวาง (เทียบภาพโหมด 2D และ 3D)</h3>
-          <div class="mt-2 grid gap-2.5 sm:grid-cols-3 text-xs">
-            <div class="rounded-xl border border-teal-200 bg-white p-3">
+          <h3 class="text-sm font-semibold text-zinc-900">2. ไอเทมและสิ่งกีดขวาง (เทียบภาพโหมด 2D และ 3D)</h3>
+          <div class="mt-3 grid gap-3 sm:grid-cols-3 text-xs">
+            <div class="rounded-xl border border-zinc-200 bg-white p-3">
               <div class="flex items-center justify-between gap-2">
-                <p class="font-extrabold text-teal-800">Label-Orb คำถาม</p>
-                <div class="flex items-center gap-1.5">
-                  <span class="inline-flex items-center gap-1 rounded-md bg-teal-50 px-1.5 py-0.5 text-[10px] font-bold text-teal-700" title="รูปแบบ 2D">2D: 🏷️?</span>
-                  <span class="inline-flex items-center gap-1 rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-teal-300" title="รูปแบบ 3D">3D: 💠วงแหวนคู่</span>
-                </div>
+                <p class="font-semibold text-zinc-900">Label-Orb คำถาม</p>
+                <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 mono">2D 🏷️ · 3D 💠</span>
               </div>
-              <p class="mt-1.5 text-slate-600">ลูกแก้วคำถามสีเขียวมิ้นต์พร้อมป้าย <strong>🏷️ ?</strong> เก็บให้ครบ <strong>5 ลูก/ด่าน</strong> เพื่อเปิด Portal</p>
+              <p class="mt-2 text-zinc-600">ลูกแก้วคำถาม เก็บครบ 5 ลูกต่อด่านเพื่อเปิด Portal</p>
             </div>
 
-            <div class="rounded-xl border border-amber-200 bg-amber-50/60 p-3">
+            <div class="rounded-xl border border-zinc-200 bg-white p-3">
               <div class="flex items-center justify-between gap-2">
-                <p class="font-extrabold text-amber-800">วิตามิน (+15)</p>
-                <div class="flex items-center gap-1.5">
-                  <span class="rounded-md bg-amber-100 px-1.5 py-0.5 text-[10px] font-bold text-amber-800">2D: 🍎</span>
-                  <span class="rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">3D: 🟡ทรงเหลี่ยม🍎</span>
-                </div>
+                <p class="font-semibold text-zinc-900">วิตามิน (+15)</p>
+                <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 mono">2D 🍎 · 3D 🟡</span>
               </div>
-              <p class="mt-1.5 text-slate-600">ก้อนพลังงานสีทองลอยตามแนวกระโดด เก็บเพื่อรับ <strong>+15 คะแนน</strong></p>
+              <p class="mt-2 text-zinc-600">ก้อนพลังงานลอยตามแนวกระโดด เก็บรับ +15 คะแนน</p>
             </div>
 
-            <div class="rounded-xl border border-emerald-200 bg-emerald-50/60 p-3">
+            <div class="rounded-xl border border-zinc-200 bg-white p-3">
               <div class="flex items-center justify-between gap-2">
-                <p class="font-extrabold text-emerald-800">โบนัสโภชนาการดี (+40)</p>
-                <div class="flex items-center gap-1.5">
-                  <span class="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">2D: 🥗</span>
-                  <span class="rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-emerald-300">3D: 🥗+40</span>
-                </div>
+                <p class="font-semibold text-zinc-900">โบนัสโภชนาการ (+40)</p>
+                <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 mono">🥗 +40</span>
               </div>
-              <p class="mt-1.5 text-slate-600">ผลึกมรกต 3 มิติพร้อมป้าย <strong>🥗 +40</strong> ตามจุดสูง ให้โบนัสก้อนโต!</p>
+              <p class="mt-2 text-zinc-600">ผลึกมรกตตามจุดสูง ให้โบนัสคะแนนเพิ่ม</p>
             </div>
 
-            <div class="rounded-xl border border-lime-300 bg-lime-50 p-3">
+            <div class="rounded-xl border border-zinc-200 bg-white p-3">
               <div class="flex items-center justify-between gap-2">
-                <p class="font-extrabold text-rose-700">น้ำตาลเกิน (-25 คะแนน)</p>
-                <div class="flex items-center gap-1.5">
-                  <span class="rounded-md bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">2D: 🍬</span>
-                  <span class="rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-lime-300">3D: 🟢วงแดง🍬</span>
-                </div>
+                <p class="font-semibold text-rose-700">น้ำตาลเกิน (-25)</p>
+                <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 mono">2D 🍬 · 3D 🟢</span>
               </div>
-              <p class="mt-1.5 text-slate-600">ลูกแก้วพิษสีเขียววงแดงพร้อมป้าย <strong>🍬 -25</strong> <strong>ต้องกระโดดหลบ!</strong> (ลดคะแนน ไม่เสียหัวใจ)</p>
+              <p class="mt-2 text-zinc-600">ลูกแก้ววงแดงต้องกระโดดหลบ ลดคะแนนแต่ไม่เสียหัวใจ</p>
             </div>
 
-            <div class="rounded-xl border border-rose-200 bg-rose-50/60 p-3">
+            <div class="rounded-xl border border-zinc-200 bg-white p-3">
               <div class="flex items-center justify-between gap-2">
-                <p class="font-extrabold text-rose-700">หัวใจ (+0.5 ❤️)</p>
-                <span class="rounded-md bg-rose-100 px-1.5 py-0.5 text-[10px] font-bold text-rose-700">2D & 3D: ❤️</span>
+                <p class="font-semibold text-zinc-900">หัวใจ (+0.5)</p>
+                <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 mono">❤️</span>
               </div>
-              <p class="mt-1.5 text-slate-600">ฟื้นฟูพลังชีวิต +0.5 หัวใจ (สูงสุด 3.0 หัวใจ)</p>
+              <p class="mt-2 text-zinc-600">ฟื้นฟูพลังชีวิต +0.5 หัวใจ (สูงสุด 3.0)</p>
             </div>
 
-            <div class="rounded-xl border border-sky-200 bg-sky-50/60 p-3">
+            <div class="rounded-xl border border-zinc-200 bg-white p-3">
               <div class="flex items-center justify-between gap-2">
-                <p class="font-extrabold text-sky-800">โล่ชีวภาพ (🛡️)</p>
-                <span class="rounded-md bg-sky-100 px-1.5 py-0.5 text-[10px] font-bold text-sky-800">2D & 3D: 🛡️</span>
+                <p class="font-semibold text-zinc-900">โล่ชีวภาพ</p>
+                <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 mono">🛡️</span>
               </div>
-              <p class="mt-1.5 text-slate-600">สร้างออร่าฟองสีฟ้ารอบตัว ป้องกันกับดักหรือเชื้อโรคได้ 1 ครั้ง</p>
+              <p class="mt-2 text-zinc-600">ป้องกันกับดักหรือเชื้อโรคได้ 1 ครั้ง</p>
             </div>
 
-            <div class="rounded-xl border border-orange-200 bg-orange-50/60 p-3">
+            <div class="rounded-xl border border-zinc-200 bg-white p-3">
               <div class="flex items-center justify-between gap-2">
-                <p class="font-extrabold text-orange-800">สปริงเอ็น (Tendon)</p>
-                <div class="flex items-center gap-1.5">
-                  <span class="rounded-md bg-orange-100 px-1.5 py-0.5 text-[10px] font-bold text-orange-800">2D: 🟧</span>
-                  <span class="rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-amber-300">3D: แท่นสปริงทอง</span>
-                </div>
+                <p class="font-semibold text-zinc-900">สปริงดีดตัว</p>
+                <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 mono">2D 🟧 · 3D ทอง</span>
               </div>
-              <p class="mt-1.5 text-slate-600">เหยียบเพื่อดีดตัวกระโดดสูงพิเศษข้ามแท่นสูงหรือเก็บคริสตัล</p>
+              <p class="mt-2 text-zinc-600">เหยียบเพื่อกระโดดสูงพิเศษข้ามแท่นสูง</p>
             </div>
 
-            <div class="rounded-xl border border-emerald-200 bg-white p-3">
+            <div class="rounded-xl border border-zinc-200 bg-white p-3">
               <div class="flex items-center justify-between gap-2">
-                <p class="font-extrabold text-emerald-800">ธง Checkpoint (+25)</p>
-                <span class="rounded-md bg-emerald-100 px-1.5 py-0.5 text-[10px] font-bold text-emerald-800">2D & 3D: 🚩</span>
+                <p class="font-semibold text-zinc-900">ธง Checkpoint (+25)</p>
+                <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 mono">🚩</span>
               </div>
-              <p class="mt-1.5 text-slate-600">บันทึกจุดเกิดใหม่กลางด่าน หากตกฉากจะกลับมาที่ธงนี้พร้อม +25 คะแนน</p>
+              <p class="mt-2 text-zinc-600">บันทึกจุดเกิดใหม่กลางด่านเมื่อตกฉาก</p>
             </div>
 
-            <div class="rounded-xl border border-purple-200 bg-purple-50/60 p-3">
+            <div class="rounded-xl border border-zinc-200 bg-white p-3">
               <div class="flex items-center justify-between gap-2">
-                <p class="font-extrabold text-purple-800">เชื้อโรค & บอส 👑</p>
-                <div class="flex items-center gap-1.5">
-                  <span class="rounded-md bg-purple-100 px-1.5 py-0.5 text-[10px] font-bold text-purple-800">2D: 🦠</span>
-                  <span class="rounded-md bg-slate-900 px-1.5 py-0.5 text-[10px] font-bold text-purple-300">3D: ทรงหนาม👑</span>
-                </div>
+                <p class="font-semibold text-zinc-900">เชื้อโรคและบอส</p>
+                <span class="rounded bg-zinc-100 px-2 py-0.5 text-zinc-700 mono">🦠 / 👑</span>
               </div>
-              <p class="mt-1.5 text-slate-600"><strong>กระโดดเหยียบหัว</strong>เพื่อกำจัด (+50 / บอสท้ายด่าน 5 มี 3 HP ได้ +200!) ห้ามชนด้านข้าง</p>
+              <p class="mt-2 text-zinc-600">กระโดดเหยียบหัวเพื่อกำจัด (+50 / บอสท้ายด่าน 5 มี 3 HP ได้ +200)</p>
             </div>
           </div>
         </div>
 
         <!-- Scoring, Modes & Classes -->
         <div class="grid gap-3 sm:grid-cols-2 text-xs">
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
-            <h3 class="font-extrabold text-slate-900">🏆 3. กติกาคะแนนและพลังชีวิต</h3>
-            <ul class="mt-1.5 space-y-1 text-slate-600">
-              <li>• ตอบคำถามถูก: <strong>+100 คะแนน</strong></li>
-              <li>• ตอบไวภายใน 15 วินาที: <strong>+25 Speed Bonus</strong> (หมดเวลาไม่หักคะแนน)</li>
-              <li>• ตอบถูกติดกัน 3 ข้อขึ้นไป: <strong>+30 Streak Bonus</strong></li>
-              <li>• ตอบผิด: <strong>-0.2 ❤️</strong> • ชนกับดัก/เชื้อโรค/ตกฉาก: <strong>-0.3 ❤️</strong></li>
-              <li>• คะแนนจะถูกบันทึกเข้า <strong>Google Sheets</strong> อัตโนมัติหลังจบเกม</li>
+          <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+            <h3 class="text-sm font-semibold text-zinc-900">3. กติกาคะแนนและพลังชีวิต</h3>
+            <ul class="mt-2 space-y-1 text-zinc-700">
+              <li>ตอบถูก: +100 คะแนน</li>
+              <li>ตอบไวภายใน 15 วินาที: +25 Speed Bonus (หมดเวลาไม่หักคะแนน)</li>
+              <li>ตอบถูกติดกัน 3 ข้อขึ้นไป: +30 Streak Bonus</li>
+              <li>ตอบผิด: -0.2 หัวใจ · ชนกับดัก/ตกฉาก: -0.3 หัวใจ</li>
+              <li>คะแนนบันทึกเข้า Google Sheets อัตโนมัติหลังจบเกม</li>
             </ul>
           </div>
-          <div class="rounded-2xl border border-slate-200 bg-slate-50 p-3.5">
-            <h3 class="font-extrabold text-slate-900">🎯 4. โหมดการเล่น & สกิล 4 คลาส</h3>
-            <ul class="mt-1.5 space-y-1 text-slate-600">
-              <li>• <strong>🏆 ปกติ:</strong> 3 หัวใจ แข่งเก็บคะแนนขึ้นลีก</li>
-              <li>• <strong>📘 ฝึกซ้อม:</strong> หัวใจไม่ลด เหมาะอ่านทบทวนก่อนสอบ</li>
-              <li>• <strong>⏱️ จับเวลา:</strong> แข่งทำเวลาผ่าน 5 ด่านให้เร็วที่สุด</li>
-              <li>• <strong>คลาส:</strong> 🔍 นักสืบฉลากอาหาร (คิดนานขึ้น 20 วิ ⏱️) • 🥗 นักโภชนาการ (โดดสูง +7%) • 🛡️ ผู้พิทักษ์สุขภาพ (โบนัสไอเทม +50% 💎) • 👨‍🍳 เชฟจอมเวท (หัวใจ +0.5 ❤️)</li>
-              <li>• คำถามสุ่ม <strong>25 ข้อไม่ซ้ำ</strong> จากคลังสุขศึกษา (โภชนาการและการอ่านฉลากอาหาร) กว่า 50 ข้อทุกครั้งที่เริ่มใหม่!</li>
+          <div class="rounded-xl border border-zinc-200 bg-zinc-50 p-4">
+            <h3 class="text-sm font-semibold text-zinc-900">4. โหมดการเล่นและบทบาท</h3>
+            <ul class="mt-2 space-y-1 text-zinc-700">
+              <li>โหมดปกติ: 3 หัวใจ แข่งเก็บคะแนน</li>
+              <li>ฝึกซ้อม: หัวใจไม่ลด เหมาะทบทวนก่อนสอบ</li>
+              <li>จับเวลา: แข่งทำเวลาผ่าน 5 ด่านให้เร็วที่สุด</li>
+              <li>บทบาท: นักสืบฉลากอาหาร (โบนัสเวลา 20 วิ) · นักโภชนาการ (โดดสูง +7%) · ผู้พิทักษ์สุขภาพ (โบนัสไอเทม +50%) · เชฟจอมเวท (หัวใจ +0.5)</li>
             </ul>
           </div>
         </div>
@@ -558,14 +577,14 @@
   </div>
 
   <!-- Food Label Codex Modal -->
-  <div id="codexModal" class="modal-layer fixed-modal hidden" role="dialog" aria-modal="true" aria-label="สมุดสะสม Food Label Codex">
+  <div id="codexModal" class="modal-layer fixed-modal hidden" role="dialog" aria-modal="true" aria-label="คลังความรู้ฉลากอาหาร">
     <div class="quiz-card max-w-3xl">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="flex items-center justify-between border-b border-zinc-200 pb-4">
         <div>
-          <h2 class="brand text-2xl font-extrabold text-slate-900">📚 FOOD LABEL CODEX</h2>
-          <p id="codexCount" class="text-xs font-bold text-teal-700"></p>
+          <h2 class="brand text-xl font-semibold text-zinc-900">คลังความรู้ฉลากอาหาร</h2>
+          <p id="codexCount" class="text-xs font-medium text-teal-800 mono"></p>
         </div>
-        <button id="closeCodexBtn" class="secondary rounded-xl px-4 py-2 text-xs font-bold" type="button">ปิด ✕</button>
+        <button id="closeCodexBtn" class="secondary" type="button">ปิด</button>
       </div>
       <div id="codexGrid" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
     </div>
@@ -574,12 +593,12 @@
   <!-- Achievements Modal -->
   <div id="achievementsModal" class="modal-layer fixed-modal hidden" role="dialog" aria-modal="true" aria-label="เหรียญตราความสำเร็จ">
     <div class="quiz-card max-w-2xl">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
+      <div class="flex items-center justify-between border-b border-zinc-200 pb-4">
         <div>
-          <h2 class="brand text-2xl font-extrabold text-slate-900">🎖️ ACHIEVEMENTS</h2>
-          <p id="achievementsCount" class="text-xs font-bold text-amber-700"></p>
+          <h2 class="brand text-xl font-semibold text-zinc-900">เหรียญตรา</h2>
+          <p id="achievementsCount" class="text-xs font-medium text-amber-800 mono"></p>
         </div>
-        <button id="closeAchievementsBtn" class="secondary rounded-xl px-4 py-2 text-xs font-bold" type="button">ปิด ✕</button>
+        <button id="closeAchievementsBtn" class="secondary" type="button">ปิด</button>
       </div>
       <div id="achievementsGrid" class="mt-4 grid gap-3 sm:grid-cols-2"></div>
     </div>
@@ -588,47 +607,47 @@
   <!-- Wrong-Answer Review Tutor Modal -->
   <div id="wrongReviewModal" class="modal-layer fixed-modal hidden" role="dialog" aria-modal="true" aria-label="ติวเฉพาะข้อที่ตอบผิด">
     <div class="quiz-card max-w-2xl">
-      <div class="flex items-center justify-between border-b border-slate-200 pb-3">
-        <h2 class="brand text-2xl font-extrabold text-slate-900">📖 ติวเฉพาะข้อที่ตอบผิด</h2>
-        <button id="closeWrongReviewBtn" class="secondary rounded-xl px-4 py-2 text-xs font-bold" type="button">ปิด ✕</button>
+      <div class="flex items-center justify-between border-b border-zinc-200 pb-4">
+        <h2 class="brand text-xl font-semibold text-zinc-900">ติวเฉพาะข้อที่ตอบผิด</h2>
+        <button id="closeWrongReviewBtn" class="secondary" type="button">ปิด</button>
       </div>
       <div id="wrongReviewList" class="mt-4 grid gap-3"></div>
     </div>
   </div>
 
   <!-- Teacher Dashboard Modal -->
-  <div id="teacherModal" class="modal-layer fixed-modal hidden" role="dialog" aria-modal="true" aria-label="Teacher Dashboard">
+  <div id="teacherModal" class="modal-layer fixed-modal hidden" role="dialog" aria-modal="true" aria-label="สถิติสำหรับครู">
     <div class="quiz-card max-w-4xl">
-      <div class="flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3">
+      <div class="flex flex-wrap items-center justify-between gap-3 border-b border-zinc-200 pb-4">
         <div>
-          <h2 class="brand text-2xl font-extrabold text-slate-900">📊 TEACHER DASHBOARD</h2>
-          <p id="teacherDashStatus" class="text-xs font-semibold text-teal-700"></p>
+          <h2 class="brand text-xl font-semibold text-zinc-900">สถิติสำหรับครู</h2>
+          <p id="teacherDashStatus" class="text-xs font-medium text-teal-800"></p>
         </div>
         <div class="flex items-center gap-2">
-          <select id="teacherClassFilter" class="rounded-xl border-2 border-teal-200 bg-white px-3 py-1.5 text-xs font-bold text-slate-800"></select>
-          <button id="teacherRefreshBtn" class="secondary rounded-xl px-3 py-1.5 text-xs font-bold" type="button">รีเฟรช 🔄</button>
-          <button id="closeTeacherBtn" class="primary rounded-xl px-4 py-1.5 text-xs font-bold" type="button">ปิด ✕</button>
+          <select id="teacherClassFilter" class="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-xs font-medium text-zinc-800"></select>
+          <button id="teacherRefreshBtn" class="secondary text-xs" type="button">รีเฟรช</button>
+          <button id="closeTeacherBtn" class="primary text-xs" type="button">ปิด</button>
         </div>
       </div>
 
       <div id="teacherKpis" class="mt-4 grid grid-cols-2 gap-3 sm:grid-cols-4"></div>
 
-      <div class="mt-4 rounded-2xl bg-rose-50 p-3.5 text-left">
-        <p class="text-xs font-extrabold text-rose-900">📌 หัวข้อที่นักเรียนตอบผิดบ่อยที่สุดในห้อง</p>
+      <div class="mt-4 rounded-xl border border-rose-200 bg-rose-50 p-4 text-left">
+        <p class="text-xs font-semibold text-rose-900">หัวข้อที่นักเรียนตอบผิดบ่อยที่สุดในห้อง</p>
         <div id="teacherWeakTopics" class="mt-2 flex flex-wrap gap-2"></div>
       </div>
 
-      <div class="mt-4 max-h-72 overflow-auto rounded-2xl border border-slate-200 bg-white">
+      <div class="mt-4 max-h-72 overflow-auto rounded-xl border border-zinc-200 bg-white">
         <table class="w-full text-left">
           <thead class="sticky top-0 bg-teal-700 text-xs text-white">
             <tr>
-              <th class="px-3 py-2">#</th>
-              <th class="px-3 py-2">ชื่อ</th>
-              <th class="px-3 py-2">ห้อง</th>
-              <th class="px-3 py-2">โหมด</th>
-              <th class="px-3 py-2">คะแนน</th>
-              <th class="px-3 py-2">แม่นยำ</th>
-              <th class="px-3 py-2">ผล</th>
+              <th class="px-3 py-2 font-medium">#</th>
+              <th class="px-3 py-2 font-medium">ชื่อ</th>
+              <th class="px-3 py-2 font-medium">ห้อง</th>
+              <th class="px-3 py-2 font-medium">โหมด</th>
+              <th class="px-3 py-2 font-medium">คะแนน</th>
+              <th class="px-3 py-2 font-medium">แม่นยำ</th>
+              <th class="px-3 py-2 font-medium">ผล</th>
             </tr>
           </thead>
           <tbody id="teacherTableBody"></tbody>
